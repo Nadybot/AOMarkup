@@ -1,7 +1,9 @@
 # Using AOMarkup in Nadybot (draft)
 
-How Nadybot is going to use the library. This is a proposal to discuss, nothing here is built
-yet. Code examples use names that do not exist yet.
+How Nadybot is going to use the library. The library side is built, with the names of
+`docs/Builder.md`; the Nadybot side is not: the `Markup` service and the changed signatures
+below do not exist yet. Nadybot already requires the library (`dev-main`), but does not use
+it yet.
 
 ## Today
 ```
@@ -22,34 +24,47 @@ not a real risk; escaping in AoXML is about correct documents, e.g. a `<` in ite
 
 ## Idea: a Document travels, a string is only made at the end
 ```
-module ──Document (or BBML string)──► CmdContext::reply()
+module ──string|Document|Content──► CmdContext::reply()
            └─► CommandReply ─► sink of the channel:
                  game (tell/priv/org)  AomlExporter + Paginator (max_blob_size) ─► aolib
                  console               AnsiExporter
                  Discord               DiscordExporter (pages by Discord's limits)
-                 web UI                HtmlExporter (or the tree itself, see questions)
-                 relay NadyNative      BbmlExporter (AoXML for peers that understand it)
+                 web UI                NadyUiExporter (AOMsg)
+                 relay NadyNative      BbmlExporter (BBML; peers apply their own theme)
+                 relay AOMarkup bots   AoXML (lossless, AoXmlSerializer)
                  relay GrcV2           AomlExporter
 ```
 
-- A BBML string is still allowed everywhere. The sink turns it into a `Document` with
-  `BbmlImporter` (optionally with `detectTables`/`detectLists` for targets like the web UI).
-  So step 1 changes no module at all, and the five regex converters go away.
+- Three kinds of message travel; a `list` of them is several messages, one per element:
+  - a BBML `string` — today's form, for old code,
+  - a `Document` (`B::document(…)`, `$window->asDocument()`),
+  - `Content`: any node or builder, e.g. the `FormatBuilder` that `B::format()` returns.
+- Nothing is decided at `reply()`: the type travels to the sink. A string is imported there
+  with `BbmlImporter` (optionally with `detectTables`/`detectLists` for targets like the web
+  UI), `Content` is built and wrapped there with `B::document()` (inline content forms one
+  paragraph, the windows of `$window->link()`s are collected). So step 1 changes no module at
+  all, and the five regex converters go away.
+- AoXML text is never sent as a string (a string is BBML): AoXML travels as content, through
+  `B::format()` and `B::aoxml()`, or as a whole text through `Markup::parse()`.
+- A `WindowBuilder` is not `Content`: a window only reaches a document through
+  `$window->link()` or `$window->asDocument()`.
 - Pagination moves from the module to the sink: every target splits by its own limits.
 - `RoutableMessage` carries the `Document`; `getData(): string` stays for old code (BBML).
 
 ## Nadybot side: one service
 ```php
 final class Markup {           // Nadybot\Core\Markup, an injectable instance
-	public function document(string|Document $message): Document;   // BBML strings are imported
-	public function parse(string $aoxml): Document;                // AoXML
+	/** One message: a string is BBML and imported, Content is built and wrapped */
+	public function document(string|Document|Content $message): Document;
+	public function parse(string $aoxml): Document;               // AoXML
 	/** @return list<string> */
-	public function aoml(string|Document $message): array;         // pages for the game
-	public function bbml(string|Document $message): array;
-	public function ansi(string|Document $message): string;
-	public function html(string|Document $message): string;
+	public function aoml(string|Document|Content $message): array;   // pages for the game
+	/** @return list<string> */
+	public function bbml(string|Document|Content $message): array;
+	public function ansi(string|Document|Content $message): string;
+	public function html(string|Document|Content $message): string;
 	/** @return list<array<string,mixed>> */
-	public function discord(string|Document $message): array;
+	public function discord(string|Document|Content $message): array;
 }
 ```
 
@@ -58,7 +73,7 @@ It builds the `RenderContext` from Nadybot's settings and config: a `Theme` from
 from the item database setting, and the logger; and a `WidgetRegistry` that modules can add
 their own widgets to.
 
-## Module side: how to write a Document
+## Module side: how to reply
 Modules build documents with the library's builder (`docs/Builder.md`):
 
 ```php
@@ -71,27 +86,35 @@ foreach ($banlist as $ban) {
 $context->reply($window->asDocument());
 ```
 
-For one-liners, AoXML with escaped arguments may be shorter (to decide, see `docs/Builder.md`):
+For one-liners, `B::format()` with named `{slots}` is decided (`docs/Builder.md`): arguments
+are content and are never parsed, so there is nothing to escape.
 
 ```php
-$context->reply($this->markup->format('No one matching <strong>%s</strong> is banned.', $search));
+$context->reply(B::format('No one matching <strong>{search}</strong> is banned.', search: $search));
 ```
 
+The same exists for blocks as `B::aoxml($format, ...$args)`. BBML strings work exactly as
+today, so existing code needs no change.
+
 ## Migration
-1. Sinks first: `reply()`, `sendTell()`, `sendPrivate()`, `sendGuild()`, `RoutableMessage`
-   and the five converters take `string|Document`; strings are BBML and imported at the sink.
-   No module changes; output should look the same (the samples show where it does not).
+1. Sinks first, and the whole chain to them: `reply()`, `sendTell()`, `sendPrivate()`,
+   `sendGuild()` and `RoutableMessage` take
+   `string|Document|Content|list<string|Document|Content>` (each list element is one
+   message); strings are BBML and are imported at the sink. Today's `<symbol>` replacement
+   keeps applying to strings; content carries `<symbol/>`, resolved by the `RenderContext`.
+   No module changes; output should look the same (the samples show where it does not). This
+   replaces the five regex converters.
 2. `Text::makeBlob()` etc. keep working for old code, but return BBML strings; new code uses
    the API above, module by module, starting with the ones that have tables.
 3. Relays: AoXML between bots that both have AOMarkup (lossless), BBML/AOML for the others.
 
 ## Decided
-- `string|Document` in the existing signatures; it is a transition, BBML strings go away.
+- Signatures take `string|Document|Content|list<string|Document|Content>`; a string is BBML
+  and is imported at the sink, `Content` is built and wrapped there with `B::document()`, a
+  `list` is several messages. It is a transition, BBML strings go away.
+- One-liners use `B::format()` with named `{slots}` (`docs/Builder.md`); the
+  AoXML-with-escaped-arguments variant from earlier drafts of this document is obsolete.
 - The web UI gets a converter to its `AOMsg` format (a `NadyUiExporter`); NadyUI may render
   AoXML itself later.
 - Modules no longer decide page breaks: only `<pagebreak/>` hints; `makeBlob()`'s
   `$permanentHeader` becomes `<repeat>` or the header row of a table.
-
-## Questions
-1. **Writing documents:** the builder is decided (`docs/Builder.md`); is `format()` with
-   escaped arguments wanted for one-liners as well?
