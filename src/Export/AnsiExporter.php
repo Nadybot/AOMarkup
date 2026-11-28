@@ -8,18 +8,30 @@ use AO\Markup\Export\Text\{AnsiStyler, MonospaceRenderer};
 use AO\Markup\Metric\{MonospaceMetric, TextMetric};
 use AO\Markup\Transform\{PlaceholderResolver, WidgetExpander};
 
-/** Terminal output with 24-bit colours, OSC 8 hyperlinks and monospace tables */
+/** Terminal output with optional 24-bit colours, OSC 8 hyperlinks and monospace tables */
 final class AnsiExporter extends BaseExporter {
-	/** @param string $bullet Prefix of unordered list items, followed by a space */
+	/**
+	 * @param string $bullet          Prefix of unordered list items, followed by a space
+	 * @param bool   $colors          False for no colours, keeping underline, italic and hyperlinks
+	 * @param bool   $blackBackground True renders on a black background, for terminals with a light one
+	 */
 	public function __construct(
 		public readonly string $bullet='•',
+		public readonly bool $colors=true,
+		public readonly bool $blackBackground=false,
 	) {
 	}
 
 	public function export(Document $document, RenderContext $context): string {
 		$document = (new PlaceholderResolver())->transform($document, $context);
 		$document = (new WidgetExpander($this->getMetric()))->transform($document, $context);
-		return (new MonospaceRenderer($context, $this->getMetric(), new AnsiStyler(), $this->bullet))->render($document);
+		$styler = new AnsiStyler($this->colors, $this->blackBackground);
+		$result = (new MonospaceRenderer($context, $this->getMetric(), $styler, $this->bullet))->render($document);
+		if ($this->blackBackground && $result !== '') {
+			/* $result always ends in "\n"; the reset restores the terminal */
+			return "\e[40m{$result}\e[0m";
+		}
+		return $result;
 	}
 
 	public function getMetric(): TextMetric {

@@ -14,14 +14,28 @@ use Closure;
  */
 final class AnsiStyler implements TextStyler {
 	/** @var list<string> */
-	private array $colors = [];
+	private array $stack = [];
+
+	/**
+	 * @param bool $colors         false for no foreground colours at all
+	 * @param bool $blackBackground true renders on a black background, for
+	 *                             terminals with a light one
+	 */
+	public function __construct(
+		private bool $colors=true,
+		private bool $blackBackground=false,
+	) {
+	}
 
 	public function color(string $hex, Closure $inner): string {
-		$this->colors []= $hex;
+		if (!$this->colors) {
+			return $inner();
+		}
+		$this->stack []= $hex;
 		$result = self::fg($hex) . $inner();
-		array_pop($this->colors);
-		$previous = $this->colors[count($this->colors) - 1] ?? null;
-		return $result . (isset($previous) ? self::fg($previous) : "\e[0m");
+		array_pop($this->stack);
+		$previous = $this->stack[count($this->stack) - 1] ?? null;
+		return $result . (isset($previous) ? self::fg($previous) : $this->restore());
 	}
 
 	public function underline(Closure $inner): string {
@@ -33,7 +47,9 @@ final class AnsiStyler implements TextStyler {
 	}
 
 	public function link(?string $url, string $color, Closure $inner): string {
-		$text = $this->underline(fn (): string => $this->color($color, $inner));
+		$text = $this->underline(
+			$this->colors ? fn (): string => $this->color($color, $inner) : $inner
+		);
 		return isset($url) ? self::hyperlink($url, $text) : $text;
 	}
 
@@ -43,6 +59,16 @@ final class AnsiStyler implements TextStyler {
 
 	public function visible(string $text): string {
 		return preg_replace(["/\e\\]8;;[^\e]*\e\\\\/", "/\e\\[[0-9;]*m/"], '', $text);
+	}
+
+	/**
+	 * The sequence to leave the outermost colour with
+	 *
+	 * The black background we set has to survive it until the exporter resets
+	 * the terminal, and a full reset would also wipe underline and italic.
+	 */
+	private function restore(): string {
+		return $this->blackBackground ? "\e[39;40m" : "\e[0m";
 	}
 
 	private static function hyperlink(string $url, string $text): string {

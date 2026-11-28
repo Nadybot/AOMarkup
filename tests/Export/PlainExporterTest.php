@@ -82,6 +82,27 @@ final class PlainExporterTest extends TestCase {
 		);
 	}
 
+	public function testAnsiColoursCanBeDisabled(): void {
+		$this->assertSame(
+			AnsiNotation::toEscapes("a b c {u}!<cmd>{/u}\n"),
+			self::export(new AnsiExporter(colors: false), '<green>a <red>b</red> c</green> <cmd>&lt;cmd&gt;</cmd>')
+		);
+	}
+
+	public function testAnsiBlackBackgroundWrapsTheMessage(): void {
+		$this->assertSame(
+			"\e[40m" . AnsiNotation::toEscapes('{#00DE42}a {#FF0000}b{/} c{/}', blackBackground: true) . "\n\e[0m",
+			self::export(new AnsiExporter(blackBackground: true), '<green>a <red>b</red> c</green>')
+		);
+	}
+
+	public function testAnsiColoursCanBeDisabledWithABlackBackground(): void {
+		$this->assertSame(
+			"\e[40ma b c \e[4m!<cmd>\e[24m\n\e[0m",
+			self::export(new AnsiExporter(colors: false, blackBackground: true), '<green>a <red>b</red> c</green> <cmd>&lt;cmd&gt;</cmd>')
+		);
+	}
+
 	public function testBulletIsConfigurable(): void {
 		$this->assertSame("- a\n", self::export(new PlainExporter(bullet: '-'), '<ul><li>a</li></ul>'));
 	}

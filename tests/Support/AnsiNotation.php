@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /** Converts the readable ANSI notation of tests/Samples into real escape codes */
 final class AnsiNotation {
-	public static function toEscapes(string $notation): string {
+	public static function toEscapes(string $notation, bool $blackBackground=false): string {
 		/** @var list<string> */
 		$colors = [];
 		$result = '';
@@ -36,7 +36,7 @@ final class AnsiNotation {
 			$tag = substr($notation, $i + 1, $end - $i - 1);
 			$i = $end;
 			$result .= match (true) {
-				$tag === '/' => self::pop($colors),
+				$tag === '/' => self::pop($colors, $blackBackground),
 				$tag === 'u' => "\e[4m",
 				$tag === '/u' => "\e[24m",
 				$tag === 'i' => "\e[3m",
@@ -56,11 +56,16 @@ final class AnsiNotation {
 		return self::fg($hex);
 	}
 
-	/** @param list<string> $colors */
-	private static function pop(array &$colors): string {
+	/**
+	 * @param list<string> $colors
+	 *
+	 * Like AnsiStyler: with a black background, the outermost colour close
+	 * keeps the black background and the underline instead of resetting.
+	 */
+	private static function pop(array &$colors, bool $blackBackground=false): string {
 		array_pop($colors);
 		$previous = $colors[count($colors) - 1] ?? null;
-		return isset($previous) ? self::fg($previous) : "\e[0m";
+		return isset($previous) ? self::fg($previous) : ($blackBackground ? "\e[39;40m" : "\e[0m");
 	}
 
 	private static function fg(string $hex): string {
