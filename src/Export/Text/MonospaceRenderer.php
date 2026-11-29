@@ -47,7 +47,8 @@ use Closure;
  * Lays out a document as lines of monospace text, for the plain text and ANSI exporters
  *
  * One instance renders one document. Expects placeholders to be resolved and
- * widgets to be expanded.
+ * widgets to be expanded. The whole output is rendered in the theme's default
+ * text colour, which a colourless styler simply ignores.
  */
 final class MonospaceRenderer {
 	private const INDENT = '    ';
@@ -63,9 +64,21 @@ final class MonospaceRenderer {
 
 	public function render(Document $document): string {
 		$single = self::singlePopup($document);
-		if ($single !== null) {
-			return implode("\n", $this->window($single)) . "\n";
-		}
+		$inner = null;
+		$styled = $this->styler->color(
+			$this->context->theme->windowColor(),
+			function () use ($single, $document, &$inner): string {
+				$inner = $single !== null
+					? implode("\n", $this->window($single))
+					: implode("\n", $this->documentLines($document));
+				return $inner;
+			}
+		);
+		return $inner === '' ? '' : $styled . "\n";
+	}
+
+	/** @return list<string> */
+	private function documentLines(Document $document): array {
 		$lines = $this->blocks($document->body->children);
 		foreach ($document->windows as $window) {
 			if (count($lines) > 0) {
@@ -73,7 +86,7 @@ final class MonospaceRenderer {
 			}
 			array_push($lines, ...$this->window($window));
 		}
-		return count($lines) > 0 ? implode("\n", $lines) . "\n" : '';
+		return $lines;
 	}
 
 	/** The window to show instead of a message that is only a link to it */
@@ -95,15 +108,11 @@ final class MonospaceRenderer {
 	/** @return list<string> */
 	private function window(Window $window): array {
 		$theme = $this->context->theme;
-		$text = $this->styler->color($theme->windowColor(), function () use ($window, $theme): string {
-			$lines = [
-				$this->color($theme->colorOf(StyleName::Header), static fn (): string => $window->title),
-				'',
-				...$this->blocks($window->children),
-			];
-			return implode("\n", $lines);
-		});
-		return explode("\n", $text);
+		return [
+			$this->color($theme->colorOf(StyleName::Header), static fn (): string => $window->title),
+			'',
+			...$this->blocks($window->children),
+		];
 	}
 
 	/**

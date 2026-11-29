@@ -9,7 +9,7 @@ interface Theme {
 	/** Colour (#RRGGBB) of a style, or null if the style is not a colour (u, i) */
 	public function colorOf(StyleName $style): ?string;
 
-	/** Default text colour of windows */
+	/** Default text colour of window content in the game, and of the whole text output (ANSI) */
 	public function windowColor(): string;
 
 	/** Colour of links in targets that colour them themselves (ANSI, HTML) */

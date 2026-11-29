@@ -27,7 +27,7 @@ not a real risk; escaping in AoXML is about correct documents, e.g. a `<` in ite
 module ──string|Document|Content──► CmdContext::reply()
            └─► CommandReply ─► sink of the channel:
                  game (tell/priv/org)  AomlExporter + Paginator (max_blob_size) ─► aolib
-                 console               AnsiExporter
+                 console               AnsiExporter (whole output in the theme's windowColor)
                  Discord               DiscordExporter (pages by Discord's limits)
                  web UI                NadyUiExporter (AOMsg)
                  relay NadyNative      BbmlExporter (BBML; peers apply their own theme)

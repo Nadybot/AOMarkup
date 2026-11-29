@@ -28,8 +28,8 @@ final class AnsiExporter extends BaseExporter {
 		$styler = new AnsiStyler($this->colors, $this->blackBackground);
 		$result = (new MonospaceRenderer($context, $this->getMetric(), $styler, $this->bullet))->render($document);
 		if ($this->blackBackground && $result !== '') {
-			/* $result always ends in "\n"; the reset restores the terminal */
-			return "\e[40m{$result}\e[0m";
+			/* $result always ends in "\n"; the reset has to come before it, so the newline is printed without the black background (background colour erase) */
+			return "\e[40m" . substr($result, 0, -1) . "\e[0m\n";
 		}
 		return $result;
 	}

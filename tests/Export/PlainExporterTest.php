@@ -2,7 +2,7 @@
 
 namespace AO\Markup\Tests\Export;
 
-use AO\Markup\Context\{ArrayPlaceholderProvider, DefaultTimeFormatter, RenderContext};
+use AO\Markup\Context\{ArrayPlaceholderProvider, DefaultTheme, DefaultTimeFormatter, RenderContext};
 use AO\Markup\Export\{AnsiExporter, Exporter, PlainExporter};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Tests\Support\AnsiNotation;
@@ -82,14 +82,14 @@ final class PlainExporterTest extends TestCase {
 
 	public function testAnsiRestoresTheEnclosingColour(): void {
 		$this->assertSame(
-			AnsiNotation::toEscapes("{#00DE42}a {#FF0000}b{/} c{/} {u}{#219CFF}!<cmd>{/}{/u}\n"),
+			AnsiNotation::toEscapes("{#89D2E8}{#00DE42}a {#FF0000}b{/} c{/} {u}{#219CFF}!<cmd>{/}{/u}{/}\n"),
 			self::export(new AnsiExporter(), '<green>a <red>b</red> c</green> <cmd>&lt;cmd&gt;</cmd>')
 		);
 	}
 
 	public function testAnsiUrlsAreHyperlinks(): void {
 		$this->assertSame(
-			AnsiNotation::toEscapes("{link https://x.org}{u}{#219CFF}X{/}{/u}{/link}\n"),
+			AnsiNotation::toEscapes("{#89D2E8}{link https://x.org}{u}{#219CFF}X{/}{/u}{/link}{/}\n"),
 			self::export(new AnsiExporter(), '<url href="https://x.org">X</url>')
 		);
 	}
@@ -103,16 +103,45 @@ final class PlainExporterTest extends TestCase {
 
 	public function testAnsiBlackBackgroundWrapsTheMessage(): void {
 		$this->assertSame(
-			"\e[40m" . AnsiNotation::toEscapes('{#00DE42}a {#FF0000}b{/} c{/}', blackBackground: true) . "\n\e[0m",
+			"\e[40m" . AnsiNotation::toEscapes('{#89D2E8}{#00DE42}a {#FF0000}b{/} c{/}{/}', blackBackground: true) . "\e[0m\n",
 			self::export(new AnsiExporter(blackBackground: true), '<green>a <red>b</red> c</green>')
 		);
 	}
 
 	public function testAnsiColoursCanBeDisabledWithABlackBackground(): void {
 		$this->assertSame(
-			"\e[40ma b c \e[4m!<cmd>\e[24m\n\e[0m",
+			"\e[40ma b c \e[4m!<cmd>\e[24m\e[0m\n",
 			self::export(new AnsiExporter(colors: false, blackBackground: true), '<green>a <red>b</red> c</green> <cmd>&lt;cmd&gt;</cmd>')
 		);
+	}
+
+	public function testAnsiColorsTheWholeMessage(): void {
+		$this->assertSame(
+			AnsiNotation::toEscapes("{#89D2E8}plain {#FFFFFF}bold{/}{/}\n"),
+			self::export(new AnsiExporter(), 'plain <strong>bold</strong>')
+		);
+	}
+
+	public function testAnsiColorsTheBodyAndTheWindowOnce(): void {
+		$this->assertSame(
+			AnsiNotation::toEscapes("{#89D2E8}See {u}{#219CFF}this{/}{/u}.\n\n{#FFFF00}A{/}\n\nin window{/}\n"),
+			self::export(new AnsiExporter(), 'See <popup window="a">this</popup>.<window id="a" title="A">in window</window>')
+		);
+	}
+
+	public function testAnsiStaysEmptyForAnEmptyDocument(): void {
+		$this->assertSame('', self::export(new AnsiExporter(), ''));
+	}
+
+	public function testAnsiDefaultColorComesFromTheTheme(): void {
+		$theme = new class () extends DefaultTheme {
+			public function windowColor(): string {
+				return '#00FF00';
+			}
+		};
+		$document = (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse('a');
+		$context = new RenderContext(new ArrayPlaceholderProvider([]), theme: $theme);
+		$this->assertSame(AnsiNotation::toEscapes("{#00FF00}a{/}\n"), (new AnsiExporter())->export($document, $context));
 	}
 
 	public function testBulletIsConfigurable(): void {

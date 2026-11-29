@@ -17,9 +17,9 @@ final class AnsiStyler implements TextStyler {
 	private array $stack = [];
 
 	/**
-	 * @param bool $colors         false for no foreground colours at all
+	 * @param bool $colors          false for no foreground colours at all
 	 * @param bool $blackBackground true renders on a black background, for
-	 *                             terminals with a light one
+	 *                              terminals with a light one
 	 */
 	public function __construct(
 		private bool $colors=true,
