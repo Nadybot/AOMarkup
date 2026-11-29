@@ -48,9 +48,21 @@ final class PlainExporterTest extends TestCase {
 			'See <popup window="a">this</popup>.<window id="a" title="A">x<hr/><h1>H</h1></window>',
 			"See this.\n\nA\n\nx\n\n" . str_repeat('─', 40) . "\n\nH\n",
 		];
-		yield 'pagination hints are invisible' => [
+		yield 'a dropped page break continues the previous paragraph' => [
 			'<keep>a</keep><pagebreak/><repeat>b</repeat>',
-			"a\n\nb\n",
+			"a\nb\n",
+		];
+		yield 'a page break between paragraphs joins them' => [
+			'a<pagebreak/>b',
+			"a\nb\n",
+		];
+		yield 'consecutive page breaks act as one' => [
+			'a<pagebreak/><pagebreak/>b',
+			"a\nb\n",
+		];
+		yield 'next to a heading, the page break just falls away' => [
+			'a<pagebreak/><h2>H</h2>',
+			"a\n\nH\n",
 		];
 		yield 'indent continues a paragraph only' => [
 			"a\n\n<indent>b</indent>\n\n<indent>c</indent>",

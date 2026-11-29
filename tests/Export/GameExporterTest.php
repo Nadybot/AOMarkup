@@ -46,6 +46,13 @@ final class GameExporterTest extends TestCase {
 			'<ol><li>a</li><li>b<br>c</li></ol><hr/><center>x</center>',
 			"1. a\n2. b\n    c\n\n<img src=tdb://id:GFX_GUI_FRIENDLIST_SPLITTER>\n\n<center>x</center>",
 		];
+		yield 'entries separated by page breaks stay on their own lines' => [
+			'<popup window="w">T</popup><window id="w" title="T"><cmd command="a">C1</cmd>1<pagebreak/><cmd command="b">C2</cmd>2<pagebreak/><cmd command="c">C3</cmd>3</window>',
+			"<a href=\"text://<font color=#89D2E8><font color=#FFFF00>T</font>\n\n"
+			. "<a href='chatcmd:///tell Bot !a'>C1</a>1\n"
+			. "<a href='chatcmd:///tell Bot !b'>C2</a>2\n"
+			. "<a href='chatcmd:///tell Bot !c'>C3</a>3\">T</a>",
+		];
 		yield 'a popup link inside a window is just text' => [
 			'<popup window="a">A</popup><window id="a" title="A">x</window><window id="b" title="B"><popup window="a">A</popup></window>',
 			"<a href=\"text://<font color=#89D2E8><font color=#FFFF00>A</font>\n\nx\">A</a>",
@@ -68,6 +75,19 @@ final class GameExporterTest extends TestCase {
 		$this->assertSame(
 			'<highlight>a<end> <on>b<end> <red>[<end>c<red>]<end> <font color=#123456>d</font> <u>e</u>',
 			self::export(new BbmlExporter(), '<strong>a</strong> <on>b</on> <match>c</match> <color value="#123456">d</color> <u>e</u>')
+		);
+	}
+
+	public function testBbmlMergesAroundPageBreaks(): void {
+		$this->assertSame(
+			"<a href=\"text://<font color=#89D2E8><header>T<end>\n\n"
+			. "<a href='chatcmd:///tell Bot !a'>C1</a>1\n"
+			. "<a href='chatcmd:///tell Bot !b'>C2</a>2\n"
+			. "<a href='chatcmd:///tell Bot !c'>C3</a>3\">T</a>",
+			self::export(
+				new BbmlExporter(),
+				'<popup window="w">T</popup><window id="w" title="T"><cmd command="a">C1</cmd>1<pagebreak/><cmd command="b">C2</cmd>2<pagebreak/><cmd command="c">C3</cmd>3</window>'
+			)
 		);
 	}
 

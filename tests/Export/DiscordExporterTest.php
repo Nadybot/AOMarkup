@@ -33,6 +33,13 @@ final class DiscordExporterTest extends TestCase {
 		);
 	}
 
+	public function testAPageBreakJoinsParagraphs(): void {
+		$this->assertSame(
+			['content' => "a\nb"],
+			self::export('a<pagebreak/>b')
+		);
+	}
+
 	public function testBlocksAndLinks(): void {
 		$this->assertSame(
 			['content' => "3. a\n   b\n\n" . str_repeat('─', 20) . "\n\n```\na  b\n```\nafter [X](https://x.org) https://y.org"

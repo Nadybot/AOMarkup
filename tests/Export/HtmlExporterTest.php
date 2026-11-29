@@ -55,6 +55,10 @@ final class HtmlExporterTest extends TestCase {
 			. ' <time class="aom-time" datetime="2026-11-26T17:02:00Z">17:02</time>),'
 			. ' in <span class="aom-duration" data-seconds="529200">6 days 3 hrs</span>.</div>',
 		];
+		yield 'a page break between paragraphs joins them' => [
+			'a<pagebreak/>b',
+			"<div class=\"aom-message\">a<br>\nb</div>",
+		];
 	}
 
 	#[DataProvider('provideCases')]

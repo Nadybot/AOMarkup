@@ -34,8 +34,8 @@ final class PaginatorTest extends TestCase {
 		];
 		yield 'pages end only at page breaks' => [
 			19,
-			'p1<br>p1<pagebreak/>p2<pagebreak/>p3<br>p3</window>',
-			["T 1/2\n\np1\np1\n\np2\n", "T 2/2\n\np3\np3\n"],
+			'p1<br>p1<pagebreak/>p22<pagebreak/>p33<br>p3</window>',
+			["T 1/2\n\np1\np1\n\np22\n", "T 2/2\n\np33\np3\n"],
 		];
 		yield 'content between page breaks that is too large is split' => [
 			18,
