@@ -64,6 +64,10 @@ final class PlainExporterTest extends TestCase {
 			'a<pagebreak/><h2>H</h2>',
 			"a\n\nH\n",
 		];
+		yield 'a black label keeps its width as spaces' => [
+			'<black>[ON]</black> <cmd command="a">[OFF]</cmd> <black>[XYZ]</black>x',
+			"     [OFF]      x\n",
+		];
 		yield 'indent continues a paragraph only' => [
 			"a\n\n<indent>b</indent>\n\n<indent>c</indent>",
 			"a\n    b\n\n    c\n",
@@ -142,6 +146,13 @@ final class PlainExporterTest extends TestCase {
 		$document = (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse('a');
 		$context = new RenderContext(new ArrayPlaceholderProvider([]), theme: $theme);
 		$this->assertSame(AnsiNotation::toEscapes("{#00FF00}a{/}\n"), (new AnsiExporter())->export($document, $context));
+	}
+
+	public function testAnsiBlackLabelsAreSpaces(): void {
+		$this->assertSame(
+			AnsiNotation::toEscapes("{#89D2E8}     {u}{#219CFF}[OFF]{/}{/u}{/}\n"),
+			self::export(new AnsiExporter(), '<black>[ON]</black> <cmd command="a">[OFF]</cmd>')
+		);
 	}
 
 	public function testBulletIsConfigurable(): void {

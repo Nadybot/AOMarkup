@@ -18,7 +18,7 @@ final class GameExporterTest extends TestCase {
 		yield 'quotes only escaped inside popups' => [
 			'A "q" &amp; &lt;x&gt; <popup window="w">open "it"</popup>.<window id="w" title="T &quot;1&quot;">say "hi"</window>',
 			"A \"q\" &amp; &lt;x&gt; <a href=\"text://<font color=#89D2E8><font color=#FFFF00>T &quot;1&quot;</font>\n\n"
-			. "say &quot;hi&quot;\">open \"it\"</a>.",
+			. 'say &quot;hi&quot;">open "it"</a>.',
 		];
 		yield 'links' => [
 			'<nano id="5">N</nano> <char>Nady</char> <waypoint x="1" y="2" pf="585">W</waypoint> <client>/assist Nady</client>',
@@ -87,6 +87,23 @@ final class GameExporterTest extends TestCase {
 			self::export(
 				new BbmlExporter(),
 				'<popup window="w">T</popup><window id="w" title="T"><cmd command="a">C1</cmd>1<pagebreak/><cmd command="b">C2</cmd>2<pagebreak/><cmd command="c">C3</cmd>3</window>'
+			)
+		);
+	}
+
+	public function testBbmlKeepsBlackLabels(): void {
+		$this->assertSame(
+			"<header2>A<end>\n\n<black>[ON]<end> <a href='chatcmd:///tell Bot !config a'>[OFF]</a>",
+			self::export(
+				new BbmlExporter(),
+				'<h2>A</h2><black>[ON]</black> <cmd command="config a">[OFF]</cmd>'
+			)
+		);
+		$this->assertSame(
+			"<font color=#FCA712>A</font>\n\n<font color=#000000>[ON]</font> <a href='chatcmd:///tell Bot !config a'>[OFF]</a>",
+			self::export(
+				new AomlExporter(),
+				'<h2>A</h2><black>[ON]</black> <cmd command="config a">[OFF]</cmd>'
 			)
 		);
 	}

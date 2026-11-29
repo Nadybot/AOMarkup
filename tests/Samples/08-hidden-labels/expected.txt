@@ -1,0 +1,10 @@
+Module Config (4)
+
+Quick config
+
+Msg Commands [enable_all] [disable_all]
+Priv Commands [enable_all] [disable_all]
+
+     [OFF] [configure] ADMIN_MODULE (Running)
+[ON]       [configure] BAN_MODULE (Disabled)
+[ON] [OFF] [configure] DISCORD_MODULE (Partial)

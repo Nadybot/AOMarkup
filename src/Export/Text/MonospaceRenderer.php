@@ -415,6 +415,8 @@ final class MonospaceRenderer {
 		$inner = fn (): string => $this->inline($node->children);
 		return match ($node->style) {
 			StyleName::Underline => $this->styler->underline($inner),
+			// Black text is invisible; what it occupies stays as spaces
+			StyleName::Black => $this->invisible($inner()),
 			StyleName::Italic => $this->styler->italic($inner),
 			StyleName::Match, StyleName::Selected => $this->color($theme->colorOf($node->style), static fn (): string => '[')
 				. $inner()
@@ -425,6 +427,14 @@ final class MonospaceRenderer {
 			),
 			default => $this->color($theme->colorOf($node->style), $inner),
 		};
+	}
+
+	/** The spaces an invisible (black) content occupies, one line at a time */
+	private function invisible(string $text): string {
+		return implode("\n", array_map(
+			fn (string $line): string => str_repeat(' ', $this->width($line)),
+			explode("\n", $text)
+		));
 	}
 
 	/** @param Closure():string $inner */

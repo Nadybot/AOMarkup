@@ -18,6 +18,16 @@ final class BbmlImporterTest extends TestCase {
 			"a <color value=\"#123456\">b</color> 1\n",
 			[],
 		];
+		yield 'a bracketed black label stays black, other black is padding' => [
+			'<black>[ON]<end> <font color=#000000>[OFF]</font> <black>00<end>1 <black>[a][b]<end>2 <black>[ <highlight>x<end> ]<end>3',
+			"<black>[ON]</black> <black>[OFF]</black> 1 2 3\n",
+			[],
+		];
+		yield 'unclosed black labels stay black' => [
+			'<black>[ON]<end>',
+			"<black>[ON]</black>\n",
+			[],
+		];
 		yield 'header colours inside a line stay colour styles' => [
 			'Item: <header2>Foo<end> and <header>Bar<end>',
 			"Item: <header2>Foo</header2> and <header>Bar</header>\n",
@@ -121,7 +131,7 @@ final class BbmlImporterTest extends TestCase {
 			"a | b | c\nd | e | f\ng | h",
 			"<table border=\"true\">\n\t<tr><td>a</td><td>b</td><td>c</td></tr>\n\t<tr><td>d</td><td>e</td><td>f</td></tr>\n\t<tr><td>g</td><td colspan=\"2\">h</td></tr>\n</table>\n",
 		];
-		yield 'one line is no table' => ["only one | line", "only one | line\n"];
+		yield 'one line is no table' => ['only one | line', "only one | line\n"];
 		yield 'only one row with the most columns' => ["a | b | c\nd | e", "a | b | c\nd | e\n"];
 		yield 'bars are no separators' => ["bar ||||| x\nbar || y", "bar ||||| x\nbar || y\n"];
 		yield 'rows must be consecutive' => ["a | b\nplain line\nc | d", "a | b\nplain line\nc | d\n"];

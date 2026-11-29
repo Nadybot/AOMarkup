@@ -1,0 +1,9 @@
+<a href="text://<font color=#89D2E8><header>Module Config (4)<end>
+
+<header2>Quick config<end>
+Msg Commands [<a href='chatcmd:///tell <myname> config modules msg on'>enable_all</a>] [<a href='chatcmd:///tell <myname> config modules msg off'>disable_all</a>]
+Priv Commands [<a href='chatcmd:///tell <myname> config modules priv on'>enable_all</a>] [<a href='chatcmd:///tell <myname> config modules priv off'>disable_all</a>]
+
+<black>[ON]<end> <a href='chatcmd:///tell <myname> config module admin off'>[OFF]</a> <a href='chatcmd:///tell <myname> config module admin'>[configure]</a> ADMIN_MODULE (Running)
+<a href='chatcmd:///tell <myname> config module ban on'>[ON]</a> <black>[OFF]<end> <a href='chatcmd:///tell <myname> config module ban'>[configure]</a> BAN_MODULE (Disabled)
+<a href='chatcmd:///tell <myname> config module discord on'>[ON]</a> <a href='chatcmd:///tell <myname> config module discord off'>[OFF]</a> <a href='chatcmd:///tell <myname> config module discord'>[configure]</a> DISCORD_MODULE (Partial)">Module Config (4)</a>

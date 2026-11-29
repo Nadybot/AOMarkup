@@ -61,6 +61,13 @@ final class DiscordExporterTest extends TestCase {
 		$this->assertStringStartsWith('line 021 ', $fields[1]['value']);
 	}
 
+	public function testABlackLabelIsOmitted(): void {
+		$this->assertSame(
+			['content' => ' `[OFF]`'],
+			self::export('<black>[ON]</black> <cmd command="a">[OFF]</cmd>')
+		);
+	}
+
 	public function testMessagesBeyondTheLimitsAreSplit(): void {
 		$rows = implode('', array_map(static fn (int $i): string => "<tr><td>row {$i}</td><td>" . str_repeat('y', 60) . '</td></tr>', range(1, 120)));
 		$logger = TestLogger::create();

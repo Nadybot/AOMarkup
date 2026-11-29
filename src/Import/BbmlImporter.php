@@ -430,18 +430,37 @@ final class BbmlImporter implements Importer {
 		}
 		return match ($kind) {
 			'style' => $value instanceof StyleName ? new Style($value, ...$children) : null,
-			// Black text is invisible padding (black zeros), like <black>
+			// Black text is invisible padding (black zeros), like <black>; a bracketed
+			// black label is an invisible item and keeps its space as the <black> style
 			'color' => match (true) {
-				$value === '#000000' => null,
+				$value === '#000000' => self::blackLabel($children),
 				is_string($value) && $value !== '' => new Color($value, ...$children),
 				default => new Fragment(...$children),
 			},
-			'black' => null,
+			'black' => self::blackLabel($children),
 			'u' => new Style(StyleName::Underline, ...$children),
 			'i' => new Style(StyleName::Italic, ...$children),
 			'link' => $this->link(is_string($value) ? $value : '', $children, $inWindow),
 			default => new Fragment(...$children),
 		};
+	}
+
+	/**
+	 * The node for a black run: padding, or the <black> style if it is a bracketed label
+	 *
+	 * A blob marks items that are not available in the current state with black text of
+	 * exactly one bracketed label, `[ON]`. They render nothing, but they keep their space,
+	 * so the columns around them stay aligned. Any other black text (black zeros and
+	 * spaces) is padding that the exporters add back at render time.
+	 *
+	 * @param list<Node> $children
+	 */
+	private static function blackLabel(array $children): ?Node {
+		if (count($children) !== 1 || !$children[0] instanceof Text
+				|| self::matches('#^\[[^[\]]+\]$#u', trim($children[0]->text)) === null) {
+			return null;
+		}
+		return new Style(StyleName::Black, $children[0]);
 	}
 
 	private function image(string $src): ?Image {

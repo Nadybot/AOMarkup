@@ -1,0 +1,11 @@
+[
+    {
+        "content": "",
+        "embeds": [
+            {
+                "title": "Module Config (4)",
+                "description": "**Quick config**\n\nMsg Commands [`enable_all`] [`disable_all`]\nPriv Commands [`enable_all`] [`disable_all`]\n\n `[OFF]` `[configure]` ADMIN_MODULE (Running)\n`[ON]`  `[configure]` BAN_MODULE (Disabled)\n`[ON]` `[OFF]` `[configure]` DISCORD_MODULE (Partial)"
+            }
+        ]
+    }
+]

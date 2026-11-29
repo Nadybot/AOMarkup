@@ -59,6 +59,10 @@ final class HtmlExporterTest extends TestCase {
 			'a<pagebreak/>b',
 			"<div class=\"aom-message\">a<br>\nb</div>",
 		];
+		yield 'a black label keeps its width' => [
+			'<black>[ON]</black> <cmd command="a">[OFF]</cmd>',
+			'<div class="aom-message"><span class="aom-black">[ON]</span> <a class="aom-cmd" data-cmd="a">[OFF]</a></div>',
+		];
 	}
 
 	#[DataProvider('provideCases')]

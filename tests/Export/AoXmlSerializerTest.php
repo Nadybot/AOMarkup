@@ -58,6 +58,7 @@ final class AoXmlSerializerTest extends TestCase {
 		yield 'table' => ['<table border><tr><th align="right">H</th><th>I</th></tr><tr><td colspan="2">x<br>y</td></tr></table>'];
 		yield 'layout table' => ['<table><tr><td>a</td><td><ul><li>b</li></ul></td></tr></table>'];
 		yield 'lists' => ['<ol start="3"><li icon="rdb:1">a</li><li>b<ul><li>c</li></ul></li></ol>'];
+		yield 'black labels' => ['<black>[ON]</black> [x <black>[OFF]</black> x] <color value="#000000">raw</color> <black>00</black>1'];
 		yield 'blocks' => ['<h1>T</h1><h2>U</h2><hr/><center>c</center><keep>k</keep><repeat>r</repeat><pagebreak/><indent>i</indent>'];
 		yield 'windows' => ['See <popup window="a"><strong>2</strong> bans</popup>.<window id="a" title="A">x<footer>Data by\nAuno</footer></window>'];
 		yield 'empty window' => ['<window id="a" title="A"></window>'];

@@ -1,0 +1,10 @@
+{#89D2E8}{#FFFF00}Module Config (4){/}
+
+{#FCA712}Quick config{/}
+
+Msg Commands [{u}{#219CFF}enable_all{/}{/u}] [{u}{#219CFF}disable_all{/}{/u}]
+Priv Commands [{u}{#219CFF}enable_all{/}{/u}] [{u}{#219CFF}disable_all{/}{/u}]
+
+     {u}{#219CFF}[OFF]{/}{/u} {u}{#219CFF}[configure]{/}{/u} ADMIN_MODULE (Running)
+{u}{#219CFF}[ON]{/}{/u}       {u}{#219CFF}[configure]{/}{/u} BAN_MODULE (Disabled)
+{u}{#219CFF}[ON]{/}{/u} {u}{#219CFF}[OFF]{/}{/u} {u}{#219CFF}[configure]{/}{/u} DISCORD_MODULE (Partial){/}

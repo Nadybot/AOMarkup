@@ -133,6 +133,13 @@ can only give hints; it never decides where a page ends.
 `<black>`, `<white>`, `<yellow>`, `<blue>`, `<green>`, `<red>`, `<orange>`, `<grey>`,
 `<cyan>`, `<violet>` and `<color value="#RRGGBB">`. Prefer semantic styles where possible.
 
+`<black>` is invisible content that keeps its space. Labels that exist but are not available
+in the current state (`[ON]` when the module is already on) are written black, so the columns
+around them stay aligned. In the game they are black text (`<font color=#000000>`, in BBML
+the named `<black>`), in plain text and ANSI they render as spaces of their width, in HTML
+the `aom-black` class (hide it with CSS; it keeps its layout width), and Discord leaves them
+out. A `<color value="#000000">` is a raw colour like any other and stays visible.
+
 ### 3.3 Game objects and links
 | Element | Attributes | Meaning |
 |---|---|---|
@@ -230,7 +237,7 @@ It is **not** AoXML, and it is not Funcom AOML either: AOML only knows tags like
   | `<highlight>` | `<strong>` |
   | `<green>`, `<red>`, `<neutral>`, `<header>`/`<header2>` inside a line, … | the style of the same name |
   | `<font color=#…>` | `<color value="#…">` |
-  | `<black>…<end>`, `<font color=#000000>` | dropped (invisible padding) |
+  | `<black>…<end>`, `<font color=#000000>` | dropped (invisible padding); a run that is exactly one bracketed, non-empty label (`<black>[ON]<end>`) stays as `<black>…</black>`, the invisible item that keeps its space (§3.2) |
   | `<u>`, `<i>`, `<img src=rdb://…>`, `<img src=tdb://id:…>` | `<u>`, `<i>`, `<img>` |
   | `itemref://`, `itemid://53019/`, `skillid://`, `user://` | `<item>`, `<nano>`, `<skill>`, `<char>` |
   | `chatcmd:///tell <myname> …`, `/g <myname> …`, `/o <symbol>…` | `<cmd>`, `via="priv"`, `via="org"`; no link text if it is what `<cmd>` shows anyway |
