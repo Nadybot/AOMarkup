@@ -59,6 +59,33 @@ final class BbmlImporterTest extends TestCase {
 			. "<window id=\"window1\" title=\"A\">\n\tx nested\n</window>\n\n<window id=\"window2\" title=\"B\">\n\tB content\n</window>\n",
 			['BBML: popups inside popups are not supported, only the link text is kept'],
 		];
+		yield 'page breaks stay page breaks, also mid-line' => [
+			'foo<pagebreak/>bar',
+			"foo\n\n<pagebreak/>\n\nbar\n",
+			[],
+		];
+		yield 'consecutive page breaks stay page breaks' => [
+			"a\n<pagebreak/><pagebreak/>\nb",
+			"a\n\n<pagebreak/>\n\n<pagebreak/>\n\nb\n",
+			[],
+		];
+		yield 'a page break as the first token of a popup' => [
+			'<a href="text://<pagebreak>foo">bar</a>',
+			'<popup window="window1">bar</popup>' . "\n\n"
+			. "<window id=\"window1\" title=\"bar\">\n\t<pagebreak/>\n\n\tfoo\n</window>\n",
+			[],
+		];
+		yield 'a page break as the last token of a popup' => [
+			'<a href="text://foo' . "\n" . '<pagebreak>">bar</a>',
+			'<popup window="window1">bar</popup>' . "\n\n"
+			. "<window id=\"window1\" title=\"bar\">\n\tfoo\n\n\t<pagebreak/>\n</window>\n",
+			[],
+		];
+		yield 'a style spanning a page break' => [
+			'<highlight>a<pagebreak>b<end>',
+			"<strong>a</strong>\n\n<pagebreak/>\n\n<strong>b</strong>\n",
+			[],
+		];
 		yield 'center and broken markup' => [
 			'<center>c1<br>c2</center>rest <end> </font> <blink>x</blink>',
 			"<center>\n\tc1\n\tc2\n</center>\n\nrest x\n",
