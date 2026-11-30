@@ -14,6 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 /** Cases the samples don't cover; the samples are in SamplesTest */
 final class PlainExporterTest extends TestCase {
+	private const TWO_WINDOWS = 'Body <popup window="a">A</popup><window id="a" title="TA">a1</window><window id="b" title="TB">b1</window>';
+
 	/** @return iterable<string,array{string,string}> */
 	public static function provideCases(): iterable {
 		yield 'preformatted text keeps its spaces, right-aligned text is not aligned' => [
@@ -142,6 +144,61 @@ final class PlainExporterTest extends TestCase {
 		$this->assertSame(
 			AnsiNotation::toEscapes("{#89D2E8}See {u}{#219CFF}this{/}{/u}.\n\n{#FFFF00}A{/}\n\nin window{/}\n"),
 			self::export(new AnsiExporter(), 'See <popup window="a">this</popup>.<window id="a" title="A">in window</window>')
+		);
+	}
+
+	public function testAnsiWindowLayoutIsOffByDefault(): void {
+		$this->assertSame(
+			"\e[40mBody \e[4mA\e[24m\n\nTA\n\na1\n\nTB\n\nb1\e[0m\n",
+			self::export(new AnsiExporter(colors: false, blackBackground: true), self::TWO_WINDOWS)
+		);
+	}
+
+	public function testAnsiWindowLayoutWithOneWindow(): void {
+		$input = 'Body <popup window="a">A</popup><window id="a" title="TA">a1' . "\n\n" . 'a2</window>';
+		$layout = ['windowSeparator' => true, 'windowIndent' => ' ', 'windowDivider' => '---', 'colors' => false];
+		$this->assertSame(
+			"Body \e[4mA\e[24m\n\n TA\n\n a1\n\n a2\n",
+			self::export(new AnsiExporter(...$layout), $input),
+			'no background: the separator is an empty line'
+		);
+		$this->assertSame(
+			"\e[40mBody \e[4mA\e[24m\n\e[0m\n\e[40m TA\n\n a1\n\n a2\e[0m\n",
+			self::export(new AnsiExporter(...$layout, blackBackground: true), $input),
+			'the separator is printed without the black background'
+		);
+	}
+
+	public function testAnsiWindowLayoutWithTwoWindows(): void {
+		$this->assertSame(
+			"\e[40mBody \e[4mA\e[24m\n\e[0m\n\e[40m TA\n\n a1\n---\n TB\n\n b1\e[0m\n",
+			self::export(new AnsiExporter(colors: false, blackBackground: true, windowSeparator: true, windowIndent: ' ', windowDivider: '---'), self::TWO_WINDOWS)
+		);
+		$this->assertSame(
+			"Body \e[4mA\e[24m\n\n  TA\n\n  a1\n\n  TB\n\n  b1\n",
+			self::export(new AnsiExporter(colors: false, windowIndent: '  '), self::TWO_WINDOWS),
+			'without a divider, windows are separated by an empty line'
+		);
+	}
+
+	public function testAnsiSeparatorRestoresTheBackgroundAndTheColour(): void {
+		$this->assertSame(
+			"\e[40m" . AnsiNotation::toEscapes("{#89D2E8}See {u}{#219CFF}this{/}{/u}.\n", blackBackground: true)
+				. "\e[0m\n\e[40m" . AnsiNotation::toEscapes("{#89D2E8} {#FFFF00}A{/}\n\n in window{/}", blackBackground: true) . "\e[0m\n",
+			self::export(
+				new AnsiExporter(blackBackground: true, windowSeparator: true, windowIndent: ' '),
+				'See <popup window="a">this</popup>.<window id="a" title="A">in window</window>'
+			)
+		);
+	}
+
+	public function testAnsiSinglePopupIsIndentedWithoutSeparator(): void {
+		$this->assertSame(
+			"\e[40m TA\n\n a1\e[0m\n",
+			self::export(
+				new AnsiExporter(colors: false, blackBackground: true, windowSeparator: true, windowIndent: ' ', windowDivider: '---'),
+				'<popup window="a">A</popup><window id="a" title="TA">a1</window>'
+			)
 		);
 	}
 

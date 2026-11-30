@@ -57,6 +57,20 @@ final class AnsiStyler implements TextStyler {
 		return $text;
 	}
 
+	/** A reset, so the line is not filled with the black background */
+	public function pause(): string {
+		return $this->blackBackground ? "\e[0m" : '';
+	}
+
+	/** The black background and the current colour again */
+	public function resume(): string {
+		if (!$this->blackBackground) {
+			return '';
+		}
+		$current = $this->stack[count($this->stack) - 1] ?? null;
+		return "\e[40m" . (isset($current) ? self::fg($current) : '');
+	}
+
 	public function visible(string $text): string {
 		return preg_replace(["/\e\\]8;;[^\e]*\e\\\\/", "/\e\\[[0-9;]*m/"], '', $text);
 	}

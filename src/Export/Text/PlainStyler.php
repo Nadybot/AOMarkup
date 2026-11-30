@@ -10,6 +10,14 @@ final class PlainStyler implements TextStyler {
 		return $inner();
 	}
 
+	public function pause(): string {
+		return '';
+	}
+
+	public function resume(): string {
+		return '';
+	}
+
 	public function underline(Closure $inner): string {
 		return $inner();
 	}

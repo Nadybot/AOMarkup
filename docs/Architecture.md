@@ -61,7 +61,7 @@ Pure `Document → Document` steps, combined per exporter:
 | `AomlExporter` | AOML for the official (Funcom) client; tables and fields are aligned with spaces using `AoFontMetric` |
 | `BbmlExporter` | BBML for relays: like AOML, but named styles stay (`<highlight>…<end>`) so the receiver applies its theme |
 | `LePanelExporter` | `lepanel://v1/` panels for Lost Eden (not built yet; tags in `docs/LePanel.md`) |
-| `AnsiExporter` | Terminals: opt. 24-bit colours and black background on/off, OSC 8 hyperlinks, monospace tables; the whole output is coloured with the theme's `windowColor()` |
+| `AnsiExporter` | Terminals: opt. 24-bit colours and black background on/off, OSC 8 hyperlinks, monospace tables; the whole output is coloured with the theme's `windowColor()`. Window layout for consoles (all off by default): `windowSeparator` (the empty line before the windows without the black background), `windowIndent` (prefix of every window line), `windowDivider` (a line between windows) |
 | `PlainExporter` | Plain UTF-8 text, monospace tables |
 | `HtmlExporter` | Semantic HTML with `aom-*` CSS classes |
 | `DiscordExporter` | JSON for a Discord message: content + embeds |

@@ -61,6 +61,7 @@ final class MonospaceRenderer {
 		private TextMetric $metric,
 		private TextStyler $styler,
 		private string $bullet,
+		private WindowLayout $windows=new WindowLayout(),
 	) {
 	}
 
@@ -82,11 +83,19 @@ final class MonospaceRenderer {
 	/** @return list<string> */
 	private function documentLines(Document $document): array {
 		$lines = $this->blocks($document->body->children);
+		$first = true;
 		foreach ($document->windows as $window) {
-			if (count($lines) > 0) {
+			$windowLines = $this->window($window);
+			if (!$first && isset($this->windows->divider)) {
+				$lines []= $this->windows->divider;
+			} elseif ($first && $this->windows->separator && count($lines) > 0 && count($windowLines) > 0) {
+				$lines []= $this->styler->pause();
+				$windowLines[0] = $this->styler->resume() . $windowLines[0];
+			} elseif (count($lines) > 0) {
 				$lines []= '';
 			}
-			array_push($lines, ...$this->window($window));
+			array_push($lines, ...$windowLines);
+			$first = false;
 		}
 		return $lines;
 	}
@@ -110,14 +119,13 @@ final class MonospaceRenderer {
 	/** @return list<string> */
 	private function window(Window $window): array {
 		$theme = $this->context->theme;
-		if ($window->literal) {
-			return $this->blocks($window->children);
-		}
-		return [
+		$lines = $window->literal ? $this->blocks($window->children) : [
 			$this->color($theme->colorOf(StyleName::Header), static fn (): string => $window->title),
 			'',
 			...$this->blocks($window->children),
 		];
+		$indent = $this->windows->indent;
+		return $indent === '' ? $lines : array_map(static fn (string $line): string => $line === '' ? '' : $indent . $line, $lines);
 	}
 
 	/**

@@ -30,6 +30,16 @@ interface TextStyler {
 	/** The text of a URL link; $text is the link text, already styled */
 	public function url(string $url, string $text, bool $textIsUrl): string;
 
+	/**
+	 * The content of an empty line that is printed outside of any background
+	 *
+	 * The line after it starts with resume().
+	 */
+	public function pause(): string;
+
+	/** The codes that bring back the state paused by pause() */
+	public function resume(): string;
+
 	/** $text without any codes, for measuring */
 	public function visible(string $text): string;
 }
