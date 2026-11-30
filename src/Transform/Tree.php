@@ -25,7 +25,9 @@ use AO\Markup\Node\{
 	Node,
 	Paragraph,
 	PopupLink,
+	Preformatted,
 	Repeat,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -50,7 +52,7 @@ final class Tree {
 		$windows = [];
 		foreach ($document->windows as $id => $window) {
 			$children = self::map($map, $window->children);
-			$windows[$id] = $children === $window->children ? $window : new Window($window->id, $window->title, ...$children);
+			$windows[$id] = $children === $window->children ? $window : new Window($window->id, $window->title, $window->literal, ...$children);
 			$changed = $changed || $windows[$id] !== $window;
 		}
 		$children = self::map($map, $document->body->children);
@@ -110,13 +112,15 @@ final class Tree {
 			$node instanceof Fragment => new Fragment(...$c),
 			$node instanceof Paragraph => new Paragraph(...$c),
 			$node instanceof Center => new Center(...$c),
+			$node instanceof Right => new Right(...$c),
+			$node instanceof Preformatted => new Preformatted(...$c),
 			$node instanceof Footer => new Footer(...$c),
 			$node instanceof Indent => new Indent(...$c),
 			$node instanceof Keep => new Keep(...$c),
 			$node instanceof Repeat => new Repeat(...$c),
 			$node instanceof Section => new Section($node->title, ...$c),
 			$node instanceof Heading => new Heading($node->level, ...$c),
-			$node instanceof Window => new Window($node->id, $node->title, ...$c),
+			$node instanceof Window => new Window($node->id, $node->title, $node->literal, ...$c),
 			$node instanceof Style => new Style($node->style, ...$c),
 			$node instanceof Color => new Color($node->hex, ...$c),
 			$node instanceof CharLink => new CharLink($node->name, ...$c),

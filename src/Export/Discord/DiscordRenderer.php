@@ -2,6 +2,8 @@
 
 namespace AO\Markup\Export\Discord;
 
+use function Safe\preg_replace_callback;
+
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
 use AO\Markup\Export\{Blocks, NativeRenderer, TextContent, Unavailable};
@@ -31,6 +33,8 @@ use AO\Markup\Node\{
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -40,7 +44,7 @@ use AO\Markup\Node\{
 	UrlLink,
 	WaypointLink,
 };
-use AO\Markup\Transform\WidgetExpander;
+use AO\Markup\Transform\{Tree, WidgetExpander};
 use AO\Markup\Widget\Builtin\Choice;
 use AO\Markup\Widget\{Widget, WidgetNode};
 use Closure;
@@ -95,7 +99,8 @@ final class DiscordRenderer {
 
 	/** @return array<string,mixed> */
 	private function embed(Window $window): array {
-		$embed = ['title' => $window->title];
+		// A literal window has no title of its own; its first lines are part of the content
+		$embed = $window->literal ? [] : ['title' => $window->title];
 		$blocks = Blocks::flatten($window->children);
 		$footer = null;
 		if (count($blocks) > 0 && $blocks[count($blocks) - 1] instanceof Footer) {
@@ -175,7 +180,8 @@ final class DiscordRenderer {
 			$node instanceof Section => '**' . Markdown::escape($node->title) . "**\n" . $this->blocks($node->children),
 			$node instanceof Heading => '**' . $this->inline($node->children) . '**',
 			$node instanceof Indent => self::quote($this->blocks($node->children)),
-			$node instanceof Center, $node instanceof Footer => $this->blocks($node->children),
+			$node instanceof Preformatted => $this->inline(self::keepSpaces($node->children)),
+			$node instanceof Center, $node instanceof Right, $node instanceof Footer => $this->blocks($node->children),
 			$node instanceof HorizontalRule => self::RULE,
 			$node instanceof ListBlock => $this->list($node),
 			$node instanceof FieldList => $this->fieldList($node),
@@ -183,6 +189,44 @@ final class DiscordRenderer {
 			$node instanceof WidgetNode => $this->widget($node),
 			default => $this->unsupported($node),
 		};
+	}
+
+	/**
+	 * Discord collapses runs of spaces and drops spaces at the start of a line: those
+	 * become no-break spaces, the last space of a run stays a normal one
+	 *
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	private static function keepSpaces(array $nodes, bool &$lineStart=true): array {
+		$result = [];
+		foreach ($nodes as $node) {
+			if ($node instanceof LineBreak) {
+				$lineStart = true;
+				$result []= $node;
+				continue;
+			}
+			if ($node instanceof Text) {
+				$text = $node->text;
+				if ($lineStart) {
+					$text = preg_replace_callback('/^ +/', static fn (array $m): string => str_repeat("\u{A0}", strlen($m[0])), $text);
+				}
+				$text = preg_replace_callback('/ {2,}/', static fn (array $m): string => str_repeat("\u{A0}", strlen($m[0]) - 1) . ' ', $text);
+				$lineStart = $lineStart && $text === '';
+				$result []= new Text($text);
+				continue;
+			}
+			if ($node instanceof Container) {
+				$result []= Tree::mapChildren($node, static function (Node $child) use (&$lineStart): Node {
+					return self::keepSpaces([$child], $lineStart)[0] ?? $child;
+				});
+				continue;
+			}
+			$lineStart = false;
+			$result []= $node;
+		}
+		return $result;
 	}
 
 	private static function quote(string $markdown): string {

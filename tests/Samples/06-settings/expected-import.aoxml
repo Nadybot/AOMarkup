@@ -1,7 +1,7 @@
 <popup window="window1">Settings Info for online_show_relay</popup>
 
 <window id="window1" title="Settings Info for online_show_relay">
-	<h2>Basic Info</h2>
+	<header2>Basic Info</header2>
 
 	<indent>
 		Name: <strong>online_show_relay</strong>
@@ -12,7 +12,7 @@
 
 	For this setting you must choose one of the options from the list below.
 
-	<h2>Predefined Options</h2>
+	<header2>Predefined Options</header2>
 
 	<indent>
 		<strong>No</strong> [<cmd command="settings save online_show_relay 0">select</cmd>]

@@ -18,7 +18,9 @@ use AO\Markup\Node\{
 	PageBreak,
 	Paragraph,
 	PopupLink,
+	Preformatted,
 	Repeat,
+	Right,
 	Section,
 	Table,
 	Text,
@@ -87,17 +89,23 @@ final class Paginator {
 			return [$document];
 		}
 
-		// Split the largest window; Nadybot can only page one popup per message, too
+		// Split the largest window; Nadybot can only page one popup per message, too.
+		// Literal windows were sized by whoever rendered them and are never split.
 		$window = null;
 		$largest = 0;
 		foreach ($document->windows as $candidate) {
+			if ($candidate->literal) {
+				continue;
+			}
 			$length = $size(new Document($document->body, [$candidate->id => $candidate]), $quiet);
 			if ($length > $largest) {
 				[$window, $largest] = [$candidate, $length];
 			}
 		}
 		if ($window === null) {
-			$context->logger->warning('The message is too long, but has no window to split into pages');
+			$context->logger->warning(count($document->windows) > 0
+				? 'The message is too long, but its windows are literal and are never split into pages'
+				: 'The message is too long, but has no window to split into pages');
 			return [$document];
 		}
 
@@ -268,7 +276,8 @@ final class Paginator {
 			$block instanceof Table => self::splitTable($block, $fits),
 			$block instanceof ListBlock => self::splitList($block, $fits),
 			$block instanceof FieldList => self::splitFields($block, $fits),
-			$block instanceof Paragraph => self::splitParagraph($block, $fits),
+			$block instanceof Paragraph => self::splitLines($block, $fits, static fn (Node ...$c): Node => new Paragraph(...$c)),
+			$block instanceof Preformatted => self::splitLines($block, $fits, static fn (Node ...$c): Node => new Preformatted(...$c)),
 			$block instanceof Section => $this->splitContainer(
 				self::unwrap($block->children),
 				static fn (Node ...$c): Node => new Section($block->title, ...$c),
@@ -285,6 +294,12 @@ final class Paginator {
 				self::unwrap($block->children),
 				static fn (Node ...$c): Node => new Center(...$c),
 				static fn (Node ...$c): Node => new Center(...$c),
+				$fits
+			),
+			$block instanceof Right => $this->splitContainer(
+				self::unwrap($block->children),
+				static fn (Node ...$c): Node => new Right(...$c),
+				static fn (Node ...$c): Node => new Right(...$c),
 				$fits
 			),
 			$block instanceof Keep => $this->splitContainer(
@@ -376,13 +391,14 @@ final class Paginator {
 	}
 
 	/**
-	 * Split between the lines of a paragraph
+	 * Split between the lines of a paragraph or preformatted block
 	 *
-	 * @param Closure(Node):bool $fits
+	 * @param Closure(Node):bool    $fits
+	 * @param Closure(Node...):Node $build Builds a part of the same kind
 	 *
 	 * @return ?array{Node,Node}
 	 */
-	private static function splitParagraph(Paragraph $paragraph, Closure $fits): ?array {
+	private static function splitLines(Paragraph|Preformatted $paragraph, Closure $fits, Closure $build): ?array {
 		$lines = [[]];
 		foreach (self::unwrap($paragraph->children) as $node) {
 			if ($node instanceof LineBreak) {
@@ -391,7 +407,7 @@ final class Paginator {
 				$lines[count($lines) - 1] []= $node;
 			}
 		}
-		$join = static function (array $lines): Paragraph {
+		$join = static function (array $lines) use ($build): Node {
 			$nodes = [];
 			foreach ($lines as $i => $line) {
 				if ($i > 0) {
@@ -399,7 +415,7 @@ final class Paginator {
 				}
 				array_push($nodes, ...$line);
 			}
-			return new Paragraph(...$nodes);
+			return $build(...$nodes);
 		};
 		$count = self::largest(count($lines), static fn (int $n): bool => $fits($join(array_slice($lines, 0, $n))));
 		if ($count === 0 || $count === count($lines)) {
@@ -434,7 +450,7 @@ final class Paginator {
 	private function pageDocument(Document $document, Window $window, array $content, int $page, int $pages): Document {
 		$numbered = fn (string $text): string => sprintf($this->pageFormat, $text, $page, $pages);
 		$windows = $document->windows;
-		$windows[$window->id] = new Window($window->id, $numbered($window->title), ...$content);
+		$windows[$window->id] = new Window($window->id, $numbered($window->title), false, ...$content);
 		$label = static function (Node $node) use (&$label, $window, $numbered): Node {
 			if ($node instanceof PopupLink && $node->window === $window->id) {
 				return new PopupLink($node->window, ...self::numberedLabel($node->children, $numbered));

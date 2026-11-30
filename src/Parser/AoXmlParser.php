@@ -36,7 +36,9 @@ use AO\Markup\Node\{
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
 	Repeat,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -67,7 +69,7 @@ final class AoXmlParser implements Importer {
 	/** Elements that start on their own line */
 	private const BLOCK = [
 		'section', 'dl', 'dt', 'dd', 'table', 'tr', 'th', 'td', 'ul', 'ol', 'li', 'indent',
-		'h1', 'h2', 'center', 'hr', 'pagebreak', 'keep', 'repeat', 'footer', 'window',
+		'h1', 'h2', 'center', 'right', 'pre', 'hr', 'pagebreak', 'keep', 'repeat', 'footer', 'window',
 	];
 
 	/** Elements that flow within a line, apart from the named styles */
@@ -268,6 +270,8 @@ final class AoXmlParser implements Importer {
 			'ul', 'ol' => [$this->list($element)],
 			'indent' => [new Indent(...$this->blocks($element->children))],
 			'center' => [new Center(...$this->blocks($element->children))],
+			'right' => [new Right(...$this->blocks($element->children))],
+			'pre' => $this->preformatted($element),
 			'keep' => [new Keep(...$this->blocks($element->children))],
 			'repeat' => [new Repeat(...$this->blocks($element->children))],
 			'hr' => [new HorizontalRule()],
@@ -301,7 +305,12 @@ final class AoXmlParser implements Importer {
 			$this->warn($element->line, '<window> is only allowed at the top level, not inside another element');
 		}
 		$id = $this->optionalString($element, 'id');
-		$title = $this->string($element, 'title', '');
+		$literal = $this->bool($element, 'literal');
+		$title = $literal ? ($this->optionalString($element, 'title') ?? '') : $this->string($element, 'title', '');
+		if ($literal && $title !== '') {
+			$this->warn($element->line, 'A literal <window> has no title, ignoring it');
+			$title = '';
+		}
 		if ($id === null) {
 			$this->warn($element->line, '<window> without id cannot be opened, ignoring it');
 			return [];
@@ -315,8 +324,33 @@ final class AoXmlParser implements Importer {
 		$children = $this->blocks($element->children);
 		array_push($children, ...$this->collectedFooter());
 		[$this->inWindow, $this->footer] = [$inWindow, $footer];
-		$this->windows[$id] = new Window($id, $title, ...$children);
+		$this->windows[$id] = new Window($id, $title, $literal, ...$children);
 		return [];
+	}
+
+	/**
+	 * <pre>: whitespace is kept; a line break right after <pre> and the last line break
+	 * before </pre> (with the indentation after it) are not part of the content
+	 *
+	 * @return list<Node>
+	 */
+	private function preformatted(RawElement $element): array {
+		$children = $element->children;
+		$first = 0;
+		$last = count($children) - 1;
+		if (isset($children[$first]) && is_string($children[$first])) {
+			$children[$first] = \Safe\preg_replace('/\A\n/', '', $children[$first]);
+		}
+		if ($last >= 0 && is_string($children[$last])) {
+			$children[$last] = \Safe\preg_replace('/\n[ \t]*\z/', '', $children[$last]);
+		}
+		$state = new FlowState();
+		$state->preserve = true;
+		$nodes = [];
+		foreach ($this->flow($children, $state, false) as $node) {
+			$nodes []= $node instanceof ParagraphBreak ? new LineBreak() : $node;
+		}
+		return count($nodes) === 0 ? [] : [new Preformatted(...$nodes)];
 	}
 
 	/** @return list<Footer> The footer collected for the current window, if any */
@@ -534,6 +568,20 @@ final class AoXmlParser implements Importer {
 		$out = [];
 		$buffer = '';
 		foreach ($items as $item) {
+			if (is_string($item) && $state->preserve) {
+				foreach (preg_split('/(\n)/', $item, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY) as $piece) {
+					if ($piece === "\n") {
+						if ($buffer !== '') {
+							$out []= new Text($buffer);
+							$buffer = '';
+						}
+						$out []= new LineBreak();
+					} else {
+						$buffer .= $piece;
+					}
+				}
+				continue;
+			}
 			if (is_string($item)) {
 				$pieces = preg_split('/(\n|[ \t]+)/', $item, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY);
 				foreach ($pieces as $piece) {

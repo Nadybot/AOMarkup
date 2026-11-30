@@ -33,7 +33,9 @@ use AO\Markup\Node\{
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
 	Repeat,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -86,7 +88,10 @@ final class AoXmlSerializer extends BaseExporter {
 	}
 
 	private function window(Window $window): string {
-		return $this->container('window', ['id' => $window->id, 'title' => $window->title], $window->children, 0);
+		$attributes = $window->literal
+			? ['id' => $window->id, 'literal' => 'true']
+			: ['id' => $window->id, 'title' => $window->title];
+		return $this->container('window', $attributes, $window->children, 0);
 	}
 
 	/** @param list<Node> $nodes */
@@ -101,6 +106,8 @@ final class AoXmlSerializer extends BaseExporter {
 			$node instanceof Section => $this->container('section', ['title' => $node->title], $node->children, $depth),
 			$node instanceof Indent => $this->container('indent', [], $node->children, $depth),
 			$node instanceof Center => $this->container('center', [], $node->children, $depth),
+			$node instanceof Right => $this->container('right', [], $node->children, $depth),
+			$node instanceof Preformatted => $indent . $this->preformatted($node, $depth),
 			$node instanceof Keep => $this->container('keep', [], $node->children, $depth),
 			$node instanceof Repeat => $this->container('repeat', [], $node->children, $depth),
 			$node instanceof Heading => $indent . $this->inlineBlock("h{$node->level}", $node->children, $depth),
@@ -142,6 +149,15 @@ final class AoXmlSerializer extends BaseExporter {
 		}
 		$indent = str_repeat("\t", $depth);
 		return "<{$name}>\n{$indent}\t" . $this->inline($children, $depth + 1) . "\n{$indent}</{$name}>";
+	}
+
+	/**
+	 * <pre>: the content starts on the next line and is never indented, since every
+	 * space and line break in it is content
+	 */
+	private function preformatted(Preformatted $node, int $depth): string {
+		$content = \Safe\preg_replace('/' . self::BREAK . '\d*' . self::BREAK_END . '/', "\n", $this->inlineRaw($node->children, $depth));
+		return "<pre>\n{$content}\n" . str_repeat("\t", $depth) . '</pre>';
 	}
 
 	/** @param list<Node> $nodes */

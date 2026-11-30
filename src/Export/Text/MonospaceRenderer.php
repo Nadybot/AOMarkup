@@ -31,6 +31,8 @@ use AO\Markup\Node\{
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -108,6 +110,9 @@ final class MonospaceRenderer {
 	/** @return list<string> */
 	private function window(Window $window): array {
 		$theme = $this->context->theme;
+		if ($window->literal) {
+			return $this->blocks($window->children);
+		}
 		return [
 			$this->color($theme->colorOf(StyleName::Header), static fn (): string => $window->title),
 			'',
@@ -144,7 +149,7 @@ final class MonospaceRenderer {
 	private function block(Node $node): array {
 		$theme = $this->context->theme;
 		return match (true) {
-			$node instanceof Paragraph => $this->paragraph($node->children),
+			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph($node->children),
 			$node instanceof Section => [
 				$this->color($theme->colorOf(StyleName::Header2), static fn (): string => $node->title),
 				...self::indent($this->blocks($node->children)),
@@ -153,7 +158,7 @@ final class MonospaceRenderer {
 				new Style($node->level === 1 ? StyleName::Header : StyleName::Header2, ...$node->children),
 			]),
 			$node instanceof Indent => self::indent($this->blocks($node->children)),
-			$node instanceof Center, $node instanceof Footer => $this->blocks($node->children),
+			$node instanceof Center, $node instanceof Right, $node instanceof Footer => $this->blocks($node->children),
 			$node instanceof HorizontalRule => [str_repeat('─', self::RULE_LENGTH)],
 			$node instanceof ListBlock => $this->list($node),
 			$node instanceof FieldList => $this->fieldList($node),

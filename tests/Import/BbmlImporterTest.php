@@ -3,24 +3,73 @@
 namespace AO\Markup\Tests\Import;
 
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
-use AO\Markup\Export\AoXmlSerializer;
-use AO\Markup\Import\BbmlImporter;
+use AO\Markup\Export\{AomlExporter, AoXmlSerializer};
+use AO\Markup\Import\{BbmlImporter, Fidelity};
 use Beste\Psr\Log\TestLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** Import cases the samples don't cover; the samples are in SamplesTest::testImport() */
 final class BbmlImporterTest extends TestCase {
-	/** @return iterable<string,array{string,string,list<string>}> */
+	/** @return iterable<string,array{0:string,1:string,2:list<string>,3?:Fidelity}> */
 	public static function provideCases(): iterable {
-		yield 'colours stay colours, black padding is dropped' => [
+		yield 'colours stay colours, black padding is kept' => [
+			'a <font color=#123456>b</font> <font color=#000000>00</font>1 <black>0</black>',
+			"<pre>\na <color value=\"#123456\">b</color> <black>00</black>1 <black>0</black>\n</pre>\n",
+			[],
+		];
+		yield 'structured: black padding is dropped' => [
 			'a <font color=#123456>b</font> <font color=#000000>00</font>1 <black>0</black>',
 			"a <color value=\"#123456\">b</color> 1\n",
 			[],
+			Fidelity::Structured,
 		];
-		yield 'a bracketed black label is an unavailable command, other black is padding' => [
+		yield 'a bracketed black label is an unavailable command' => [
+			'<black>[ON]<end> <font color=#000000>[OFF]</font> x',
+			"<cmd unavailable=\"true\">[ON]</cmd> <cmd unavailable=\"true\">[OFF]</cmd> x\n",
+			[],
+		];
+		yield 'structured: a bracketed black label is an unavailable command, other black is padding' => [
 			'<black>[ON]<end> <font color=#000000>[OFF]</font> <black>00<end>1 <black>[a][b]<end>2 <black>[ <highlight>x<end> ]<end>3',
 			"<cmd unavailable=\"true\">[ON]</cmd> <cmd unavailable=\"true\">[OFF]</cmd> 1 2 3\n",
+			[],
+			Fidelity::Structured,
+		];
+		yield 'runs of spaces and tabs inside a line are kept' => [
+			"a<tab><tab>b\nx  y",
+			"<pre>\na        b\nx  y\n</pre>\n",
+			[],
+		];
+		yield 'structured: runs of spaces and tabs collapse' => ["a<tab><tab>b\nx  y", "a b\nx y\n", [], Fidelity::Structured];
+		yield 'leading spaces that are no indentation are kept' => ["  lead\nx", "<pre>\n  lead\nx\n</pre>\n", []];
+		yield 'structured: leading spaces are dropped' => ["  lead\nx", "lead\nx\n", [], Fidelity::Structured];
+		yield 'spaces at the end of a line are invisible' => ["trail  \nx", "trail\nx\n", []];
+		yield 'several empty lines are kept' => ["a\n\n\n\nb", "<pre>\na\n\n\n\nb\n</pre>\n", []];
+		yield 'structured: several empty lines are one' => ["a\n\n\n\nb", "a\n\nb\n", [], Fidelity::Structured];
+		yield 'empty lines around the content are invisible' => ["\n\na  b\n\n", "<pre>\na  b\n</pre>\n", []];
+		yield 'a heading line followed by its indented lines stays a styled line' => [
+			"<header2>Foo<end>\n<tab>a\n<tab>b",
+			"<header2>Foo</header2>\n\n<indent>\n\ta\n\tb\n</indent>\n",
+			[],
+		];
+		yield 'a heading line followed by an empty line is a heading' => [
+			"<header2>Foo<end>\n\n<tab>a",
+			"<h2>Foo</h2>\n\n<indent>\n\ta\n</indent>\n",
+			[],
+		];
+		yield 'a heading, several empty lines and an indented line' => [
+			"<header2>Foo<end>\n\n\n\n<tab>Bar",
+			"<pre>\n<header2>Foo</header2>\n\n\n\n    Bar\n</pre>\n",
+			[],
+		];
+		yield 'right and center alignment' => [
+			"<div align=right>r</div>\n<div align=\"center\">c</div>\n<div align=left>l</div>",
+			"<right>\n\tr\n</right>\n\n<center>\n\tc\n</center>\n\nl\n",
+			[],
+		];
+		yield 'aligned lines are kept exactly, too' => [
+			"<div align=right>a  b</div>",
+			"<right>\n\t<pre>\na  b\n\t</pre>\n</right>\n",
 			[],
 		];
 		yield 'an unclosed black label is an unavailable command' => [
@@ -38,16 +87,24 @@ final class BbmlImporterTest extends TestCase {
 			"<strong>a</strong>\n<strong>b</strong> c\n",
 			[],
 		];
-		yield 'leading tabs indent, nested' => [
+		yield 'structured: leading tabs indent, nested' => [
 			"x\n<tab><tab>deep\n<tab>flat\n\n<tab>again",
 			"x\n\n<indent>\n\t<indent>\n\t\tdeep\n\t</indent>\n\n\tflat\n\n\tagain\n</indent>\n",
 			[],
+			Fidelity::Structured,
 		];
-		yield 'four leading spaces are a tab' => [
+		yield 'leading tabs indent, if that looks the same' => [
+			"x\n<tab>a\n<tab><tab>deep\n\n<tab>again",
+			"x\n\n<indent>\n\ta\n\n\t<indent>\n\t\tdeep\n\t</indent>\n\n\tagain\n</indent>\n",
+			[],
+		];
+		yield 'structured: four leading spaces are a tab' => [
 			"x\n    y\n  z",
 			"x\n\n<indent>\n\ty\n</indent>\n\nz\n",
 			[],
+			Fidelity::Structured,
 		];
+		yield 'four leading spaces are a tab' => ["x\n    y", "x\n\n<indent>\n\ty\n</indent>\n", []];
 		yield 'links' => [
 			"<a href='user://Nady'>Nady</a> <a href='user://Nady'>she</a> <a href='itemid://53019/123'>N</a>"
 			. " <a href='chatcmd:///waypoint 10 20 585'>W</a> <a href='chatcmd:///start https://x.org'>X</a>"
@@ -96,18 +153,19 @@ final class BbmlImporterTest extends TestCase {
 			"<strong>a</strong>\n\n<pagebreak/>\n\n<strong>b</strong>\n",
 			[],
 		];
-		yield 'center and broken markup' => [
+		yield 'structured: center and broken markup' => [
 			'<center>c1<br>c2</center>rest <end> </font> <blink>x</blink>',
 			"<center>\n\tc1\n\tc2\n</center>\n\nrest x\n",
 			['BBML: <end> without an opening tag', 'BBML: </font> without an opening tag', 'BBML: unknown tag <blink>'],
+			Fidelity::Structured,
 		];
 	}
 
 	/** @param list<string> $warnings */
 	#[DataProvider('provideCases')]
-	public function testImport(string $bbml, string $aoxml, array $warnings): void {
+	public function testImport(string $bbml, string $aoxml, array $warnings, Fidelity $fidelity=Fidelity::Exact): void {
 		$logger = TestLogger::create();
-		$this->assertSame($aoxml, self::serialize((new BbmlImporter($logger))->import($bbml)));
+		$this->assertSame($aoxml, self::serialize((new BbmlImporter($logger, fidelity: $fidelity))->import($bbml)));
 		$this->assertSame($warnings, array_map(static fn ($r): string => (string)$r->message, $logger->records->all()));
 	}
 
@@ -183,6 +241,61 @@ final class BbmlImporterTest extends TestCase {
 			self::serialize((new BbmlImporter(botName: 'Nadybot', symbol: '!'))->import($aoml))
 		);
 		$this->assertStringContainsString('<client command="/tell Nadybot !help">!help</client>', self::serialize((new BbmlImporter())->import($aoml)));
+	}
+
+	/** Rendered BBML must look like Nadybot's Blob made it: same colours, line breaks and spaces */
+	public function testLayoutLikeBlob(): void {
+		$aoml = self::aoml((new BbmlImporter())->import("<a href=\"text://<header>T<end>\n\n<header2>Foo<end>\n\n\n\n<tab>Bar\">T</a>"));
+		$this->assertSame("<a href=\"text://<font color=#89D2E8><font color=#FFFF00>T</font>\n\n<font color=#FCA712>Foo</font>\n\n\n\n    Bar\">T</a>", $aoml);
+	}
+
+	public function testLiteralPopupsComeBackAsTheyWere(): void {
+		$bbml = "<a href=\"text://<font color=#FFFF00>T</font>\n\nx  y\n\n\n    z\">pop</a>";
+		$document = (new BbmlImporter(literal: true))->import($bbml);
+		$window = $document->getWindow('window1');
+		$this->assertNotNull($window);
+		$this->assertTrue($window->literal);
+		$this->assertSame('', $window->title);
+		$this->assertSame($bbml, self::aoml($document));
+		$this->assertSame(
+			"<popup window=\"window1\">pop</popup>\n\n<window id=\"window1\" literal=\"true\">\n\t<pre>\n"
+			. "<color value=\"#FFFF00\">T</color>\n\nx  y\n\n\n    z\n\t</pre>\n</window>\n",
+			self::serialize($document)
+		);
+	}
+
+	public function testLiteralPopupsStillInterpretBbml(): void {
+		$document = (new BbmlImporter(literal: true))->import(
+			"<a href=\"text://<header>T<end>\n\n<permheader>H\n</permheader><highlight>x<end><tab><myname><pagebreak>y\">pop</a>"
+		);
+		$this->assertSame(
+			"<popup window=\"window1\">pop</popup>\n\n<window id=\"window1\" literal=\"true\">\n\t<pre>\n"
+			. "<header>T</header>\n\nH\n<strong>x</strong>    <myname/>y\n\t</pre>\n</window>\n",
+			self::serialize($document)
+		);
+	}
+
+	public function testTheSamePopupWithoutLiteralHasATitle(): void {
+		$document = (new BbmlImporter())->import("<a href=\"text://<font color=#FFFF00>T</font>\n\nx  y\n\n\n    z\">T</a>");
+		$window = $document->getWindow('window1');
+		$this->assertNotNull($window);
+		$this->assertFalse($window->literal);
+		$this->assertSame('T', $window->title);
+		$this->assertSame(
+			"<a href=\"text://<font color=#89D2E8><font color=#FFFF00>T</font>\n\nx  y\n\n\n    z\">T</a>",
+			self::aoml($document)
+		);
+	}
+
+	public function testOnlyThePopupsOfALiteralImportAreLiteral(): void {
+		$this->assertSame(
+			"<pre>\na  b <popup window=\"window1\">x</popup>\n</pre>\n\n<window id=\"window1\" literal=\"true\">\n\t<pre>\nc\n\t</pre>\n</window>\n",
+			self::serialize((new BbmlImporter(literal: true))->import('a  b <a href="text://c">x</a>'))
+		);
+	}
+
+	private static function aoml(\AO\Markup\Document $document): string {
+		return (new AomlExporter())->export($document, new RenderContext(new ArrayPlaceholderProvider([])));
 	}
 
 	private static function serialize(\AO\Markup\Document $document): string {

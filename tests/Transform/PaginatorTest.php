@@ -103,6 +103,34 @@ final class PaginatorTest extends TestCase {
 		$this->assertCount(1, $logger->records->all());
 	}
 
+	public function testPreformattedBlocksAreSplitBetweenLines(): void {
+		$this->assertSame(
+			["T 1/2\n\na  1\nb  2\nc  3\n", "T 2/2\n\nd  4\n"],
+			self::pages(self::WINDOW . "<pre>\na  1\nb  2\nc  3\nd  4\n</pre></window>", 22)
+		);
+	}
+
+	public function testLiteralWindowsAreNeverSplit(): void {
+		$logger = TestLogger::create();
+		$pages = self::pages('<popup window="w">x</popup><window id="w" literal="true">a<br>b<br>c<br>d<br>e<br>f</window>', 10, logger: $logger);
+		$this->assertSame(["a\nb\nc\nd\ne\nf\n"], $pages);
+		$this->assertSame(
+			['The message is too long, but its windows are literal and are never split into pages'],
+			array_map(static fn ($r): string => (string)$r->message, $logger->records->all())
+		);
+	}
+
+	public function testAnotherWindowIsSplitInsteadOfALiteralOne(): void {
+		$pages = self::pages(
+			'<popup window="w">x</popup> <popup window="l">y</popup>'
+			. '<window id="w" title="T">a<br>b<br>c<br>d<br>e<br>f<br>g<br>h</window><window id="l" literal="true">l1<br>l2</window>',
+			30
+		);
+		$this->assertCount(3, $pages);
+		$this->assertSame("x 1/3 y\n\nT 1/3\n\na\nb\nc\n\nl1\nl2\n", $pages[0]);
+		$this->assertStringEndsWith("\n\nl1\nl2\n", $pages[2]);
+	}
+
 	/** @return list<string> */
 	private static function pages(string $input, int $maxLength, ?string $format='%s %d/%d', ?TestLogger $logger=null): array {
 		$paginator = isset($format) ? new Paginator($format) : new Paginator();

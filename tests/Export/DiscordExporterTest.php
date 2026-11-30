@@ -61,6 +61,20 @@ final class DiscordExporterTest extends TestCase {
 		$this->assertStringStartsWith('line 021 ', $fields[1]['value']);
 	}
 
+	public function testPreformattedSpacesAreNoBreakSpaces(): void {
+		$this->assertSame(
+			['content' => "\u{A0}\u{A0}x\u{A0}\u{A0} **y**\nz r"],
+			self::export("<pre>\n  x   <strong>y</strong>\nz r</pre>")
+		);
+	}
+
+	public function testALiteralWindowIsAnEmbedWithoutTitle(): void {
+		$this->assertSame(
+			['content' => '', 'embeds' => [['description' => "T\n\n\u{A0}\u{A0}x"]]],
+			self::export("<popup window=\"w\">pop</popup><window id=\"w\" literal=\"true\"><pre>\nT\n\n  x</pre></window>")
+		);
+	}
+
 	public function testABlackLabelIsOmitted(): void {
 		$this->assertSame(
 			['content' => ' `[OFF]`'],

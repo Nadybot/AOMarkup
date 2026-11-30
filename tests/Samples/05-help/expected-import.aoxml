@@ -1,8 +1,7 @@
 <popup window="window1">Help (aggdef)</popup>
 
 <window id="window1" title="Help (aggdef)">
-	<h2>'aggdef' command</h2>
-
+	<header2>'aggdef' command</header2>
 	Find out where to set your aggdef slider to be 1/1
 
 	<indent>

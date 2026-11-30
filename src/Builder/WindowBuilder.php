@@ -36,6 +36,6 @@ final class WindowBuilder implements Builder {
 
 	/** @internal */
 	public function window(string $id, BuildContext $context): Window {
-		return new Window($id, $this->title, ...$this->blocks($context));
+		return new Window($id, $this->title, false, ...$this->blocks($context));
 	}
 }

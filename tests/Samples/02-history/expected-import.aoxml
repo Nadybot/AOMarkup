@@ -2,14 +2,18 @@
 
 <window id="window1" title="History of Pigtail for RK1 (Atlantean)">
 	<repeat>
-		Date Level AI Faction Breed Guild (rank)
-		<strong>_________________________________________________________________</strong>
+		<pre>
+Date            Level    AI    Faction    Breed     Guild (rank)
+<strong>_________________________________________________________________</strong>
+		</pre>
 	</repeat>
 
-	2010-02-24 <strong>|</strong> 195 <strong>|</strong> <green>0</green> <strong>|</strong> <neutral>Neutral</neutral> <strong>|</strong> Atrox <strong>|</strong> Wolf Brigade (<strong>Applicant</strong>)
-	2009-05-18 <strong>|</strong> 195 <strong>|</strong> <green>0</green> <strong>|</strong> <neutral>Neutral</neutral> <strong>|</strong> Atrox <strong>|</strong> Wolf Brigade (<strong>Member</strong>)
-	2009-04-11 <strong>|</strong> 187 <strong>|</strong> <green>12</green> <strong>|</strong> <clan>Clan</clan> <strong>|</strong> Solitus <strong>|</strong> Not in a guild
-	2008-01-02 <strong>|</strong> <red>DELETED</red>
+	<pre>
+2010-02-24 <strong>|</strong>  195  <strong>|</strong> <black>0</black><green>0</green> <strong>|</strong> <neutral>Neutral</neutral>   <strong>|</strong> Atrox <strong>|</strong> Wolf Brigade (<strong>Applicant</strong>)
+2009-05-18 <strong>|</strong>  195  <strong>|</strong> <black>0</black><green>0</green> <strong>|</strong> <neutral>Neutral</neutral>   <strong>|</strong> Atrox <strong>|</strong> Wolf Brigade (<strong>Member</strong>)
+2009-04-11 <strong>|</strong>  187  <strong>|</strong> <green>12</green> <strong>|</strong> <clan>Clan</clan>      <strong>|</strong> Solitus <strong>|</strong> Not in a guild
+2008-01-02 <strong>|</strong>   <red>DELETED</red>
 
-	History provided by Auno.org, Chrisax, and Athen Paladins
+History provided by Auno.org, Chrisax, and Athen Paladins
+	</pre>
 </window>

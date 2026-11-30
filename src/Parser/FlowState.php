@@ -24,4 +24,7 @@ final class FlowState {
 
 	/** Anything was emitted in this run */
 	public bool $hasContent = false;
+
+	/** Inside <pre>: whitespace is content, every line break is a LineBreak */
+	public bool $preserve = false;
 }

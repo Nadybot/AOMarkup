@@ -51,6 +51,37 @@ final class AoXmlParserTest extends TestCase {
 		$this->assertNoWarnings();
 	}
 
+	public function testPreformattedKeepsEverySpaceAndLineBreak(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Preformatted
+				  Text "  a  b"
+				  LineBreak
+				  LineBreak
+				  Style strong
+				    Text " c "
+				    LineBreak
+				    Text "d"
+				  Text "  "
+				Paragraph
+				  Text "after"
+				TREE,
+			"\t<pre>\n  a  b\n\n<strong> c \nd</strong>  \n\t</pre>\nafter"
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testALiteralWindowHasNoTitle(): void {
+		$document = $this->parse('<window id="a" literal="true" title="T">x</window><window id="b" literal>y</window>');
+		$window = $document->getWindow('a');
+		$this->assertNotNull($window);
+		$this->assertTrue($window->literal);
+		$this->assertSame('', $window->title);
+		$this->assertTrue($document->getWindow('b')?->literal);
+		$this->assertFalse($this->parse('<window id="c" title="C">z</window>')->getWindow('c')?->literal);
+		$this->assertWarning('A literal <window> has no title, ignoring it');
+	}
+
 	public function testSpacesCollapseAcrossElements(): void {
 		$this->assertTree(
 			<<<'TREE'

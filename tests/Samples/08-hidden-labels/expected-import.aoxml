@@ -1,8 +1,7 @@
 <popup window="window1">Module Config (4)</popup>
 
 <window id="window1" title="Module Config (4)">
-	<h2>Quick config</h2>
-
+	<header2>Quick config</header2>
 	Msg Commands [<cmd command="config modules msg on">enable_all</cmd>] [<cmd command="config modules msg off">disable_all</cmd>]
 	Priv Commands [<cmd command="config modules priv on">enable_all</cmd>] [<cmd command="config modules priv off">disable_all</cmd>]
 

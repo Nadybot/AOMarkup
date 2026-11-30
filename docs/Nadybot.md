@@ -42,7 +42,13 @@ module ──string|Document|Content──► CmdContext::reply()
   with `BbmlImporter` (optionally with `detectTables`/`detectLists` for targets like the web
   UI), `Content` is built and wrapped there with `B::document()` (inline content forms one
   paragraph, the windows of `$window->link()`s are collected). So step 1 changes no module at
-  all, and the five regex converters go away.
+  all, and the five regex converters go away. The import loses nothing visible
+  (`Fidelity::Exact`, `docs/AoXML.md` §6), so a BBML string looks in the game as it did with
+  `Blob`.
+- Messages that other bots rendered (relays, chat from the game) are imported with
+  `new BbmlImporter(literal: true)`: their popups become literal windows, which are not
+  decorated or split again (`docs/AoXML.md` §4). The flag is per window, so such a message can
+  be combined with the bot's own content.
 - AoXML text is never sent as a string (a string is BBML): AoXML travels as content, through
   `B::format()` and `B::aoxml()`, or as a whole text through `Markup::parse()`.
 - A `WindowBuilder` is not `Content`: a window only reaches a document through

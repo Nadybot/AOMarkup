@@ -35,6 +35,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
   all whitespace is ignored.
 - Inside an inline element, an empty line is just two line breaks; paragraphs can only
   be separated at the block level.
+- The one exception is `<pre>` (§2): inside it, whitespace is content.
 
 ## 2. Block elements
 
@@ -52,6 +53,8 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<indent>` | | Indent its content by one level. |
 | `<h1>`, `<h2>` | | Headings. |
 | `<center>` | | Centered content. |
+| `<right>` | | Right-aligned content. |
+| `<pre>` | | Text whose whitespace is kept exactly, see [2.3](#23-preformatted-text). Inline content. |
 | `<hr/>` | | A horizontal separator. |
 | `<pagebreak/>` | | A *possible* page break, never a forced one. See [2.2](#22-pagination). |
 | `<keep>` | | Never split this content across pages. |
@@ -116,6 +119,33 @@ can only give hints; it never decides where a page ends.
   and `a\n\n<pagebreak>\n\nb` are one tree and both render `a\nb`, and
   `a<pagebreak>b<pagebreak>c` renders `a\nb\nc`, not `abc`.
 
+### 2.3 Preformatted text
+`<pre>` keeps text that is already laid out with spaces, mostly what `BbmlImporter` cannot
+express as structure (§6) and messages other bots rendered (literal windows, §4). It is not a
+layout tool for new content; use `<table>`, `<dl>`, lists and `<indent>` there.
+
+- Every line break in it is a line break, every space is kept, also at the start of a line;
+  several empty lines stay several empty lines. Inline markup works as everywhere
+  (`<strong>`, links, placeholders, `<black>` padding).
+- A line break right after `<pre>` and the last line break before `</pre>` (with the
+  indentation after it) are not content, so it can be written on lines of its own:
+
+  ```xml
+  <window id="w" title="Aggdef">
+  	<pre>
+  Attack:    <strong>1.2</strong> second(s).
+  Init Skill:   <strong>300</strong>.
+  	</pre>
+  </window>
+  ```
+- AOML and BBML write it as it is. HTML writes `<div class="aom-pre">` with real line breaks;
+  the stylesheet keeps the spaces (`.aom-pre { white-space: pre-wrap }`), without a monospace
+  font, since the game font is not one either. Discord would collapse the spaces, so runs of
+  spaces and spaces at the start of a line become no-break spaces. Plain text and ANSI write it
+  as it is.
+- Pages are split between its lines, like a paragraph. A dropped `<pagebreak/>` joins it with
+  the paragraph or `<pre>` next to it (§2.2).
+
 ## 3. Inline elements
 
 ### 3.1 Semantic styles
@@ -174,7 +204,7 @@ There are <popup window="bans"><strong>2</strong> bans</popup> on this bot.
 
 | Element | Attributes | Meaning |
 |---|---|---|
-| `<window>` | `id`, `title` | A window. Only allowed at the top level, never inside another element. Its position in the source does not matter. |
+| `<window>` | `id`, `title`, `literal`? | A window. Only allowed at the top level, never inside another element. Its position in the source does not matter. `literal="true"`: see below; a literal window has no `title`. |
 | `<popup>` | `window` | A link that opens the window with this id. The content is the link text and may contain markup. Only allowed in the message, not inside a window. |
 
 - Windows are never nested: a window cannot contain popups. This is what the official client
@@ -185,6 +215,24 @@ There are <popup window="bans"><strong>2</strong> bans</popup> on this bot.
   link text as plain text; a `<window>` inside another element is still used, with a warning.
 - Code usually does not write ids by hand: the library's builder returns a window object,
   and the popup is created from it.
+
+A **literal** window was rendered by someone else, e.g. a popup relayed from another bot: it
+is already sized, and its colours and title are part of its content. It has no title of its
+own (a `title` is ignored with a warning), AOML and BBML add neither the window colour nor a
+title, plain text, HTML and Discord show no title either (any title would be a guess; the first
+lines of the content are there anyway), and the `Paginator` never splits it: a message that is
+too long only because of literal windows is sent as it is, with a warning, like Nadybot's `Blob`
+did. Its content is usually one `<pre>` (§6).
+
+```xml
+<window id="window1" literal="true">
+	<pre>
+<color value="#FFFF00">Online (2)</color>
+
+Nady   <strong>220</strong>
+	</pre>
+</window>
+```
 
 ## 5. Widgets
 Widgets are registered elements with a mandatory fallback to core elements, see
@@ -225,20 +273,49 @@ It is **not** AoXML, and it is not Funcom AOML either: AOML only knows tags like
   but clean, and it never guesses: colours stay colours, text aligned with spaces or `|` stays
   text (no tables), and nothing becomes a `<section>`, `<footer>`, `<dl>` or widget. The
   `expected-import.aoxml` files in `tests/Samples` show the result for each `legacy.bbml`.
+- **Nothing visible is lost** (`Fidelity::Exact`, the default). The reference is what Nadybot's
+  `Blob` sent: BBML tags replaced, every space and line break as it was. So the importer decides
+  for the lines of each container (the message, every window, `<center>`, `<permheader>`, an
+  aligned `<div>`), separately for the lines between two blocks (`<pagebreak>`, `<center>`, …):
+  1. the structure below (paragraphs, `<h1>`/`<h2>`, `<indent>`), if its AOML looks exactly like
+     the lines (spaces at the end of a line are invisible and do not count);
+  2. otherwise the same with the heading lines kept as lines in their colour
+     (`<header2>Foo</header2>`): an `<h2>` is separated from the lines after it by an empty
+     line, a heading line directly followed by `<tab>`-indented lines is not;
+  3. otherwise one `<pre>` (§2.3) with the lines as they are: runs of spaces, `<tab>`s inside a
+     line (4 spaces, like `Blob`), leading spaces that are no indentation, several empty lines
+     and black padding (as `<black>`).
+
+  Empty lines at the start and end of a container are not kept. Tables and lists found by
+  `detectTables`/`detectLists` (§6.1, §6.2) were asked for and always stay. The separation
+  of the blocks around `<center>`, `<div align>` and `<permheader>` is that of AoXML (an empty
+  line), which may differ from the BBML by one empty line.
+- `new BbmlImporter(fidelity: Fidelity::Structured)` is the import without the checks: always
+  structure, runs of spaces collapse, leading and trailing spaces, extra empty lines and black
+  padding are dropped. It shows how far structure goes on real messages, but it changes how
+  they look (spec: `expected-structured.aoxml`, where it differs from `expected-import.aoxml`).
+- `new BbmlImporter(literal: true)` imports messages that other bots rendered: every window it
+  creates is literal (§4), without title detection and without dropping the window colour, and
+  its content is always one `<pre>`, so `AomlExporter` gives back the AOML that came in (up to
+  quoting and escaping). BBML tags in it are still interpreted (`<highlight>`, `<tab>`, colours,
+  placeholders); `<permheader>` and `<pagebreak>` are dropped, their content stays, as `Blob`
+  did. Only the windows are literal: the text around them is imported as usual. Since the flag is
+  per window, a message can combine its own content with a foreign popup.
 
   | BBML / AOML | AoXML |
   |---|---|
   | `<a href="text://…">label</a>` | `<popup window="window1">label</popup>` + `<window id="window1">` (ids in order) |
   | window colour `<font color=…>` at the start of a popup | dropped |
-  | `<header>T<end>` + empty line at the start of a popup, or a first line that is the link text | the window title |
+  | `<header>T<end>` + empty line at the start of a popup, or a first line that is the link text | the window title (not for `literal`) |
   | `<permheader>…</permheader>`, `<pagebreak>`, `<center>` | `<repeat>`, `<pagebreak/>`, `<center>` |
-  | a line that is only `<header>…<end>` / `<header2>…<end>` | `<h1>` / `<h2>` |
-  | leading `<tab>`s, or 4 leading spaces each | `<indent>`, nested by level; `<tab>` inside a line is a space |
-  | lines, empty lines | line breaks, paragraphs; runs of spaces collapse |
+  | `<div align=right>`, `<div align=center>`, `<div align=left>` | `<right>`, `<center>`, the lines without alignment |
+  | a line that is only `<header>…<end>` / `<header2>…<end>` | `<h1>` / `<h2>`, if that looks the same (see above) |
+  | leading `<tab>`s, or 4 leading spaces each | `<indent>`, nested by level, if that looks the same; `<tab>` inside a line is 4 spaces (`<pre>`) |
+  | lines, empty lines | line breaks, paragraphs; runs of spaces and several empty lines make a `<pre>` |
   | `<highlight>` | `<strong>` |
   | `<green>`, `<red>`, `<neutral>`, `<header>`/`<header2>` inside a line, … | the style of the same name |
   | `<font color=#…>` | `<color value="#…">` |
-  | `<black>…<end>`, `<font color=#000000>` | dropped (invisible padding); a run that is exactly one bracketed, non-empty label (`<black>[ON]<end>`) becomes `<cmd unavailable="true">[ON]</cmd>`, the command that is not available (§3.3) |
+  | `<black>…<end>`, `<font color=#000000>` | invisible padding: `<black>` in a `<pre>` (dropped by `Structured`); a run that is exactly one bracketed, non-empty label (`<black>[ON]<end>`) becomes `<cmd unavailable="true">[ON]</cmd>`, the command that is not available (§3.3) |
   | `<u>`, `<i>`, `<img src=rdb://…>`, `<img src=tdb://id:…>` | `<u>`, `<i>`, `<img>` |
   | `itemref://`, `itemid://53019/`, `skillid://`, `user://` | `<item>`, `<nano>`, `<skill>`, `<char>` |
   | `chatcmd:///tell <myname> …`, `/g <myname> …`, `/o <symbol>…` | `<cmd>`, `via="priv"`, `via="org"`; no link text if it is what `<cmd>` shows anyway |
@@ -288,6 +365,7 @@ that needs real messages to tune and measure against.
 ## 7. Canonical form
 `AoXmlSerializer` writes every document the same way, and parsing that gives the same tree:
 the message first, then the windows; sibling blocks separated by an empty line; one tab of
-indentation per level; list items, table rows and fields on one line each unless their content
+indentation per level, except for the content of `<pre>`, which starts on the line after
+`<pre>` and is never indented; literal windows with `literal="true"` and without `title`; list items, table rows and fields on one line each unless their content
 has line breaks; boolean attributes as `"true"`; attributes with their default value left out.
 The `input.aoxml` files of the samples are in canonical form.

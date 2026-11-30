@@ -20,6 +20,8 @@ final class BbmlLine {
 	 * @param Node                                             $node   The content of a line or heading, or the block
 	 * @param list<BbmlToken>                                  $tokens The tokens of a line, without its indentation
 	 * @param list<BbmlLine>                                   $inner  The lines of a <permheader> or <center> block
+	 * @param list<Node>                                       $exact  The content of a line or heading exactly as it
+	 *                                                                 looks, with its indentation and all spaces
 	 */
 	public function __construct(
 		public readonly int $level,
@@ -27,6 +29,7 @@ final class BbmlLine {
 		public readonly Node $node,
 		public readonly array $tokens=[],
 		public readonly array $inner=[],
+		public readonly array $exact=[],
 	) {
 	}
 }

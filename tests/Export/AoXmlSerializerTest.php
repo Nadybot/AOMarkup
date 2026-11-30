@@ -63,6 +63,11 @@ final class AoXmlSerializerTest extends TestCase {
 		yield 'blocks' => ['<h1>T</h1><h2>U</h2><hr/><center>c</center><keep>k</keep><repeat>r</repeat><pagebreak/><indent>i</indent>'];
 		yield 'windows' => ['See <popup window="a"><strong>2</strong> bans</popup>.<window id="a" title="A">x<footer>Data by\nAuno</footer></window>'];
 		yield 'empty window' => ['<window id="a" title="A"></window>'];
+		yield 'preformatted' => ["<pre>\n  a  b\n\n\n<strong> x </strong>\t<black>00</black>1  \n</pre>"];
+		yield 'preformatted with breaks at the edges' => ["<pre>\n\na<br>\n\n</pre>"];
+		yield 'preformatted, nested' => ["<indent><pre>\n x\n<i>\ny </i>\n</pre>after</indent>"];
+		yield 'right' => ['<right>r<pre>\n  r</pre></right>'];
+		yield 'literal window' => ["<popup window=\"a\">x</popup><window id=\"a\" literal=\"true\"><pre>\n<color value=\"#FFFF00\">T</color>\n\n  y\n</pre></window>"];
 		yield 'widgets' => ['<slider pos="73.5" min="10" left="L"/> x <unavailable/> <syntax>a <param>b</param></syntax>'];
 		yield 'times' => ['Until <datetime value="2026-11-26T17:02:00Z"/> <date value="2026-11-26T18:02:00+01:00"/> <time value="2026-11-26T12:02:00-05:30"/>, in <duration seconds="529200"/>'];
 		yield 'zero and negative duration' => ['<duration seconds="0"/> <duration seconds="-60"/>'];

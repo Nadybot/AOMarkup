@@ -59,6 +59,15 @@ final class HtmlExporterTest extends TestCase {
 			'a<pagebreak/>b',
 			"<div class=\"aom-message\">a<br>\nb</div>",
 		];
+		yield 'preformatted text and right alignment' => [
+			"<pre>\n  x  <strong>y</strong>\n\nz</pre><right>r</right>",
+			"<div class=\"aom-message\">\n<div class=\"aom-pre\">  x  <strong class=\"aom-strong\">y</strong>\n\nz</div>\n<div class=\"aom-right\">r</div>\n</div>",
+		];
+		yield 'a literal window has no title' => [
+			"<popup window=\"w\">pop</popup><window id=\"w\" literal=\"true\"><pre>\nT\n\n  x</pre></window>",
+			"<div class=\"aom-message\"><a class=\"aom-popup\" href=\"#aom-w\">pop</a></div>\n"
+			. "<section class=\"aom-window aom-literal\" id=\"aom-w\">\n<div class=\"aom-pre\">T\n\n  x</div>\n</section>",
+		];
 		yield 'a black label keeps its width' => [
 			'<black>[ON]</black> <cmd command="a">[OFF]</cmd>',
 			'<div class="aom-message"><span class="aom-black">[ON]</span> <a class="aom-cmd" data-cmd="a">[OFF]</a></div>',

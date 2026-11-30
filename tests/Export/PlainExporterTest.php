@@ -16,6 +16,14 @@ use PHPUnit\Framework\TestCase;
 final class PlainExporterTest extends TestCase {
 	/** @return iterable<string,array{string,string}> */
 	public static function provideCases(): iterable {
+		yield 'preformatted text keeps its spaces, right-aligned text is not aligned' => [
+			"a<pre>\n  x  <strong>y</strong>\n\nz</pre><right>r</right>",
+			"a\n\n  x  y\n\nz\n\nr\n",
+		];
+		yield 'a literal window has no title' => [
+			"<popup window=\"w\">pop</popup><window id=\"w\" literal=\"true\"><pre>\n<color value=\"#FFFF00\">T</color>\n\n  x</pre></window>",
+			"T\n\n  x\n",
+		];
 		yield 'layout table with multi-line cell' => [
 			'<table><tr><td>a</td><td>bb<br>c</td><td>d</td></tr><tr><td>long cell</td><td align="right">x</td><td>y</td></tr></table>',
 			"a          bb  d\n           c\nlong cell   x  y\n",

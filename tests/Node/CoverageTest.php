@@ -36,7 +36,9 @@ use AO\Markup\Node\{
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
 	Repeat,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -92,6 +94,8 @@ final class CoverageTest extends TestCase {
 			Heading::class => new Heading(1, $text()),
 			Indent::class => new Indent(new Paragraph($text())),
 			Center::class => new Center(new Paragraph($text())),
+			Right::class => new Right(new Paragraph($text())),
+			Preformatted::class => new Preformatted(new Text('  x'), new LineBreak(), new LineBreak(), new Text('y  z')),
 			Keep::class => new Keep(new Paragraph($text())),
 			Repeat::class => new Repeat(new Paragraph($text())),
 			Footer::class => new Footer(new Paragraph($text())),
@@ -150,7 +154,7 @@ final class CoverageTest extends TestCase {
 			$block = $node instanceof BlockNode ? $node : new Paragraph($node);
 			$document = new Document(
 				new Fragment(new Paragraph(new Text('See '), new PopupLink('w', new Text('this'))), $block),
-				['w' => new Window('w', 'T', $block), 'other' => new Window('other', 'O', new Paragraph(new Text('o')))]
+				['w' => new Window('w', 'T', false, $block), 'other' => new Window('other', 'O', false, new Paragraph(new Text('o')))]
 			);
 			$logger = TestLogger::create();
 			$exporter->export($document, new RenderContext(new ArrayPlaceholderProvider(['myname' => 'Bot', 'symbol' => '!']), logger: $logger));

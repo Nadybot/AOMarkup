@@ -10,7 +10,7 @@ use AO\Markup\Exceptions\NotImplementedException;
 use AO\Markup\Export\{AnsiExporter, AomlExporter, BbmlExporter, DiscordExporter, Exporter, HtmlExporter, LePanelExporter, PlainExporter};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Export\AoXmlSerializer;
-use AO\Markup\Import\BbmlImporter;
+use AO\Markup\Import\{BbmlImporter, Fidelity};
 use AO\Markup\Tests\Support\{AnsiNotation, TreeDump};
 use Beste\Psr\Log\TestLogger;
 use AO\Markup\Transform\Paginator;
@@ -99,9 +99,11 @@ final class SamplesTest extends TestCase {
 	}
 
 	/**
-	 * Importing legacy.bbml gives expected-import.aoxml: a literal, clean translation that guesses nothing
+	 * Importing legacy.bbml gives expected-import.aoxml: a literal, clean translation that guesses
+	 * nothing and loses nothing visible
 	 *
-	 * The expected file is canonical AoXML, so it also parses back into the imported tree.
+	 * The expected file is canonical AoXML, so it also parses back into the imported tree, and
+	 * that renders as the same AOML as the imported tree.
 	 */
 	#[DataProvider('provideSampleDirs')]
 	public function testImport(string $sample): void {
@@ -113,6 +115,20 @@ final class SamplesTest extends TestCase {
 		$this->assertSame([], array_map(static fn ($r): string => (string)$r->message, $logger->records->all()));
 		$reparsed = (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse($expected);
 		$this->assertSame(TreeDump::document($document), TreeDump::document($reparsed));
+	}
+
+	/**
+	 * With Fidelity::Structured, legacy.bbml gives expected-structured.aoxml, or expected-import.aoxml
+	 * if the structure loses nothing anyway
+	 */
+	#[DataProvider('provideSampleDirs')]
+	public function testStructuredImport(string $sample): void {
+		$dir = self::SAMPLE_DIR . "/{$sample}";
+		$file = is_file("{$dir}/expected-structured.aoxml") ? "{$dir}/expected-structured.aoxml" : "{$dir}/expected-import.aoxml";
+		$logger = TestLogger::create();
+		$document = (new BbmlImporter($logger, fidelity: Fidelity::Structured))->import(file_get_contents("{$dir}/legacy.bbml"));
+		$this->assertSame(file_get_contents($file), (new AoXmlSerializer())->export($document, self::context()));
+		$this->assertSame([], array_map(static fn ($r): string => (string)$r->message, $logger->records->all()));
 	}
 
 	/**

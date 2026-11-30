@@ -2,7 +2,7 @@
 
 namespace AO\Markup\Export;
 
-use AO\Markup\Node\{BlockNode, Fragment, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Repeat};
+use AO\Markup\Node\{BlockNode, Container, Fragment, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat};
 use AO\Markup\Widget\WidgetNode;
 
 /** Block layout rules shared by the line based exporters */
@@ -12,7 +12,7 @@ final class Blocks {
 	 *
 	 * A dropped page break keeps rendering nothing, also layout-wise: the blocks around it
 	 * continue where it stood, without a separating empty line. Two paragraphs joined this way
-	 * become one paragraph with a line break.
+	 * become one paragraph with a line break; if one of them is preformatted, the result is.
 	 *
 	 * @param list<Node> $nodes
 	 *
@@ -51,11 +51,10 @@ final class Blocks {
 			$inline []= $node;
 		}
 		if (count($inline) > 0) {
-			if ($break && count($blocks) > 0 && $blocks[count($blocks) - 1] instanceof Paragraph) {
-				$previous = $blocks[count($blocks) - 1];
+			$previous = $blocks[count($blocks) - 1] ?? null;
+			if ($break && $previous !== null && self::isText($previous)) {
 				array_pop($blocks);
-				$broken = [...$previous->children, new LineBreak(), ...$inline];
-				$blocks []= new Paragraph(...$broken);
+				$blocks []= self::join($previous, new Paragraph(...$inline));
 			} else {
 				$blocks []= new Paragraph(...$inline);
 			}
@@ -82,13 +81,29 @@ final class Blocks {
 		}
 		$previous = $break ? ($blocks[count($blocks) - 1] ?? null) : null;
 		$first = $children[0];
-		if ($previous instanceof Paragraph && $first instanceof Paragraph) {
+		if ($previous !== null && self::isText($previous) && self::isText($first)) {
 			array_pop($blocks);
-			$broken = [...$previous->children, new LineBreak(), ...$first->children];
-			$children[0] = new Paragraph(...$broken);
+			$children[0] = self::join($previous, $first);
 		}
 		$break = false;
 		array_push($blocks, ...$children);
+	}
+
+	/** Is this a block of lines, which continues across a dropped page break? */
+	private static function isText(Node $node): bool {
+		return $node instanceof Paragraph || $node instanceof Preformatted;
+	}
+
+	/** Two blocks of lines as one, with a line break between them */
+	private static function join(Node $first, Node $second): Node {
+		$children = [
+			...($first instanceof Container ? $first->children : []),
+			new LineBreak(),
+			...($second instanceof Container ? $second->children : []),
+		];
+		return $first instanceof Preformatted || $second instanceof Preformatted
+			? new Preformatted(...$children)
+			: new Paragraph(...$children);
 	}
 
 	/** @param list<Node> $nodes */

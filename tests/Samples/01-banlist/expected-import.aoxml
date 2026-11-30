@@ -1,7 +1,7 @@
 <popup window="window1">Banlist (2)</popup>
 
 <window id="window1" title="Banlist (2)">
-	<h2>Evilguy</h2>
+	<header2>Evilguy</header2>
 
 	<indent>
 		Date: <strong>2026-11-20 14:02</strong>
@@ -12,7 +12,7 @@
 
 	<pagebreak/>
 
-	<h2>Badguy</h2>
+	<header2>Badguy</header2>
 
 	<indent>
 		By: <strong>Nadyita</strong>

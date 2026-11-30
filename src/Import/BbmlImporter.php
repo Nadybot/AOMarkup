@@ -4,9 +4,9 @@ namespace AO\Markup\Import;
 
 use function Safe\{preg_match, preg_replace};
 
-use AO\Markup\Context\PlaceholderProvider;
+use AO\Markup\Context\{ArrayPlaceholderProvider, PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\TextContent;
+use AO\Markup\Export\{AomlExporter, TextContent};
 use AO\Markup\Import\Bbml\{BbmlLine, BbmlToken, BbmlTokenizer, InlineStack, ListDetector, TableDetector};
 use AO\Markup\Node\{
 	Center,
@@ -23,16 +23,20 @@ use AO\Markup\Node\{
 	Indent,
 	ItemLink,
 	LineBreak,
+	ListBlock,
 	NanoLink,
 	Node,
 	PageBreak,
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
 	Repeat,
+	Right,
 	SkillLink,
 	Style,
 	StyleName,
+	Table,
 	Text,
 	UrlLink,
 	WaypointLink,
@@ -46,7 +50,9 @@ use Psr\Log\{LoggerInterface, NullLogger};
  * Funcom AOML is a subset of BBML, so plain AOML is read as well. The translation is
  * literal, but clean, and never guesses: <font color> becomes a Color node (colours are
  * never turned back into semantic styles), aligned text stays text (no tables, no
- * sections, no footers), and nothing becomes a widget. The rules are in docs/AoXML.md §6.
+ * sections, no footers), and nothing becomes a widget. By default nothing visible is lost
+ * either (Fidelity::Exact): what cannot be expressed as structure becomes a Preformatted
+ * block. The rules are in docs/AoXML.md §6.
  */
 final class BbmlImporter implements Importer {
 	/** BBML colour tags and the styles they become */
@@ -71,19 +77,31 @@ final class BbmlImporter implements Importer {
 		'violet' => StyleName::Violet,
 	];
 
+	/** What Nadybot makes of a <tab> */
+	private const TAB = '    ';
+
 	private const PLACEHOLDERS = [PlaceholderProvider::MY_NAME, PlaceholderProvider::MY_GUILD, PlaceholderProvider::SYMBOL];
 
 	/** @var array<string,Window> */
 	private array $windows = [];
 
+	/** Renders structure and preformatted text to compare them, see decide() */
+	private ?AomlExporter $exporter = null;
+
+	private ?RenderContext $context = null;
+
 	/**
-	 * @param ?string $botName      Name of the bot, to recognise its commands in plain AOML
-	 *                              ("/tell Nadybot !help"); BBML uses <myname>
-	 * @param ?string $symbol       Command prefix of the bot, for the same purpose; BBML uses <symbol>
-	 * @param bool    $detectTables Turn lines with "|" between columns into tables. This guesses, so
-	 *                              it is off by default; see docs/AoXML.md §6.1
-	 * @param bool    $detectLists  Turn lines that start with "- ", "* ", "• " or "1. " into lists.
-	 *                              This guesses, too; see docs/AoXML.md §6.2
+	 * @param ?string  $botName      Name of the bot, to recognise its commands in plain AOML
+	 *                               ("/tell Nadybot !help"); BBML uses <myname>
+	 * @param ?string  $symbol       Command prefix of the bot, for the same purpose; BBML uses <symbol>
+	 * @param bool     $detectTables Turn lines with "|" between columns into tables. This guesses, so
+	 *                               it is off by default; see docs/AoXML.md §6.1
+	 * @param bool     $detectLists  Turn lines that start with "- ", "* ", "• " or "1. " into lists.
+	 *                               This guesses, too; see docs/AoXML.md §6.2
+	 * @param Fidelity $fidelity     Exact: nothing visible is lost, structure only where it looks the
+	 *                               same; Structured: always structure, whitespace collapses
+	 * @param bool     $literal      The popups were rendered by someone else (another bot): their
+	 *                               windows are literal, without a title, kept exactly as they are
 	 */
 	public function __construct(
 		private LoggerInterface $logger=new NullLogger(),
@@ -91,6 +109,8 @@ final class BbmlImporter implements Importer {
 		private ?string $symbol=null,
 		private bool $detectTables=false,
 		private bool $detectLists=false,
+		private Fidelity $fidelity=Fidelity::Exact,
+		private bool $literal=false,
 	) {
 	}
 
@@ -109,6 +129,18 @@ final class BbmlImporter implements Importer {
 	 */
 	private function window(string $content, array $label): string {
 		$tokens = (new BbmlTokenizer())->tokenize(str_replace('&quot;', '"', $content));
+		$id = 'window' . (count($this->windows) + 1);
+		if ($this->literal) {
+			// Already rendered: no title, no window colour to drop; like Blob, <permheader>
+			// and <pagebreak> are removed, their content stays
+			$tokens = array_values(array_filter(
+				$tokens,
+				static fn (BbmlToken $t): bool => !$t->isTag('permheader', 'pagebreak') && !$t->isClosingTag('permheader'),
+			));
+			$this->windows[$id] = new Window($id, '', true);
+			$this->windows[$id] = new Window($id, '', true, ...$this->blocks($tokens, inWindow: true, literal: true));
+			return $id;
+		}
 
 		// Text::makeBlob() starts with the window colour and the title in <header>
 		if (isset($tokens[0]) && $tokens[0]->isTag('font')) {
@@ -125,9 +157,8 @@ final class BbmlImporter implements Importer {
 			// Plain AOML: the title is the first line, in any colour
 			$tokens = self::withoutFirstLine($tokens);
 		}
-		$id = 'window' . (count($this->windows) + 1);
 		$this->windows[$id] = new Window($id, $title);
-		$this->windows[$id] = new Window($id, $title, ...$this->blocks($tokens, inWindow: true));
+		$this->windows[$id] = new Window($id, $title, false, ...$this->blocks($tokens, inWindow: true));
 		return $id;
 	}
 
@@ -172,11 +203,12 @@ final class BbmlImporter implements Importer {
 	 * Lines become paragraphs, empty lines separate them, leading <tab>s indent them
 	 *
 	 * @param list<BbmlToken> $tokens
+	 * @param bool            $literal Always keep the lines exactly (a literal window)
 	 *
 	 * @return list<Node>
 	 */
-	private function blocks(array $tokens, bool $inWindow): array {
-		/** @var list<array{list<BbmlLine>,string}> $frames Lines of the open block tags (permheader, center) */
+	private function blocks(array $tokens, bool $inWindow, bool $literal=false): array {
+		/** @var list<array{list<BbmlLine>,string}> $frames Lines of the open block tags (permheader, center, div) */
 		$frames = [[[], '']];
 		$line = [];
 		$open = [];
@@ -186,14 +218,26 @@ final class BbmlImporter implements Importer {
 			} elseif ($token->isTag('pagebreak')) {
 				$this->finishLine($line, $open, $frames, $inWindow);
 				self::addItem($frames, new BbmlLine(0, BbmlLine::BLOCK, new PageBreak()));
-			} elseif ($token->isTag('permheader', 'center')) {
+			} elseif ($token->isTag('permheader', 'center', 'div')) {
 				$this->finishLine($line, $open, $frames, $inWindow);
-				$frames []= [[], $token->name];
-			} elseif ($token->isClosingTag('permheader', 'center') && count($frames) > 1 && $frames[count($frames) - 1][1] === $token->name) {
+				$frames []= [[], $token->name === 'div' ? 'div:' . strtolower(trim($token->attributes['align'] ?? 'left')) : $token->name];
+			} elseif ($token->isClosingTag('permheader', 'center', 'div') && count($frames) > 1 && strtok($frames[count($frames) - 1][1], ':') === $token->name) {
 				$this->finishLine($line, $open, $frames, $inWindow);
 				[$items, $name] = array_pop($frames) ?? [[], ''];
-				$children = $this->fold($items, 0, $inWindow);
-				self::addItem($frames, new BbmlLine(0, BbmlLine::BLOCK, $name === 'center' ? new Center(...$children) : new Repeat(...$children), inner: $items));
+				if ($name !== 'permheader' && $name !== 'center' && $name !== 'div:center' && $name !== 'div:right') {
+					// <div align=left> is the default alignment: its lines just continue
+					foreach ($items as $item) {
+						self::addItem($frames, $item);
+					}
+					continue;
+				}
+				$children = $this->decide($items, $inWindow, $literal);
+				$node = match ($name) {
+					'permheader' => new Repeat(...$children),
+					'div:right' => new Right(...$children),
+					default => new Center(...$children),
+				};
+				self::addItem($frames, new BbmlLine(0, BbmlLine::BLOCK, $node, inner: $items));
 			} else {
 				$line []= $token;
 			}
@@ -205,7 +249,132 @@ final class BbmlImporter implements Importer {
 		foreach ($frames as $frame) {
 			array_push($items, ...$frame[0]);
 		}
-		return $this->fold($items, 0, $inWindow);
+		return $this->decide($items, $inWindow, $literal);
+	}
+
+	/**
+	 * The blocks of a container: structure where it looks exactly the same, otherwise the lines
+	 * as they are
+	 *
+	 * The lines between two blocks (<center>, <permheader>, <pagebreak>, …) are decided on
+	 * together: they become structure (paragraphs, headings, indents) if the AOML of that looks
+	 * exactly like the AOML of the lines kept as they are, and one Preformatted block if not.
+	 * Tables and lists found by the detectors were asked for, so they are always kept.
+	 *
+	 * @param list<BbmlLine> $items
+	 * @param bool           $literal Always keep the lines as they are
+	 *
+	 * @return list<Node>
+	 */
+	private function decide(array $items, bool $inWindow, bool $literal): array {
+		if ($this->fidelity === Fidelity::Structured && !$literal) {
+			return $this->fold($items, 0, $inWindow);
+		}
+		// Detected tables and lists are blocks, too; a table takes its header from a <permheader> before it
+		$items = $this->detect($items, 0, $inWindow);
+		$blocks = [];
+		$segment = [];
+		foreach ([...$items, null] as $item) {
+			if ($item !== null && $item->kind !== BbmlLine::BLOCK) {
+				$segment []= $item;
+				continue;
+			}
+			$preformatted = self::preformatted($segment);
+			if ($preformatted !== null) {
+				array_push($blocks, ...($literal ? [$preformatted] : $this->exactBlocks($segment, $preformatted, $inWindow)));
+			}
+			if ($item !== null) {
+				$blocks []= $item->node;
+			}
+			$segment = [];
+		}
+		return $blocks;
+	}
+
+	/**
+	 * Structure if it looks the same as the lines, then structure with the headings kept as
+	 * lines (an <h2> is separated from the lines after it by an empty line), then the lines
+	 *
+	 * @param list<BbmlLine> $segment
+	 *
+	 * @return list<Node>
+	 */
+	private function exactBlocks(array $segment, Preformatted $preformatted, bool $inWindow): array {
+		$structured = $this->fold($segment, 0, $inWindow);
+		if (self::hasDetected($structured) || $this->looksSame($structured, $preformatted)) {
+			return $structured;
+		}
+		$headingsAsLines = array_map(static fn (BbmlLine $item): BbmlLine => $item->kind === BbmlLine::HEADING && $item->node instanceof Heading
+			? new BbmlLine(
+				$item->level,
+				BbmlLine::LINE,
+				new Fragment(new Style($item->node->level === 1 ? StyleName::Header : StyleName::Header2, ...$item->node->children)),
+				$item->tokens,
+				exact: $item->exact,
+			)
+			: $item, $segment);
+		if ($headingsAsLines !== $segment) {
+			$structured = $this->fold($headingsAsLines, 0, $inWindow);
+			if ($this->looksSame($structured, $preformatted)) {
+				return $structured;
+			}
+		}
+		return [$preformatted];
+	}
+
+	/**
+	 * The lines exactly as they are, without the empty lines around them; null if there are none
+	 *
+	 * @param list<BbmlLine> $items
+	 */
+	private static function preformatted(array $items): ?Preformatted {
+		$lines = array_map(static fn (BbmlLine $item): array => $item->kind === BbmlLine::BLANK ? [] : self::exact($item->exact), $items);
+		while (count($lines) > 0 && count($lines[0]) === 0) {
+			array_shift($lines);
+		}
+		while (count($lines) > 0 && count($lines[count($lines) - 1]) === 0) {
+			array_pop($lines);
+		}
+		if (count($lines) === 0) {
+			return null;
+		}
+		$nodes = [];
+		foreach ($lines as $i => $line) {
+			if ($i > 0) {
+				$nodes []= new LineBreak();
+			}
+			array_push($nodes, ...$line);
+		}
+		return new Preformatted(...$nodes);
+	}
+
+	/** @param list<Node> $nodes */
+	private static function hasDetected(array $nodes): bool {
+		foreach ($nodes as $node) {
+			if ($node instanceof Table || $node instanceof ListBlock
+					|| ($node instanceof Container && self::hasDetected($node->children))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Does the structure look exactly like the preformatted lines in the game?
+	 *
+	 * Both are rendered as AOML; spaces at the end of a line are invisible and ignored.
+	 *
+	 * @param list<Node> $structured
+	 */
+	private function looksSame(array $structured, Preformatted $preformatted): bool {
+		$this->exporter ??= new AomlExporter();
+		$this->context ??= new RenderContext(new ArrayPlaceholderProvider([]));
+		$render = fn (Node ...$blocks): string => \Safe\preg_replace(
+			'/[ \t]+$/m',
+			'',
+			$this->exporter->export(new Document(new Fragment(...$blocks)), $this->context),
+		);
+		return $render(...$structured) === $render($preformatted);
 	}
 
 	/**
@@ -244,9 +413,11 @@ final class BbmlImporter implements Importer {
 		// Leading <tab>s are the indentation, and so are 4 spaces each (what Nadybot makes of a <tab>)
 		$level = 0;
 		$spaces = 0;
+		$indentation = '';
 		while (count($tokens) > 0) {
 			if ($tokens[0]->isTag('tab')) {
 				$level++;
+				$indentation .= self::TAB;
 				array_shift($tokens);
 				continue;
 			}
@@ -256,6 +427,7 @@ final class BbmlImporter implements Importer {
 			$text = $tokens[0]->text;
 			$stripped = ltrim($text, ' ');
 			$spaces += strlen($text) - strlen($stripped);
+			$indentation .= substr($text, 0, strlen($text) - strlen($stripped));
 			if ($stripped !== '') {
 				$tokens[0] = new BbmlToken(BbmlToken::TEXT, $stripped);
 				break;
@@ -263,21 +435,30 @@ final class BbmlImporter implements Importer {
 			array_shift($tokens);
 		}
 		$level += intdiv($spaces, 4);
+		$indent = $indentation === '' ? [] : [new Text($indentation)];
 
 		// A line that is only <header>…<end> or <header2>…<end> is a heading
 		if (count($open) === 0 && count($tokens) >= 3 && $tokens[0]->isTag('header', 'header2') && $tokens[count($tokens) - 1]->isTag('end')) {
 			$inner = array_slice($tokens, 1, -1);
 			if (count(array_filter($inner, static fn (BbmlToken $t): bool => $t->isTag('end', 'font') || $t->isClosingTag('font'))) === 0) {
 				$children = $this->inline($inner, $open, $inWindow);
-				return new BbmlLine($level, BbmlLine::HEADING, new Heading($tokens[0]->name === 'header' ? 1 : 2, ...$children), $tokens);
+				$style = $tokens[0]->name === 'header' ? StyleName::Header : StyleName::Header2;
+				return new BbmlLine(
+					$level,
+					BbmlLine::HEADING,
+					new Heading($style === StyleName::Header ? 1 : 2, ...self::clean($children)),
+					$tokens,
+					exact: [...$indent, new Style($style, ...$children)],
+				);
 			}
 		}
 
-		$nodes = $this->inline($tokens, $open, $inWindow);
+		$raw = $this->inline($tokens, $open, $inWindow);
+		$nodes = self::clean($raw);
 		if (count($nodes) === 0) {
 			return new BbmlLine($level, BbmlLine::BLANK, new Fragment());
 		}
-		return new BbmlLine($level, BbmlLine::LINE, new Fragment(...$nodes), $tokens);
+		return new BbmlLine($level, BbmlLine::LINE, new Fragment(...$nodes), $tokens, exact: [...$indent, ...$raw]);
 	}
 
 	/**
@@ -289,17 +470,7 @@ final class BbmlImporter implements Importer {
 	 * @return list<Node>
 	 */
 	private function fold(array $items, int $level=0, bool $inWindow=true): array {
-		$inline = function (array $tokens) use ($inWindow): array {
-			$open = [];
-			return $this->inline(array_values($tokens), $open, $inWindow);
-		};
-		if ($this->detectTables) {
-			$items = (new TableDetector($inline))->detect($items, $level);
-		}
-		if ($this->detectLists) {
-			$fold = fn (array $lines): array => $this->fold(array_values($lines), $level + 1, $inWindow);
-			$items = (new ListDetector($inline, $fold))->detect($items, $level);
-		}
+		$items = $this->detect($items, $level, $inWindow);
 		$blocks = [];
 		$paragraph = [];
 		$count = count($items);
@@ -337,6 +508,28 @@ final class BbmlImporter implements Importer {
 	}
 
 	/**
+	 * Tables and lists, if they are to be detected, become blocks
+	 *
+	 * @param list<BbmlLine> $items
+	 *
+	 * @return list<BbmlLine>
+	 */
+	private function detect(array $items, int $level, bool $inWindow): array {
+		$inline = function (array $tokens) use ($inWindow): array {
+			$open = [];
+			return self::clean($this->inline(array_values($tokens), $open, $inWindow));
+		};
+		if ($this->detectTables) {
+			$items = (new TableDetector($inline))->detect($items, $level);
+		}
+		if ($this->detectLists) {
+			$fold = fn (array $lines): array => $this->fold(array_values($lines), $level + 1, $inWindow);
+			$items = (new ListDetector($inline, $fold))->detect($items, $level);
+		}
+		return $items;
+	}
+
+	/**
 	 * Lines collected so far become a paragraph
 	 *
 	 * @param list<Node> $paragraph
@@ -358,7 +551,7 @@ final class BbmlImporter implements Importer {
 	}
 
 	/**
-	 * Inline content of one line
+	 * Inline content of one line, exactly as it is: clean() or exact() make it tidy
 	 *
 	 * Tags that are still open at the end of the line are closed there and opened again
 	 * on the next line ($open), so styles may span lines.
@@ -403,7 +596,7 @@ final class BbmlImporter implements Importer {
 			} elseif (in_array($name, self::PLACEHOLDERS, true)) {
 				$stack->append(new Placeholder($name));
 			} elseif ($name === 'tab') {
-				$stack->append(new Text(' '));
+				$stack->append(new Text(self::TAB));
 			} elseif ($name === 'img') {
 				$image = $this->image($token->attributes['src'] ?? '');
 				if ($image !== null) {
@@ -414,7 +607,7 @@ final class BbmlImporter implements Importer {
 			}
 		}
 		[$nodes, $open] = $stack->finish();
-		return self::clean($nodes);
+		return $nodes;
 	}
 
 	/**
@@ -451,14 +644,14 @@ final class BbmlImporter implements Importer {
 	 * A blob marks commands that are not available in the current state with black text of
 	 * exactly one bracketed label, `[ON]`. They render nothing, but they keep their space,
 	 * so the columns around them stay aligned. Any other black text (black zeros and
-	 * spaces) is padding that the exporters add back at render time.
+	 * spaces) is padding: it stays black text, which exact() keeps and clean() drops.
 	 *
 	 * @param list<Node> $children
 	 */
-	private static function blackLabel(array $children): ?Node {
+	private static function blackLabel(array $children): Node {
 		if (count($children) !== 1 || !$children[0] instanceof Text
 				|| self::matches('#^\[[^[\]]+\]$#u', trim($children[0]->text)) === null) {
-			return null;
+			return new Style(StyleName::Black, ...$children);
 		}
 		return new CommandLink(null, CommandDisplay::Command, CommandChannel::Tell, true, $children[0]);
 	}
@@ -607,8 +800,20 @@ final class BbmlImporter implements Importer {
 	}
 
 	/**
-	 * Collapse whitespace, trim the line, move spaces at the edges of styles outside,
-	 * unwrap fragments and merge adjacent texts
+	 * A line as it looks: move spaces at the edges of styles outside, unwrap fragments and
+	 * merge adjacent texts, but keep every space and the black padding
+	 *
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	private static function exact(array $nodes): array {
+		return self::normalise($nodes, exact: true);
+	}
+
+	/**
+	 * Collapse whitespace, trim the line, drop black padding, move spaces at the edges of
+	 * styles outside, unwrap fragments and merge adjacent texts
 	 *
 	 * @param list<Node> $nodes
 	 *
@@ -637,12 +842,13 @@ final class BbmlImporter implements Importer {
 	 *
 	 * @return list<Node>
 	 */
-	private static function normalise(array $nodes): array {
+	private static function normalise(array $nodes, bool $exact=false): array {
 		$result = [];
-		$push = static function (Node $node) use (&$result): void {
+		$push = static function (Node $node) use (&$result, $exact): void {
 			$last = count($result) > 0 ? $result[count($result) - 1] : null;
 			if ($node instanceof Text && $last instanceof Text) {
-				$result[count($result) - 1] = new Text(preg_replace('/ {2,}/', ' ', $last->text . $node->text));
+				$text = $last->text . $node->text;
+				$result[count($result) - 1] = new Text($exact ? $text : preg_replace('/ {2,}/', ' ', $text));
 				return;
 			}
 			if ($node instanceof Text && $node->text === '') {
@@ -652,30 +858,36 @@ final class BbmlImporter implements Importer {
 		};
 		foreach ($nodes as $node) {
 			if ($node instanceof Fragment) {
-				foreach (self::normalise($node->children) as $child) {
+				foreach (self::normalise($node->children, $exact) as $child) {
 					$push($child);
 				}
 				continue;
 			}
 			if ($node instanceof Text) {
-				$push(new Text(preg_replace('/[ \t]+/', ' ', $node->text)));
+				$push(new Text($exact ? $node->text : preg_replace('/[ \t]+/', ' ', $node->text)));
 				continue;
 			}
 			if (!$node instanceof Container) {
 				$push($node);
 				continue;
 			}
+			if (!$exact && $node instanceof Style && $node->style === StyleName::Black) {
+				// Black padding; exporters pad tables and fields themselves
+				continue;
+			}
 			// Spaces at the edges of styles and link texts belong outside of them
-			$children = self::normalise($node->children);
+			$children = self::normalise($node->children, $exact);
 			$before = $after = '';
 			if (count($children) > 0 && $children[0] instanceof Text && $children[0]->text !== ltrim($children[0]->text)) {
-				$before = ' ';
-				$children[0] = new Text(ltrim($children[0]->text));
+				$stripped = ltrim($children[0]->text);
+				$before = $exact ? substr($children[0]->text, 0, strlen($children[0]->text) - strlen($stripped)) : ' ';
+				$children[0] = new Text($stripped);
 			}
 			$lastIndex = count($children) - 1;
 			if ($lastIndex >= 0 && $children[$lastIndex] instanceof Text && $children[$lastIndex]->text !== rtrim($children[$lastIndex]->text)) {
-				$after = ' ';
-				$children[$lastIndex] = new Text(rtrim($children[$lastIndex]->text));
+				$stripped = rtrim($children[$lastIndex]->text);
+				$after = $exact ? substr($children[$lastIndex]->text, strlen($stripped)) : ' ';
+				$children[$lastIndex] = new Text($stripped);
 			}
 			$children = array_values(array_filter($children, static fn (Node $c): bool => !$c instanceof Text || $c->text !== ''));
 			$push(new Text($before));

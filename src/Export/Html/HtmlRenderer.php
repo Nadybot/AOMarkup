@@ -31,6 +31,8 @@ use AO\Markup\Node\{
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -68,9 +70,11 @@ final class HtmlRenderer {
 	}
 
 	private function window(Window $window): string {
+		$literal = $window->literal ? ' aom-literal' : '';
 		return implode("\n", [
-			'<section class="aom-window" id="aom-' . Html::escape($window->id) . '">',
-			'<h1 class="aom-title">' . Html::escape($window->title) . '</h1>',
+			'<section class="aom-window' . $literal . '" id="aom-' . Html::escape($window->id) . '">',
+			// A literal window has no title of its own; its first lines are part of the content
+			...($window->literal ? [] : ['<h1 class="aom-title">' . Html::escape($window->title) . '</h1>']),
 			...$this->blocks($window->children),
 			'</section>',
 		]);
@@ -122,6 +126,9 @@ final class HtmlRenderer {
 				. ($node->level === 1 ? '</h3>' : '</h4>'),
 			$node instanceof Indent => '<div class="aom-indent">' . $this->content($node->children) . '</div>',
 			$node instanceof Center => '<div class="aom-center">' . $this->content($node->children) . '</div>',
+			$node instanceof Right => '<div class="aom-right">' . $this->content($node->children) . '</div>',
+			// The stylesheet keeps spaces and line breaks: .aom-pre { white-space: pre-wrap }
+			$node instanceof Preformatted => '<div class="aom-pre">' . str_replace("<br>\n", "\n", $this->inline($node->children)) . '</div>',
 			$node instanceof Footer => '<footer class="aom-footer">' . $this->content($node->children) . '</footer>',
 			$node instanceof HorizontalRule => '<hr>',
 			$node instanceof ListBlock => $this->list($node),

@@ -42,6 +42,18 @@ final class GameExporterTest extends TestCase {
 			'<table><tr><td>1</td><td>abc</td></tr><tr><td>100</td><td>d</td></tr></table>',
 			"1<font color=#000000>00</font>  abc\n100  d",
 		];
+		yield 'preformatted text as it is, right alignment' => [
+			"a<pre>\n  x  <strong>y</strong>\n\nz</pre><right>r</right>",
+			"a\n\n  x  <font color=#FFFFFF>y</font>\n\nz\n\n<div align=right>r</div>",
+		];
+		yield 'a literal window has neither title nor window colour' => [
+			"<popup window=\"w\">pop</popup><window id=\"w\" literal=\"true\"><pre>\n<color value=\"#FFFF00\">T</color>\n\n  x</pre></window>",
+			"<a href=\"text://<font color=#FFFF00>T</font>\n\n  x\">pop</a>",
+		];
+		yield 'a page break between preformatted blocks joins them' => [
+			"<pre>\na  1</pre><pagebreak/><pre>\nb  2</pre><pagebreak/>c",
+			"a  1\nb  2\nc",
+		];
 		yield 'lists, rule and centre' => [
 			'<ol><li>a</li><li>b<br>c</li></ol><hr/><center>x</center>',
 			"1. a\n2. b\n    c\n\n<img src=tdb://id:GFX_GUI_FRIENDLIST_SPLITTER>\n\n<center>x</center>",

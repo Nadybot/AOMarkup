@@ -19,7 +19,8 @@ Every directory is one real Nadybot command output:
 |---|---|
 | `legacy.bbml` | What Nadybot's code produces today (BBML, before colours are resolved, with the window colour `Text::makeBlob()` adds) |
 | `input.aoxml` | The same output written in AoXML, in canonical form (`AoXmlSerializer` must reproduce it exactly) |
-| `expected-import.aoxml` | `BbmlImporter` on `legacy.bbml`: the literal, clean translation (it guesses nothing, so it is not `input.aoxml`) |
+| `expected-import.aoxml` | `BbmlImporter` on `legacy.bbml`: the literal, clean translation (it guesses nothing, so it is not `input.aoxml`) that loses nothing visible: structure where it looks the same in the game, `<pre>` where not (`docs/AoXML.md` §6) |
+| `expected-structured.aoxml` | `BbmlImporter` with `fidelity: Fidelity::Structured`: always structure, whitespace collapses; only where it differs from `expected-import.aoxml` |
 | `expected-detected.aoxml` | `BbmlImporter` with `detectTables` and `detectLists` on `legacy.bbml`, only for samples with tables or lists (`docs/AoXML.md` §6.1, §6.2); for all others the result must be `expected-import.aoxml` |
 | `expected.aoml` | `AomlExporter` (official client) |
 | `expected.bbml` | `BbmlExporter` (relays) |
@@ -68,8 +69,13 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
   (`<font color=#000000>`, in BBML the named `<black>`), in plain text and ANSI spaces of its
   width, in HTML the `aom-black` class (hide it with CSS; it keeps its layout width), and
   Discord leaves it out. The `BbmlImporter` turns black text into it only if it is exactly
-  one bracketed, non-empty label; every other black text is invisible padding that renders
-  nothing (docs/AoXML.md §6).
+  one bracketed, non-empty label; every other black text is invisible padding, kept as
+  `<black>` in a `<pre>` (docs/AoXML.md §6).
+- `<pre>`: text whose spaces and line breaks are kept (docs/AoXML.md §2.3), as it is in the
+  game, plain text and ANSI; `<div class="aom-pre">` in HTML; no-break spaces in Discord.
+- `<right>`: `<div align=right>` in the game, `aom-right` in HTML, not aligned elsewhere.
+- Literal windows (`<window literal="true">`, docs/AoXML.md §4): no title and no window colour
+  anywhere, never split into pages.
 - Fields (`<dl>`): the value is emphasised, `unit` follows unemphasised. A group whose values are
   all numeric is right-aligned.
 - A field with several values shows the first next to the key and the others below it, in the

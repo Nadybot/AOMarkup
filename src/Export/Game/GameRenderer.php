@@ -34,6 +34,8 @@ use AO\Markup\Node\{
 	Paragraph,
 	Placeholder,
 	PopupLink,
+	Preformatted,
+	Right,
 	Section,
 	SkillLink,
 	Style,
@@ -87,10 +89,13 @@ final class GameRenderer {
 	/** The popup content of a window, ready to be put into href="text://…" */
 	private function window(Window $window): string {
 		$this->inWindow = true;
-		$content = '<font color=' . $this->context->theme->windowColor() . '>'
-			. $this->styler->style(StyleName::Header, self::escape($window->title))
-			. "\n\n"
-			. implode("\n", $this->blocks($window->children));
+		// A literal window was rendered by someone else: its colours and title are in the content
+		$content = $window->literal
+			? implode("\n", $this->blocks($window->children))
+			: '<font color=' . $this->context->theme->windowColor() . '>'
+				. $this->styler->style(StyleName::Header, self::escape($window->title))
+				. "\n\n"
+				. implode("\n", $this->blocks($window->children));
 		$this->inWindow = false;
 		return str_replace('"', '&quot;', $content);
 	}
@@ -121,7 +126,7 @@ final class GameRenderer {
 	/** @return list<string> */
 	private function block(Node $node): array {
 		return match (true) {
-			$node instanceof Paragraph => $this->paragraph($node->children),
+			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph($node->children),
 			$node instanceof Section => [
 				$this->styler->style(StyleName::Header2, self::escape($node->title)),
 				...$this->indent($this->blocks($node->children)),
@@ -131,6 +136,7 @@ final class GameRenderer {
 			]),
 			$node instanceof Indent => $this->indent($this->blocks($node->children)),
 			$node instanceof Center => self::wrap('<center>', $this->blocks($node->children), '</center>'),
+			$node instanceof Right => self::wrap('<div align=right>', $this->blocks($node->children), '</div>'),
 			$node instanceof Footer => $this->blocks($node->children),
 			$node instanceof HorizontalRule => [self::RULE],
 			$node instanceof ListBlock => $this->list($node),
