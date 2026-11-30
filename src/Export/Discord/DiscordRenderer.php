@@ -230,7 +230,38 @@ final class DiscordRenderer {
 			$previous = $block;
 			$previousIsCode = str_ends_with($markdown, '```');
 		}
-		return $result;
+		return $this->headings ? self::tightenHeadings($result) : $result;
+	}
+
+	/**
+	 * Without the empty lines around heading lines: Discord gives headings their own spacing
+	 *
+	 * Lines in code blocks are left alone; a line of only (no-break) spaces counts as empty.
+	 */
+	private static function tightenHeadings(string $markdown): string {
+		$lines = explode("\n", $markdown);
+		$heading = [];
+		$code = false;
+		foreach ($lines as $i => $line) {
+			if (str_starts_with($line, '```')) {
+				$code = !$code;
+			}
+			$heading[$i] = !$code && \Safe\preg_match('/^#{1,3} \S/', $line) === 1;
+		}
+		$blank = static fn (string $line): bool => trim(str_replace("\u{A0}", ' ', $line)) === '';
+		$keep = array_fill(0, count($lines), true);
+		foreach ($heading as $i => $isHeading) {
+			if (!$isHeading) {
+				continue;
+			}
+			for ($j = $i - 1; $j >= 0 && !$heading[$j] && $blank($lines[$j]); $j--) {
+				$keep[$j] = false;
+			}
+			for ($j = $i + 1; $j < count($lines) && !$heading[$j] && $blank($lines[$j]); $j++) {
+				$keep[$j] = false;
+			}
+		}
+		return implode("\n", array_values(array_filter($lines, static fn (int $i): bool => $keep[$i], ARRAY_FILTER_USE_KEY)));
 	}
 
 	private function block(Node $node): string {

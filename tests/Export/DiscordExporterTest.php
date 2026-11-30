@@ -152,7 +152,7 @@ final class DiscordExporterTest extends TestCase {
 
 	public function testHeadingsAndSectionTitlesAreMarkdownHeadings(): void {
 		$this->assertSame(
-			['content' => "## Big\n\n### Small\n\n### S\nin section\n\n**x** y"],
+			['content' => "## Big\n### Small\n### S\nin section\n\n**x** y"],
 			self::export('<h1>Big</h1><h2>Small</h2><section title="S">in section</section><strong>x</strong> <header2>y</header2>')
 		);
 	}
@@ -173,6 +173,23 @@ final class DiscordExporterTest extends TestCase {
 
 	public function testAHeaderStyleWithTextOnTheLineStaysAsItIs(): void {
 		$this->assertSame(['content' => '[Org] Nady: T'], self::export('[Org] Nady: <header2>T</header2>'));
+	}
+
+	public function testNoEmptyLinesAroundHeadings(): void {
+		$this->assertSame(
+			['content' => "intro\n## Big\n### Small\ntext\n### S\nin section"],
+			self::export("intro<h1>Big</h1><h2>Small</h2>text<section title=\"S\">in section</section>")
+		);
+		$this->assertSame(
+			['content' => "a\n### Body\n\u{A0}\u{A0}b\n### Defense\n\u{A0}\u{A0}c"],
+			self::export("<pre>\na\n\n\n<header2>Body</header2>\n\n  b\n  \n<header2>Defense</header2>\n  c\n</pre>"),
+			'in <pre>, also lines of only spaces'
+		);
+		$this->assertSame(
+			['content' => "x\n\ny\n### H\n```\n## a\n```"],
+			self::export("x\n\ny<h2>H</h2><table><tr><td>## a</td></tr></table>"),
+			'other empty lines stay; a code block is not looked into'
+		);
 	}
 
 	public function testHeadingsCanBeBoldInstead(): void {

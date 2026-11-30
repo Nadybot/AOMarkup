@@ -64,7 +64,7 @@ Pure `Document → Document` steps, combined per exporter:
 | `AnsiExporter` | Terminals: opt. 24-bit colours and black background on/off, OSC 8 hyperlinks, monospace tables; the whole output is coloured with the theme's `windowColor()`. Window layout for consoles (all off by default): `windowSeparator` (the empty line before the windows without the black background), `windowIndent` (prefix of every window line), `windowDivider` (a line between windows) |
 | `PlainExporter` | Plain UTF-8 text, monospace tables |
 | `HtmlExporter` | Semantic HTML with `aom-*` CSS classes |
-| `DiscordExporter` | JSON for a Discord message: content + one embed per window. `<h1>` and a line that is only `<header>` become `##`, `<h2>`, section titles (outside embed fields) and a line that is only `<header2>` become `###` (also in `<pre>`; the embed title is the top level); `headings: false` makes them bold lines. A message that is only a popup link has no content; a one-line message ending in a link whose text is the window title (a routed `[Org] Nady: [title]`) drops that link |
+| `DiscordExporter` | JSON for a Discord message: content + one embed per window. `<h1>` and a line that is only `<header>` become `##`, `<h2>`, section titles (outside embed fields) and a line that is only `<header2>` become `###` (also in `<pre>`; the embed title is the top level); Empty lines directly before and after a heading are dropped (Discord spaces headings itself; not in code blocks). `headings: false` makes them bold lines, with the empty lines as before. A message that is only a popup link has no content; a one-line message ending in a link whose text is the window title (a routed `[Org] Nady: [title]`) drops that link |
 | `AoXmlSerializer` | Canonical AoXML |
 
 ## Widgets
