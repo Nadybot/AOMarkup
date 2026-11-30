@@ -2,8 +2,7 @@
 
 How Nadybot is going to use the library. The library side is built, with the names of
 `docs/Builder.md`; the Nadybot side is not: the `Markup` service and the changed signatures
-below do not exist yet. Nadybot already requires the library (`dev-main`), but does not use
-it yet.
+below do not exist yet.
 
 ## Today
 ```
@@ -100,10 +99,9 @@ today, so existing code needs no change.
 1. Sinks first, and the whole chain to them: `reply()`, `sendTell()`, `sendPrivate()`,
    `sendGuild()` and `RoutableMessage` take
    `string|Document|Content|list<string|Document|Content>` (each list element is one
-   message); strings are BBML and are imported at the sink. Today's `<symbol>` replacement
-   keeps applying to strings; content carries `<symbol/>`, resolved by the `RenderContext`.
-   No module changes; output should look the same (the samples show where it does not). This
-   replaces the five regex converters.
+   message); strings are BBML and are imported at the sink. No module changes; output should
+   look the same (the samples show where it does not). This replaces the five regex
+   converters.
 2. `Text::makeBlob()` etc. keep working for old code, but return BBML strings; new code uses
    the API above, module by module, starting with the ones that have tables.
 3. Relays: AoXML between bots that both have AOMarkup (lossless), BBML/AOML for the others.

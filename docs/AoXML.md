@@ -106,7 +106,8 @@ can only give hints; it never decides where a page ends.
   every page.
 - Every page is a complete message. The link to the window and its title get the page number,
   `History of Orana (Page 1 / 3)` by default (the format is a parameter of the `Paginator`).
-- Targets without pagination ignore `<pagebreak/>`; it renders nothing at all. The blocks
+- A `<pagebreak/>` where no page ends renders nothing at all, in targets without pagination
+  and on a page alike, so a page looks like the same content without pagination. The blocks
   around it continue where it stood, without an empty line in between: two paragraphs joined
   this way become one paragraph with a line break. Next to blocks that are not paragraphs
   (headings, sections, tables, lists, …) nothing merges, so their normal block separation

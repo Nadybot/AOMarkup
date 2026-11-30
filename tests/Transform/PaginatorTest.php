@@ -35,12 +35,17 @@ final class PaginatorTest extends TestCase {
 		yield 'pages end only at page breaks' => [
 			19,
 			'p1<br>p1<pagebreak/>p22<pagebreak/>p33<br>p3</window>',
-			["T 1/2\n\np1\np1\n\np22\n", "T 2/2\n\np33\np3\n"],
+			["T 1/2\n\np1\np1\np22\n", "T 2/2\n\np33\np3\n"],
+		];
+		yield 'unused page breaks on a page render no empty line' => [
+			17,
+			'l1<pagebreak/>l2<pagebreak/>l3<pagebreak/>l4<pagebreak/>l5</window>',
+			["T 1/2\n\nl1\nl2\nl3\n", "T 2/2\n\nl4\nl5\n"],
 		];
 		yield 'content between page breaks that is too large is split' => [
 			18,
 			'p1<pagebreak/>l1<br>l2<br>l3<br>l4<br>l5</window>',
-			["T 1/2\n\np1\n\nl1\nl2\n", "T 2/2\n\nl3\nl4\nl5\n"],
+			["T 1/2\n\np1\nl1\nl2\n", "T 2/2\n\nl3\nl4\nl5\n"],
 		];
 		yield 'repeat on every page, footer on the last, lists split between items' => [
 			25,

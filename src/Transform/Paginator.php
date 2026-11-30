@@ -134,8 +134,12 @@ final class Paginator {
 	 * @return list<list<Node>>
 	 */
 	private function pages(Window $window, Closure $fits, RenderContext $context): array {
-		[$blocks, $repeat, $footer] = self::analyse($window->children);
-		$page = static fn (Node ...$content): array => array_values([...$repeat, ...$content]);
+		[$blocks, $repeat, $footer, $hasBreaks] = self::analyse($window->children);
+		// The PageBreaks between segments on one page are kept: unused, they render nothing
+		$page = static fn (Node ...$content): array => array_values([
+			...$repeat,
+			...($hasBreaks ? self::withBreaks(array_values($content)) : $content),
+		]);
 		$pageFits = static fn (Node ...$content): bool => $fits(...$page(...$content));
 
 		$pages = [];
@@ -178,7 +182,7 @@ final class Paginator {
 	 *
 	 * @param list<Node> $children
 	 *
-	 * @return array{list<Node>,list<Node>,?Footer}
+	 * @return array{list<Node>,list<Node>,?Footer,bool}
 	 */
 	private static function analyse(array $children): array {
 		$blocks = [];
@@ -195,7 +199,7 @@ final class Paginator {
 		}
 		$hasBreaks = count(array_filter($blocks, static fn (Node $b): bool => $b instanceof PageBreak)) > 0;
 		if (!$hasBreaks) {
-			return [$blocks, $repeat, $footer];
+			return [$blocks, $repeat, $footer, false];
 		}
 		$segments = [];
 		$segment = [];
@@ -209,7 +213,28 @@ final class Paginator {
 			}
 			$segment = [];
 		}
-		return [$segments, $repeat, $footer];
+		return [$segments, $repeat, $footer, true];
+	}
+
+	/**
+	 * Put a PageBreak between the segments of one page
+	 *
+	 * So a page looks like the same content without pagination: an unused
+	 * PageBreak renders nothing, not even the separation of the blocks around it.
+	 *
+	 * @param list<Node> $content
+	 *
+	 * @return list<Node>
+	 */
+	private static function withBreaks(array $content): array {
+		$result = [];
+		foreach ($content as $i => $node) {
+			if ($i > 0) {
+				$result []= new PageBreak();
+			}
+			$result []= $node;
+		}
+		return $result;
 	}
 
 	/**

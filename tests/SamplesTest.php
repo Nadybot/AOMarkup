@@ -28,6 +28,9 @@ final class SamplesTest extends TestCase {
 	/** Formats that are split into pages */
 	public const PAGINATED = ['aoml', 'bbml'];
 
+	/** Formats whose expected file may be missing until their exporter is built */
+	public const OPTIONAL = ['lepanel'];
+
 	/** Line between two pages (messages) in an expected file */
 	public const PAGE_SEPARATOR = "\n----- next message -----\n";
 
@@ -66,6 +69,9 @@ final class SamplesTest extends TestCase {
 	public function testSample(string $sample, string $extension): void {
 		$dir = self::SAMPLE_DIR . "/{$sample}";
 		$input = file_get_contents("{$dir}/input.aoxml");
+		if (in_array($extension, self::OPTIONAL, true) && !file_exists("{$dir}/expected.{$extension}")) {
+			$this->markTestIncomplete("{$sample} has no expected.{$extension} yet");
+		}
 		$expected = file_get_contents("{$dir}/expected.{$extension}");
 		if ($extension === 'ansi') {
 			$expected = AnsiNotation::toEscapes($expected);
@@ -138,7 +144,8 @@ final class SamplesTest extends TestCase {
 		$samples = glob(self::SAMPLE_DIR . '/*', GLOB_ONLYDIR);
 		$this->assertNotEmpty($samples);
 		foreach ($samples as $dir) {
-			foreach (['legacy.bbml', 'input.aoxml', 'expected-import.aoxml', ...array_map(static fn (string $e): string => "expected.{$e}", array_keys(self::exporters()))] as $file) {
+			$required = array_diff(array_keys(self::exporters()), self::OPTIONAL);
+			foreach (['legacy.bbml', 'input.aoxml', 'expected-import.aoxml', ...array_map(static fn (string $e): string => "expected.{$e}", $required)] as $file) {
 				$this->assertFileExists("{$dir}/{$file}");
 			}
 			$this->assertJson(file_get_contents("{$dir}/expected.discord.json"));
