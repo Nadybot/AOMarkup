@@ -42,7 +42,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | Element | Attributes | Meaning |
 |---|---|---|
 | `<section>` | `title` | A titled block. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
-| `<dl>` | | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. |
+| `<dl>` | `dd-first`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
 | `<dd>` | `unit`? | A value of the key before it. The value is emphasised; `unit` follows it unemphasised. A key may have several values: the first is next to the key, the others below it in the same column. |
 | `<table>` | `border`? | A table. Without `border` it is a pure layout table. |
@@ -88,6 +88,25 @@ column; a `<td align>` overrides it for that cell.
 
 A `<dd>` before the first `<dt>`, a `<dt>` without `<dd>` and text outside of `<dt>`/`<dd>`
 are reported as warnings.
+
+`<dl dd-first="true">` has the same content, only the display changes: the value comes first,
+right-aligned to the widest value of the list (numbers with black `0`s in AOML/BBML, so the
+decimal points line up), its `unit` after it, then a space and the key, without a colon. Further
+values of a key are on their own lines below, without the key. Discord: `**1.63** 1h Blunt`
+lines; HTML keeps `<dt><dd>` and adds the class `aom-dd-first`, whose order is up to the CSS, e.g.
+`.aom-dd-first { display: grid; grid-template-columns: auto 1fr; grid-auto-flow: row dense }`,
+`.aom-dd-first dd { grid-column: 1; text-align: right }`, `.aom-dd-first dt { grid-column: 2 }`.
+
+```xml
+<dl dd-first="true">
+	<dt><skill id="101">1h Blunt</skill></dt><dd>1.63</dd>
+	<dt><skill id="102">1h Edged</skill></dt><dd>12.50</dd>
+</dl>
+```
+```
+ 1.63 1h Blunt
+12.50 1h Edged
+```
 
 ### 2.2 Pagination
 Targets with a size limit (AOML, BBML, lepanel) split a window into several pages. The source

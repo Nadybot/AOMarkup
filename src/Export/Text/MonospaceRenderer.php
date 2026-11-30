@@ -220,6 +220,9 @@ final class MonospaceRenderer {
 
 	/** @return list<string> */
 	private function fieldList(FieldList $list): array {
+		if ($list->isDdFirst()) {
+			return $this->ddFirstList($list);
+		}
 		$labels = [];
 		$labelWidth = 0;
 		$numeric = true;
@@ -254,6 +257,40 @@ final class MonospaceRenderer {
 				$valueLines = explode("\n", $text);
 				$lines []= $head . array_shift($valueLines);
 				array_push($lines, ...self::indent($valueLines, str_repeat(' ', $labelWidth)));
+			}
+		}
+		return $lines;
+	}
+
+	/**
+	 * Values first, right-aligned, units after them, then the terms
+	 *
+	 * @return list<string>
+	 */
+	private function ddFirstList(FieldList $list): array {
+		$valueWidth = 0;
+		$unitWidth = 0;
+		foreach ($list->layout()->fields as $field) {
+			foreach ($field->values as $value) {
+				$valueWidth = max($valueWidth, $this->width(TextContent::of(...$value->children)));
+				if (isset($value->unit)) {
+					$unitWidth = max($unitWidth, $this->width(" {$value->unit}"));
+				}
+			}
+		}
+		$lines = [];
+		foreach ($list->fields as $field) {
+			$term = $this->inline($field->name);
+			if (count($field->values) === 0) {
+				$lines []= str_repeat(' ', $valueWidth + $unitWidth + 1) . $term;
+				continue;
+			}
+			foreach ($field->values as $j => $value) {
+				$text = $this->pad($this->inline([new Style(StyleName::Strong, ...$value->children)]), $valueWidth, Align::Right, false);
+				$unit = isset($value->unit) ? " {$value->unit}" : '';
+				$lines []= $j === 0
+					? $this->pad($text . $unit, $valueWidth + $unitWidth, Align::Left, false) . ' ' . $term
+					: $text . $unit;
 			}
 		}
 		return $lines;

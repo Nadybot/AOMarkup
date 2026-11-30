@@ -478,6 +478,11 @@ final class DiscordRenderer {
 				$values []= ($text === '' ? '' : "**{$text}**")
 					. (isset($value->unit) ? ' ' . Markdown::escape($value->unit) : '');
 			}
+			if ($list->isDdFirst()) {
+				$lines []= ltrim((array_shift($values) ?? '') . ' ' . $this->inline($field->name));
+				array_push($lines, ...$values);
+				continue;
+			}
 			$name = $this->inline($field->name) . ':';
 			$lines []= rtrim($name . ' ' . (array_shift($values) ?? ''));
 			array_push($lines, ...$values);

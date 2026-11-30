@@ -191,7 +191,8 @@ final class AoXmlSerializer extends BaseExporter {
 		foreach ($list->fields as $field) {
 			$lines []= $indent . "\t" . $this->field($field, $depth + 1);
 		}
-		return "{$indent}<dl>\n" . implode("\n", $lines) . "\n{$indent}</dl>";
+		$open = $this->openTag('dl', ['dd-first' => $list->isDdFirst() ? 'true' : null]);
+		return "{$indent}{$open}\n" . implode("\n", $lines) . "\n{$indent}</dl>";
 	}
 
 	private function field(Field $field, int $depth): string {

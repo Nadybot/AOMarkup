@@ -210,6 +210,9 @@ final class GameRenderer {
 
 	/** @return list<string> */
 	private function fieldList(FieldList $list): array {
+		if ($list->isDdFirst()) {
+			return $this->ddFirstList($list);
+		}
 		$labels = [];
 		$labelWidth = 0;
 		$numeric = true;
@@ -248,6 +251,55 @@ final class GameRenderer {
 				$valueLines = explode("\n", $text);
 				$lines []= $head . array_shift($valueLines);
 				array_push($lines, ...$this->indent($valueLines, $this->spaces(0, $labelWidth)));
+			}
+		}
+		return $lines;
+	}
+
+	/**
+	 * Values first, right-aligned (numbers with black zeros), units after them, then the terms
+	 *
+	 * @return list<string>
+	 */
+	private function ddFirstList(FieldList $list): array {
+		$numeric = true;
+		$valueWidth = 0;
+		$unitWidth = 0;
+		foreach ($list->layout()->fields as $field) {
+			foreach ($field->values as $value) {
+				$numeric = $numeric && TextContent::isNumeric(...$value->children);
+				$valueWidth = max($valueWidth, $this->metric->width(TextContent::of(...$value->children)));
+				if (isset($value->unit)) {
+					$unitWidth = max($unitWidth, $this->width(' ' . self::escape($value->unit)));
+				}
+			}
+		}
+		$termAt = $valueWidth + $unitWidth + $this->metric->spaceWidth();
+
+		$lines = [];
+		foreach ($list->fields as $field) {
+			$term = $this->inline($field->name);
+			if (count($field->values) === 0) {
+				$lines []= $this->spaces(0, $termAt) . $term;
+				continue;
+			}
+			foreach ($field->values as $j => $value) {
+				$text = $this->inline([new Style(StyleName::Strong, ...$value->children)]);
+				$gap = $valueWidth - $this->width($text);
+				if ($numeric) {
+					[$zeros, $rest] = $this->zeros($gap);
+					$line = $zeros . $text;
+					$x = $valueWidth - $rest;
+				} else {
+					$line = $this->spaces(0, $gap) . $text;
+					$x = $this->width($line);
+				}
+				if (isset($value->unit)) {
+					$unit = ' ' . self::escape($value->unit);
+					$line .= $unit;
+					$x += $this->width($unit);
+				}
+				$lines []= $j === 0 ? $line . $this->spaces($x, $termAt, 1) . $term : rtrim($line);
 			}
 		}
 		return $lines;

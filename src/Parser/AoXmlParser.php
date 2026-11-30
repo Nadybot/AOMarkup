@@ -378,6 +378,7 @@ final class AoXmlParser implements Importer {
 
 	/** A <dl>: every <dt> starts a field, the following <dd>s are its values */
 	private function fieldList(RawElement $element): FieldList {
+		$ddFirst = $this->bool($element, 'dd-first');
 		/** @var list<list<Node>> */
 		$names = [];
 
@@ -416,7 +417,7 @@ final class AoXmlParser implements Importer {
 			}
 			$fields []= new Field($name, ...$values[$i]);
 		}
-		return new FieldList(...$fields);
+		return $ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
 	}
 
 	private function table(RawElement $element): Table {

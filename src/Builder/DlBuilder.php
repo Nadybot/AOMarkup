@@ -11,6 +11,14 @@ final class DlBuilder extends BlockBuilder {
 	/** @var list<DtBuilder|Field> */
 	private array $fields = [];
 
+	private bool $ddFirst = false;
+
+	/** Show the values first, right-aligned, then their terms: "1.63 1h Blunt" (<dl dd-first>) */
+	public function ddFirst(bool $ddFirst=true): static {
+		$this->ddFirst = $ddFirst;
+		return $this;
+	}
+
 	/** Add fields: B::dt() */
 	public function add(DtBuilder|Field ...$fields): static {
 		array_push($this->fields, ...array_values($fields));
@@ -37,10 +45,11 @@ final class DlBuilder extends BlockBuilder {
 	}
 
 	public function node(BuildContext $context): FieldList {
-		return new FieldList(...array_map(
+		$fields = array_map(
 			static fn (DtBuilder|Field $field): Field => $field instanceof DtBuilder ? $field->field($context) : $field,
 			$this->fields
-		));
+		);
+		return $this->ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
 	}
 
 	public function build(): FieldList {

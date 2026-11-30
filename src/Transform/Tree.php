@@ -228,7 +228,7 @@ final class Tree {
 		$fields = self::changed($list->fields, static fn (Field $f): Field => self::field($f, $lists));
 		$whole = $list->layout();
 		if ($whole === $list) {
-			return $fields === null ? $list : new FieldList(...$fields);
+			return $fields === null ? $list : $list->withFields(...$fields);
 		}
 		$mappedWhole = self::fieldList($whole, $lists);
 		if ($fields === null && $mappedWhole === $whole) {
