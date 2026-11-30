@@ -88,6 +88,44 @@ Translations (gettext, ICU plural rules) are the bot's business, not the markup'
   reply: a message that is only the link. Without `link`, the window title is the link text,
   like `Text::makeBlob()` does today.
 
+### Combining documents
+- A `Document` is content: in `B::document(…)` and in every block builder, its body is spliced
+  in where it stands (its blocks stay blocks; inline content next to it forms its own paragraph,
+  as above), and all its windows are added with their properties (`literal`), also windows no
+  link points to. Ids follow the same rule: the first window with an id keeps it, a later one
+  with the same id gets the next free `window1`, `window2`, …, and every `<popup>` that opens a
+  renamed window is changed with it, in the body and in the windows.
+- `B::prepend($document, …$inline)` puts inline content in front of the first line, as
+  `$prefix . $message` did with BBML strings (e.g. the routing path `[Org] Nady: `):
+  - a paragraph or `<pre>`: in front of its first child; the whitespace of a `<pre>` stays as it is,
+  - a `<keep>`: into its first block, by these rules,
+  - a heading: it becomes the line it is in the game, the heading text in the heading colour
+    (`<header2>`) after the prefix; in HTML and Discord it is then no heading any more, and a
+    following `<indent>` is no longer separated by an empty line,
+  - anything else (table, list, section, `<indent>`, `<center>`, `<right>`, `<hr>`, a widget)
+    and an empty document: the prefix is a paragraph of its own before it. A `<center>` or
+    `<right>` line would align the prefix with it, and a section title is a plain string.
+- `B::append($document, …$inline)` is the same at the end, after the last line, e.g. a
+  `[details]` link after a message from another bot.
+- Windows of links in the prefix or suffix are added as in `B::document()`; the document's own
+  windows come after the prefix's, so on a collision the prefix's window keeps its id with
+  `prepend()`, the document's with `append()`.
+- `B::tint($document, '#RRGGBB')` gives the body a default text colour, like an unclosed
+  `<font color>` in front of a BBML message (a route's text colour). Each line of text is put
+  into a `<color>` of its own (paragraphs, `<pre>` with its whitespace, cells, list items, field
+  names, also inside `<center>`, `<section>`, …), so a page split between lines keeps it.
+  Explicit colours and styles inside a line win, because they are nested in it; headings,
+  header cells and field values keep their colour; windows are not tinted, and neither is a
+  widget that stands as a block of its own. An invalid colour changes nothing. Tint first, then
+  prepend: the prefix then stands in front of the coloured line and is not coloured itself.
+
+```php
+$routed = B::prepend($message, B::color('#89D2E8', '[Org]'), ' ', $charWindow->link('Nady'), ': ');
+$routed = B::prepend(B::tint($message, $textColor), $path);   // PATH<font color=text>line</font>
+$highnet = B::append($foreign, ' ', $details->link('[details]'));
+$both = B::document($own, $foreign);
+```
+
 ## Examples
 ```php
 // !banlist

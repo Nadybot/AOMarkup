@@ -91,7 +91,9 @@ Read first: `docs/AoXML.md`, `docs/Architecture.md`, `tests/Samples/README.md`, 
 
 ## Status
 - Built: AoXML parser and serializer, the builder (`AO\Markup\Build`, `docs/Builder.md`, with
-  `B::format()`/`B::aoxml()` for AoXML with `{name}` slots), widgets
+  `B::format()`/`B::aoxml()` for AoXML with `{name}` slots; documents are content and merge,
+  `B::prepend()`/`B::append()` put inline content on the first/last line, `B::tint()` gives
+  the body a default text colour), widgets
   (slider, choice, unavailable, param, datetime/date/time, duration), placeholder resolver,
   widget expander, paginator (also by Discord's limits), exporters for AOML, BBML, ANSI, plain
   text, HTML and Discord, `BbmlImporter` (exact by default with `<pre>`, literal windows for

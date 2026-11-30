@@ -7,10 +7,12 @@ use AO\Markup\Builder\{
 	BuildContext,
 	CellBuilder,
 	ChoiceBuilder,
+	Compose,
 	ContainerBuilder,
 	ContentConverter,
 	DdBuilder,
 	DlBuilder,
+	DocumentWindow,
 	DtBuilder,
 	ElementBuilder,
 	FormatBuilder,
@@ -20,6 +22,7 @@ use AO\Markup\Builder\{
 	OptionBuilder,
 	TableBuilder,
 	TextBuilder,
+	Tint,
 	TrBuilder,
 	WidgetBuilder,
 	WindowBuilder,
@@ -118,6 +121,10 @@ final class Build {
 	 * Blocks stay blocks, each run of inline content between them is one paragraph.
 	 * Windows are added in the order of their first link, each once. A window without
 	 * an id, or whose id another window has, gets the next free "window1", "window2", ….
+	 *
+	 * A Document in the content is merged: its body is spliced in where it stands (its
+	 * blocks stay blocks), all its windows are added with their properties (literal),
+	 * renamed by the same rule if their ids collide, and its popup links follow them.
 	 */
 	public static function document(null|string|int|float|Stringable|Content ...$content): Document {
 		$content = array_values($content);
@@ -126,11 +133,65 @@ final class Build {
 		$context = BuildContext::for($links->windows());
 		$body = ContentConverter::flow($content, $context);
 		$windows = [];
-		foreach ($links->windows() as $window) {
+		// Windows may add further windows (documents in their content), so the list can grow
+		for ($i = 0; $i < count($context->windows()); $i++) {
+			$window = $context->windows()[$i];
 			$id = $context->idOf($window);
-			$windows[$id] = $window->window($id, $context);
+			$windows[$id] = $window instanceof DocumentWindow
+				? new Window($id, $window->window->title, $window->window->literal, ...ContentConverter::relink($window->document, $window->window->children, $context))
+				: $window->window($id, $context);
 		}
 		return new Document(new Fragment(...$body), $windows);
+	}
+
+	/**
+	 * The document with inline content in front of its first line, like "[Org] Nady: " . $message
+	 *
+	 * The prefix goes into the first paragraph or <pre> (whose whitespace stays as it is), into
+	 * the first block of a <keep>, and a heading becomes a line in the heading's colour with the
+	 * prefix in front. Before any other block (table, list, section, <indent>, <center>, …) and in
+	 * an empty document, the prefix is a paragraph of its own. Windows of links in the prefix are
+	 * added as in document(). See docs/Builder.md.
+	 */
+	public static function prepend(Document $document, null|string|int|float|Stringable|InlineContent ...$content): Document {
+		$merged = self::document(self::p(...$content), $document);
+		$blocks = $merged->body->children;
+		$prefix = array_shift($blocks);
+		if (!$prefix instanceof Paragraph || count($prefix->children) === 0) {
+			return $merged->withBody(new Fragment(...$blocks));
+		}
+		return $merged->withBody(new Fragment(...Compose::prepend($prefix->children, $blocks)));
+	}
+
+	/**
+	 * The document with inline content after its last line, like $message . " [details]"
+	 *
+	 * The same rules as prepend(), at the end.
+	 */
+	public static function append(Document $document, null|string|int|float|Stringable|InlineContent ...$content): Document {
+		$merged = self::document($document, self::p(...$content));
+		$blocks = $merged->body->children;
+		$suffix = array_pop($blocks);
+		if (!$suffix instanceof Paragraph || count($suffix->children) === 0) {
+			return $merged->withBody(new Fragment(...$blocks));
+		}
+		return $merged->withBody(new Fragment(...Compose::append($blocks, $suffix->children)));
+	}
+
+	/**
+	 * The document with a default text colour for its body, like an unclosed <font> before it
+	 *
+	 * Every line of text without a colour of its own is shown in $hex (#RRGGBB): explicit colours,
+	 * styles, headings and header cells keep theirs. Windows are not tinted. Each line gets its own
+	 * colour, so it survives pagination, and a prefix added with prepend() afterwards is not
+	 * tinted. An invalid colour leaves the document unchanged. See docs/Builder.md.
+	 */
+	public static function tint(Document $document, string $hex): Document {
+		if (\Safe\preg_match('/^#?([0-9A-Fa-f]{6})$/', $hex, $m) !== 1 || !isset($m[1])) {
+			return $document;
+		}
+		$blocks = Tint::blocks('#' . strtoupper($m[1]), $document->body->children);
+		return $blocks === $document->body->children ? $document : $document->withBody(new Fragment(...$blocks));
 	}
 
 	/** A window; link() makes the popup link that opens it */

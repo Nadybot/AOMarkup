@@ -2,8 +2,9 @@
 
 namespace AO\Markup\Builder;
 
-use AO\Markup\Content;
-use AO\Markup\Node\{BlockNode, Fragment, LineBreak, Node, Paragraph, Text};
+use AO\Markup\{Content, Document};
+use AO\Markup\Node\{BlockNode, Fragment, LineBreak, Node, Paragraph, PopupLink, Text};
+use AO\Markup\Transform\Tree;
 use AO\Markup\Widget\{AsWidget, WidgetNode};
 use ReflectionClass;
 use Stringable;
@@ -12,7 +13,8 @@ use Stringable;
  * Turns builder content into nodes
  *
  * Content is a string, number or Stringable (text, "\n" is a line break), a node, a
- * builder, or null (nothing). A Fragment is replaced by its children.
+ * builder, a document, or null (nothing). A Fragment is replaced by its children, a
+ * document by its body; its windows are added to the context.
  *
  * @internal
  */
@@ -120,6 +122,27 @@ final class ContentConverter {
 		return $nodes;
 	}
 
+	/**
+	 * Nodes of a merged document with its popup links pointing to the new ids of its windows
+	 *
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	public static function relink(Document $document, array $nodes, BuildContext $context): array {
+		$context->addDocument($document);
+		$map = static function (Node $node) use (&$map, $document, $context): Node {
+			if ($node instanceof PopupLink) {
+				$id = $context->idInDocument($document, $node->window);
+				if ($id !== null && $id !== $node->window) {
+					$node = new PopupLink($id, ...$node->children);
+				}
+			}
+			return Tree::mapChildren($node, $map);
+		};
+		return array_map($map, $nodes);
+	}
+
 	/** @return list<Node> */
 	private static function nodes(null|string|int|float|Stringable|Content $piece, BuildContext $context): array {
 		return match (true) {
@@ -129,6 +152,7 @@ final class ContentConverter {
 			$piece instanceof InlineBuilder => $piece->nodes($context),
 			$piece instanceof AoXmlBuilder => $piece->nodes($context),
 			$piece instanceof BlockBuilder => [$piece->node($context)],
+			$piece instanceof Document => self::inline(self::relink($piece, $piece->body->children, $context), $context),
 			// Other Content implementations are not known to the builder
 			$piece instanceof Content => [],
 			default => self::text((string)$piece),

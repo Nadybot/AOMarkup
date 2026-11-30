@@ -74,7 +74,7 @@ final class Tree {
 	 * @param Closure(Node):Node $map
 	 */
 	public static function mapChildren(Node $node, Closure $map): Node {
-		return self::children($node, $map);
+		return self::children($node, static fn (array $nodes): array => self::map($map, $nodes));
 	}
 
 	/**
@@ -86,25 +86,38 @@ final class Tree {
 	 * @param Closure(Node):list<Node> $map
 	 */
 	public static function flatMapChildren(Node $node, Closure $map): Node {
+		return self::children($node, static fn (array $nodes): array => self::map($map, $nodes));
+	}
+
+	/**
+	 * Like mapChildren(), but $map gets each list of content children as a whole, with its owner
+	 *
+	 * The owner is the container, or the structural node (table cell, list item, field for
+	 * its name, field value) the list belongs to. $map returns the list unchanged (===) to
+	 * keep the node.
+	 *
+	 * @param Closure(list<Node>,Node):list<Node> $map
+	 */
+	public static function mapContent(Node $node, Closure $map): Node {
 		return self::children($node, $map);
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function children(Node $node, Closure $map): Node {
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function children(Node $node, Closure $lists): Node {
 		return match (true) {
-			$node instanceof FieldList => self::fieldList($node, $map),
-			$node instanceof Field => self::field($node, $map),
-			$node instanceof ListBlock => self::list($node, $map),
-			$node instanceof Table => self::table($node, $map),
-			$node instanceof TableRow => self::row($node, $map),
-			$node instanceof Container => self::container($node, $map),
+			$node instanceof FieldList => self::fieldList($node, $lists),
+			$node instanceof Field => self::field($node, $lists),
+			$node instanceof ListBlock => self::list($node, $lists),
+			$node instanceof Table => self::table($node, $lists),
+			$node instanceof TableRow => self::row($node, $lists),
+			$node instanceof Container => self::container($node, $lists),
 			default => $node,
 		};
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function container(Container $node, Closure $map): Node {
-		$c = self::map($map, $node->children);
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function container(Container $node, Closure $lists): Node {
+		$c = $lists($node->children, $node);
 		if ($c === $node->children) {
 			return $node;
 		}
@@ -180,75 +193,75 @@ final class Tree {
 		return $mapped === $nodes ? null : $mapped;
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function list(ListBlock $list, Closure $map): ListBlock {
-		$items = self::changed($list->items, static fn (ListItem $i): ListItem => self::item($i, $map));
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function list(ListBlock $list, Closure $lists): ListBlock {
+		$items = self::changed($list->items, static fn (ListItem $i): ListItem => self::item($i, $lists));
 		return $items === null ? $list : new ListBlock($list->ordered, $list->start, ...$items);
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function item(ListItem $item, Closure $map): ListItem {
-		$c = self::map($map, $item->children);
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function item(ListItem $item, Closure $lists): ListItem {
+		$c = $lists($item->children, $item);
 		return $c === $item->children ? $item : new ListItem($item->icon, ...$c);
 	}
 
 	/**
 	 * Parts of a table keep being parts of the (mapped) whole table
 	 *
-	 * @param Closure(Node):(Node|list<Node>) $map
+	 * @param Closure(list<Node>,Node):list<Node> $lists
 	 */
-	private static function table(Table $table, Closure $map): Table {
-		$rows = self::changed($table->rows, static fn (TableRow $r): TableRow => self::row($r, $map));
+	private static function table(Table $table, Closure $lists): Table {
+		$rows = self::changed($table->rows, static fn (TableRow $r): TableRow => self::row($r, $lists));
 		$whole = $table->layout();
 		if ($whole === $table) {
 			return $rows === null ? $table : new Table($table->border, ...$rows);
 		}
-		$mappedWhole = self::table($whole, $map);
+		$mappedWhole = self::table($whole, $lists);
 		if ($rows === null && $mappedWhole === $whole) {
 			return $table;
 		}
 		return $mappedWhole->part(...$rows ?? $table->rows);
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function fieldList(FieldList $list, Closure $map): FieldList {
-		$fields = self::changed($list->fields, static fn (Field $f): Field => self::field($f, $map));
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function fieldList(FieldList $list, Closure $lists): FieldList {
+		$fields = self::changed($list->fields, static fn (Field $f): Field => self::field($f, $lists));
 		$whole = $list->layout();
 		if ($whole === $list) {
 			return $fields === null ? $list : new FieldList(...$fields);
 		}
-		$mappedWhole = self::fieldList($whole, $map);
+		$mappedWhole = self::fieldList($whole, $lists);
 		if ($fields === null && $mappedWhole === $whole) {
 			return $list;
 		}
 		return $mappedWhole->part(...$fields ?? $list->fields);
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function field(Field $field, Closure $map): Field {
-		$name = self::map($map, $field->name);
-		$values = self::changed($field->values, static fn (FieldValue $v): FieldValue => self::value($v, $map));
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function field(Field $field, Closure $lists): Field {
+		$name = $lists($field->name, $field);
+		$values = self::changed($field->values, static fn (FieldValue $v): FieldValue => self::value($v, $lists));
 		if ($name === $field->name && $values === null) {
 			return $field;
 		}
 		return new Field($name, ...$values ?? $field->values);
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function value(FieldValue $value, Closure $map): FieldValue {
-		$c = self::map($map, $value->children);
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function value(FieldValue $value, Closure $lists): FieldValue {
+		$c = $lists($value->children, $value);
 		return $c === $value->children ? $value : new FieldValue($value->unit, ...$c);
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function row(TableRow $row, Closure $map): TableRow {
-		$cells = self::changed($row->cells, static fn (TableCell $c): TableCell => self::cell($c, $map));
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function row(TableRow $row, Closure $lists): TableRow {
+		$cells = self::changed($row->cells, static fn (TableCell $c): TableCell => self::cell($c, $lists));
 		return $cells === null ? $row : new TableRow(...$cells);
 	}
 
-	/** @param Closure(Node):(Node|list<Node>) $map */
-	private static function cell(TableCell $cell, Closure $map): TableCell {
-		$c = self::map($map, $cell->children);
+	/** @param Closure(list<Node>,Node):list<Node> $lists */
+	private static function cell(TableCell $cell, Closure $lists): TableCell {
+		$c = $lists($cell->children, $cell);
 		return $c === $cell->children ? $cell : new TableCell($cell->header, $cell->align, $cell->colspan, ...$c);
 	}
 }
