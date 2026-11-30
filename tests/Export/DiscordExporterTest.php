@@ -150,11 +150,80 @@ final class DiscordExporterTest extends TestCase {
 		);
 	}
 
+	public function testHeadingsAndSectionTitlesAreMarkdownHeadings(): void {
+		$this->assertSame(
+			['content' => "## Big\n\n### Small\n\n### S\nin section\n\n**x** y"],
+			self::export('<h1>Big</h1><h2>Small</h2><section title="S">in section</section><strong>x</strong> <header2>y</header2>')
+		);
+	}
+
+	public function testHeaderLinesAreHeadingsAlsoInPreformatted(): void {
+		$this->assertSame(
+			['content' => "## Top\n\u{A0}\u{A0}a\u{A0} b\n### Body & Defense\n\u{A0}\u{A0}\u{A0}\u{A0}c"],
+			self::export(
+				"<pre>\n<header>Top</header>\n  a  b\n  <color value=\"#123456\"><header2>Body &amp; Defense</header2></color>  \n    c\n</pre>"
+			)
+		);
+		$this->assertSame(
+			['content' => "### T\nline"],
+			self::export("<header2>T</header2>\nline"),
+			'in a paragraph'
+		);
+	}
+
+	public function testAHeaderStyleWithTextOnTheLineStaysAsItIs(): void {
+		$this->assertSame(['content' => '[Org] Nady: T'], self::export('[Org] Nady: <header2>T</header2>'));
+	}
+
+	public function testHeadingsCanBeBoldInstead(): void {
+		$this->assertSame(
+			['content' => "**Big**\n\n**S**\nin section\n\nT"],
+			self::export('<h1>Big</h1><section title="S">in section</section><header2>T</header2>', headings: false)
+		);
+	}
+
+	public function testHeadingsInEmbeds(): void {
+		$this->assertSame(
+			['content' => '', 'embeds' => [['title' => 'W', 'description' => "### Sub\ntext"]]],
+			self::export('<popup window="w">W</popup><window id="w" title="W"><pre>' . "\n<header2>Sub</header2>\ntext\n</pre></window>")
+		);
+	}
+
+	public function testARoutedLinkToAPopupDoesNotRepeatItsTitle(): void {
+		$this->assertSame(
+			['content' => '**[Org]** Nady:', 'embeds' => [['title' => 'Trickle Results', 'description' => 'x']]],
+			self::export('<strong>[Org]</strong> Nady: <color value="#123456"><popup window="w">Trickle Results</popup></color> <window id="w" title="Trickle Results">x</window>')
+		);
+		$this->assertSame(
+			['content' => '', 'embeds' => [['title' => 'Trickle Results', 'description' => 'x']]],
+			self::export('<color value="#123456"><popup window="w">Trickle Results</popup></color><window id="w" title="Trickle Results">x</window>'),
+			'a tinted link alone'
+		);
+	}
+
+	public function testALinkWithOtherTextOrOnSeveralLinesStays(): void {
+		$this->assertSame(
+			'Nady: Results',
+			self::export('Nady: <popup window="w">Results</popup><window id="w" title="Other">x</window>')['content'],
+			'other title'
+		);
+		$this->assertSame(
+			"a\nNady: Results",
+			self::export("a\nNady: <popup window=\"w\">Results</popup><window id=\"w\" title=\"Results\">x</window>")['content'],
+			'two lines'
+		);
+		$this->assertSame(
+			'Results and more',
+			self::export('<popup window="w">Results</popup> and more<window id="w" title="Results">x</window>')['content'],
+			'not at the end'
+		);
+	}
+
 	/** @return array<mixed> */
-	private static function export(string $input): array {
+	private static function export(string $input, bool $headings=true): array {
 		$logger = TestLogger::create();
 		$document = (new AoXmlParser(WidgetRegistry::withBuiltins(), $logger))->parse($input);
 		$context = new RenderContext(new ArrayPlaceholderProvider(['myname' => 'Bot', 'symbol' => '!']), logger: $logger);
-		return (new DiscordExporter())->toMessages($document, $context)[0];
+		return (new DiscordExporter(headings: $headings))->toMessages($document, $context)[0];
 	}
 }

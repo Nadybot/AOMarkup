@@ -23,8 +23,10 @@ use AO\Markup\Widget\Widget;
  * added with addNativeRenderer().
  */
 final class DiscordExporter extends BaseExporter {
+	/** @param bool $headings Markdown headings (## for h1, ### for h2 and section titles) instead of bold lines */
 	public function __construct(
 		private Paginator $paginator=new Paginator(),
+		private bool $headings=true,
 	) {
 		$this->addNativeRenderer(new SliderRenderer());
 		$this->addNativeRenderer(new ChoiceRenderer());
@@ -67,7 +69,7 @@ final class DiscordExporter extends BaseExporter {
 	private function message(Document $document, RenderContext $context): array {
 		$document = (new PlaceholderResolver())->transform($document, $context);
 		$document = (new WidgetExpander($this->getMetric(), $this->getNativeWidgets()))->transform($document, $context);
-		return (new DiscordRenderer($context, fn (Widget $widget): ?NativeRenderer => $this->getNativeRenderer($widget)))
+		return (new DiscordRenderer($context, fn (Widget $widget): ?NativeRenderer => $this->getNativeRenderer($widget), $this->headings))
 			->render($document);
 	}
 }

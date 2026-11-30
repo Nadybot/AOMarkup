@@ -61,16 +61,20 @@ final class DiscordRenderer {
 	/** @var list<array<string,mixed>> Message components (select menus of choices) */
 	private array $components = [];
 
-	/** @param Closure(Widget):?NativeRenderer<Widget> $native */
+	/**
+	 * @param Closure(Widget):?NativeRenderer<Widget> $native
+	 * @param bool                                    $headings Markdown headings (## / ###) instead of bold lines
+	 */
 	public function __construct(
 		private RenderContext $context,
 		private Closure $native,
+		private bool $headings=true,
 	) {
 	}
 
 	/** @return array<string,mixed> The message as Discord expects it */
 	public function render(Document $document): array {
-		$message = ['content' => self::isSinglePopup($document) ? '' : $this->blocks($document->body->children)];
+		$message = ['content' => self::isSinglePopup($document) ? '' : $this->blocks(self::withoutRepeatedTitle($document))];
 		$embeds = [];
 		foreach ($document->windows as $window) {
 			$embeds []= $this->embed($window);
@@ -91,10 +95,65 @@ final class DiscordRenderer {
 			return false;
 		}
 		$links = array_values(array_filter(
-			$blocks[0]->children,
+			self::unwrap($blocks[0]->children),
 			static fn (Node $node): bool => !$node instanceof Text || trim($node->text) !== ''
 		));
 		return count($links) === 1 && $links[0] instanceof PopupLink && $document->getWindow($links[0]->window) !== null;
+	}
+
+	/**
+	 * Inline nodes with colours and fragments around them removed, which Discord does not show anyway
+	 *
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	private static function unwrap(array $nodes): array {
+		$result = [];
+		foreach ($nodes as $node) {
+			if ($node instanceof Color || $node instanceof Fragment) {
+				array_push($result, ...self::unwrap($node->children));
+			} else {
+				$result []= $node;
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * The body, without a popup link at its end whose text is the title of its embed
+	 *
+	 * A routed message that is only a link ("[Org] Nady: [Results]") would show the title
+	 * twice: in the content and as the title of the embed right below it. Only a body of
+	 * one line is shortened.
+	 *
+	 * @return list<Node>
+	 */
+	private static function withoutRepeatedTitle(Document $document): array {
+		$blocks = Blocks::flatten($document->body->children);
+		if (count($blocks) !== 1 || !$blocks[0] instanceof Paragraph) {
+			return $document->body->children;
+		}
+		$nodes = self::unwrap($blocks[0]->children);
+		while (count($nodes) > 0 && $nodes[count($nodes) - 1] instanceof Text && trim($nodes[count($nodes) - 1]->text) === '') {
+			array_pop($nodes);
+		}
+		$last = array_pop($nodes);
+		if (
+			!$last instanceof PopupLink
+			|| count(array_filter($nodes, static fn (Node $n): bool => $n instanceof LineBreak)) > 0
+		) {
+			return $document->body->children;
+		}
+		$window = $document->getWindow($last->window);
+		if ($window === null || $window->literal || trim(TextContent::of(...$last->children)) !== trim($window->title)) {
+			return $document->body->children;
+		}
+		$end = count($nodes) - 1;
+		if ($end >= 0 && $nodes[$end] instanceof Text) {
+			$nodes[$end] = new Text(rtrim($nodes[$end]->text));
+		}
+		return [new Paragraph(...$nodes)];
 	}
 
 	/** @return array<string,mixed> */
@@ -176,11 +235,11 @@ final class DiscordRenderer {
 
 	private function block(Node $node): string {
 		return match (true) {
-			$node instanceof Paragraph => $this->inline($node->children),
-			$node instanceof Section => '**' . Markdown::escape($node->title) . "**\n" . $this->blocks($node->children),
-			$node instanceof Heading => '**' . $this->inline($node->children) . '**',
+			$node instanceof Paragraph => $this->lines($node->children, false),
+			$node instanceof Section => $this->heading(2, Markdown::escape($node->title)) . "\n" . $this->blocks($node->children),
+			$node instanceof Heading => $this->heading($node->level, $this->inline($node->children)),
 			$node instanceof Indent => self::quote($this->blocks($node->children)),
-			$node instanceof Preformatted => $this->inline(self::keepSpaces($node->children)),
+			$node instanceof Preformatted => $this->lines($node->children, true),
 			$node instanceof Center, $node instanceof Right, $node instanceof Footer => $this->blocks($node->children),
 			$node instanceof HorizontalRule => self::RULE,
 			$node instanceof ListBlock => $this->list($node),
@@ -189,6 +248,122 @@ final class DiscordRenderer {
 			$node instanceof WidgetNode => $this->widget($node),
 			default => $this->unsupported($node),
 		};
+	}
+
+	/**
+	 * A heading line: h1 is ##, h2 is ###, because the embed title is the top level
+	 *
+	 * Discord shows # headings only at the start of a line. With $headings off, a bold line.
+	 */
+	private function heading(int $level, string $markdown): string {
+		if ($markdown === '') {
+			return '';
+		}
+		if (!$this->headings) {
+			return "**{$markdown}**";
+		}
+		return str_repeat('#', min($level, 2) + 1) . ' ' . $markdown;
+	}
+
+	/**
+	 * The lines of a paragraph or <pre>; a line that is only a header style is a heading
+	 *
+	 * Legacy BBML has its titles as lines in the header colours, not as headings.
+	 *
+	 * @param list<Node> $nodes
+	 */
+	private function lines(array $nodes, bool $pre): string {
+		if (!$this->headings) {
+			return $this->text($nodes, $pre);
+		}
+		$lines = [[]];
+		foreach (self::unwrapFragments($nodes) as $node) {
+			if ($node instanceof LineBreak) {
+				$lines []= [];
+			} else {
+				$lines[count($lines) - 1] []= $node;
+			}
+		}
+		$parts = [];
+		$run = [];
+		foreach ($lines as $line) {
+			$style = self::headerLine($line);
+			if ($style === null) {
+				$run []= $line;
+				continue;
+			}
+			if (count($run) > 0) {
+				$parts []= $this->text(self::join($run), $pre);
+				$run = [];
+			}
+			$parts []= $this->heading($style->style === StyleName::Header ? 1 : 2, $this->inline($style->children));
+		}
+		if (count($parts) === 0) {
+			return $this->text($nodes, $pre);
+		}
+		if (count($run) > 0) {
+			$parts []= $this->text(self::join($run), $pre);
+		}
+		return implode("\n", $parts);
+	}
+
+	/**
+	 * Lines of inline nodes; spaces kept for <pre>
+	 *
+	 * @param list<Node> $nodes
+	 */
+	private function text(array $nodes, bool $pre): string {
+		return $this->inline($pre ? self::keepSpaces($nodes) : $nodes);
+	}
+
+	/**
+	 * The header style that is the whole line, whitespace and colours around it ignored
+	 *
+	 * @param list<Node> $line
+	 */
+	private static function headerLine(array $line): ?Style {
+		$content = array_values(array_filter(
+			self::unwrap($line),
+			static fn (Node $node): bool => !$node instanceof Text || trim($node->text) !== ''
+		));
+		$style = $content[0] ?? null;
+		if (count($content) !== 1 || !$style instanceof Style || !in_array($style->style, [StyleName::Header, StyleName::Header2], true)) {
+			return null;
+		}
+		return trim(TextContent::of(...$style->children)) === '' ? null : $style;
+	}
+
+	/**
+	 * @param list<list<Node>> $lines
+	 *
+	 * @return list<Node>
+	 */
+	private static function join(array $lines): array {
+		$nodes = [];
+		foreach ($lines as $i => $line) {
+			if ($i > 0) {
+				$nodes []= new LineBreak();
+			}
+			array_push($nodes, ...$line);
+		}
+		return $nodes;
+	}
+
+	/**
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	private static function unwrapFragments(array $nodes): array {
+		$result = [];
+		foreach ($nodes as $node) {
+			if ($node instanceof Fragment) {
+				array_push($result, ...self::unwrapFragments($node->children));
+			} else {
+				$result []= $node;
+			}
+		}
+		return $result;
 	}
 
 	/**
