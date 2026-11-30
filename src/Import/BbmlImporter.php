@@ -431,7 +431,7 @@ final class BbmlImporter implements Importer {
 		return match ($kind) {
 			'style' => $value instanceof StyleName ? new Style($value, ...$children) : null,
 			// Black text is invisible padding (black zeros), like <black>; a bracketed
-			// black label is an invisible item and keeps its space as the <black> style
+			// black label is a command that is not available in the current state
 			'color' => match (true) {
 				$value === '#000000' => self::blackLabel($children),
 				is_string($value) && $value !== '' => new Color($value, ...$children),
@@ -446,9 +446,9 @@ final class BbmlImporter implements Importer {
 	}
 
 	/**
-	 * The node for a black run: padding, or the <black> style if it is a bracketed label
+	 * The node for a black run: padding, or an unavailable command if it is a bracketed label
 	 *
-	 * A blob marks items that are not available in the current state with black text of
+	 * A blob marks commands that are not available in the current state with black text of
 	 * exactly one bracketed label, `[ON]`. They render nothing, but they keep their space,
 	 * so the columns around them stay aligned. Any other black text (black zeros and
 	 * spaces) is padding that the exporters add back at render time.
@@ -460,7 +460,7 @@ final class BbmlImporter implements Importer {
 				|| self::matches('#^\[[^[\]]+\]$#u', trim($children[0]->text)) === null) {
 			return null;
 		}
-		return new Style(StyleName::Black, $children[0]);
+		return new CommandLink(null, CommandDisplay::Command, CommandChannel::Tell, true, $children[0]);
 	}
 
 	private function image(string $src): ?Image {
@@ -578,7 +578,7 @@ final class BbmlImporter implements Importer {
 		return match ($label) {
 			"<symbol>{$command}" => new CommandLink($command, CommandDisplay::Command, $via),
 			$asTyped => new CommandLink($command, CommandDisplay::Tell, $via),
-			default => new CommandLink($command, CommandDisplay::Command, $via, ...$children),
+			default => new CommandLink($command, CommandDisplay::Command, $via, false, ...$children),
 		};
 	}
 
@@ -700,7 +700,7 @@ final class BbmlImporter implements Importer {
 			$node instanceof NanoLink => new NanoLink($node->id, ...$children),
 			$node instanceof SkillLink => new SkillLink($node->id, ...$children),
 			$node instanceof CharLink => new CharLink($node->name, ...$children),
-			$node instanceof CommandLink => new CommandLink($node->command, $node->show, $node->via, ...$children),
+			$node instanceof CommandLink => new CommandLink($node->command, $node->show, $node->via, $node->unavailable, ...$children),
 			$node instanceof ClientCommandLink => new ClientCommandLink($node->command, ...$children),
 			$node instanceof UrlLink => new UrlLink($node->href, ...$children),
 			$node instanceof WaypointLink => new WaypointLink($node->x, $node->y, $node->playfield, ...$children),

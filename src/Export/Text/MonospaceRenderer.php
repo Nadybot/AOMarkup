@@ -4,7 +4,7 @@ namespace AO\Markup\Export\Text;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, TextContent};
+use AO\Markup\Export\{Blocks, TextContent, Unavailable};
 use AO\Markup\Metric\TextMetric;
 use AO\Markup\Node\{
 	Align,
@@ -395,6 +395,7 @@ final class MonospaceRenderer {
 			$node instanceof NanoLink => $this->styler->link($this->context->links->nanoUrl($node->id), $link, $children($node)),
 			$node instanceof SkillLink => $this->styler->link(null, $link, $children($node)),
 			$node instanceof CharLink => $this->styler->link(null, $link, $children($node, $node->name)),
+			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, $this->commandText($node))),
 			$node instanceof CommandLink => $this->styler->link(null, $link, $children($node, $this->commandText($node))),
 			$node instanceof ClientCommandLink => $this->styler->link(null, $link, $children($node, $node->command)),
 			$node instanceof WaypointLink => $this->styler->link(null, $link, $children($node, "{$node->x}x{$node->y}")),

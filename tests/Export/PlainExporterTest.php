@@ -68,6 +68,10 @@ final class PlainExporterTest extends TestCase {
 			'<black>[ON]</black> <cmd command="a">[OFF]</cmd> <black>[XYZ]</black>x',
 			"     [OFF]      x\n",
 		];
+		yield 'an unavailable command keeps its width as spaces' => [
+			'<cmd unavailable="true">[ON]</cmd> <cmd command="a">[OFF]</cmd> <cmd command="b" unavailable="true"/>x',
+			"     [OFF]   x\n",
+		];
 		yield 'indent continues a paragraph only' => [
 			"a\n\n<indent>b</indent>\n\n<indent>c</indent>",
 			"a\n    b\n\n    c\n",

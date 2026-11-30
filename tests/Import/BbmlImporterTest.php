@@ -18,14 +18,14 @@ final class BbmlImporterTest extends TestCase {
 			"a <color value=\"#123456\">b</color> 1\n",
 			[],
 		];
-		yield 'a bracketed black label stays black, other black is padding' => [
+		yield 'a bracketed black label is an unavailable command, other black is padding' => [
 			'<black>[ON]<end> <font color=#000000>[OFF]</font> <black>00<end>1 <black>[a][b]<end>2 <black>[ <highlight>x<end> ]<end>3',
-			"<black>[ON]</black> <black>[OFF]</black> 1 2 3\n",
+			"<cmd unavailable=\"true\">[ON]</cmd> <cmd unavailable=\"true\">[OFF]</cmd> 1 2 3\n",
 			[],
 		];
-		yield 'unclosed black labels stay black' => [
+		yield 'an unclosed black label is an unavailable command' => [
 			'<black>[ON]<end>',
-			"<black>[ON]</black>\n",
+			"<cmd unavailable=\"true\">[ON]</cmd>\n",
 			[],
 		];
 		yield 'header colours inside a line stay colour styles' => [

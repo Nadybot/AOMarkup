@@ -63,6 +63,10 @@ final class HtmlExporterTest extends TestCase {
 			'<black>[ON]</black> <cmd command="a">[OFF]</cmd>',
 			'<div class="aom-message"><span class="aom-black">[ON]</span> <a class="aom-cmd" data-cmd="a">[OFF]</a></div>',
 		];
+		yield 'an unavailable command is invisible and keeps its width' => [
+			'<cmd unavailable="true">[ON]</cmd> <cmd command="a" unavailable="true"/>',
+			'<div class="aom-message"><span class="aom-black">[ON]</span> <span class="aom-black">!a</span></div>',
+		];
 	}
 
 	#[DataProvider('provideCases')]

@@ -252,6 +252,23 @@ final class AoXmlParserTest extends TestCase {
 		$this->assertWarning('Invalid via="raid"');
 	}
 
+	public function testUnavailableCommands(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Paragraph
+				  CommandLink command=null unavailable=true
+				    Text "[ON]"
+				  Text " "
+				  CommandLink command="config a on" unavailable=true
+				    Text "[ON]"
+				TREE,
+			'<cmd unavailable="true">[ON]</cmd> <cmd command="config a on" unavailable>[ON]</cmd>'
+		);
+		$this->assertNoWarnings();
+		$this->parse('<cmd unavailable="true"></cmd>');
+		$this->assertWarning('<cmd unavailable> without command or text');
+	}
+
 	public function testClientCommands(): void {
 		$this->assertTree(
 			<<<'TREE'

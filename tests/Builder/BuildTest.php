@@ -142,7 +142,7 @@ final class BuildTest extends TestCase {
 		$this->assertSame(
 			'<item id="1" ql="1">a</item> <item id="1/2" ql="3">b</item> <nano id="5">c</nano> <skill id="6">d</skill> '
 			. '<char>Nady</char> <char name="Nady">e</char> <waypoint x="1" y="2" pf="585">f</waypoint> '
-			. '<cmd>help</cmd> <cmd command="help" show="tell" via="priv">g</cmd> '
+			. '<cmd>help</cmd> <cmd command="help" show="tell" via="priv">g</cmd> <cmd command="a on" unavailable="true">[ON]</cmd> '
 			. '<client>/assist Nady</client> <client command="/macro">h</client> <url href="https://x.org">i</url> '
 			. '<img src="rdb:12"/><img src="tdb:GFX_X"/> <myname/><myguild/><symbol/><var name="x"/><br/>',
 			self::inline(B::text(
@@ -163,6 +163,8 @@ final class BuildTest extends TestCase {
 				B::cmd('help'),
 				' ',
 				B::cmd('help', 'g', show: CommandDisplay::Tell, via: CommandChannel::Priv),
+				' ',
+				B::cmd('a on', '[ON]', unavailable: true),
 				' ',
 				B::client('/assist Nady'),
 				' ',

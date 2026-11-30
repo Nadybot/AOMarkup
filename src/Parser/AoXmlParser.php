@@ -764,9 +764,15 @@ final class AoXmlParser implements Importer {
 				$this->warn($element->line, "Invalid via=\"{$value}\" on <cmd>, use tell, priv or org");
 			}
 		}
+		$unavailable = $this->bool($element, 'unavailable');
 		$command = $this->optionalString($element, 'command');
-		if ($command !== null) {
-			return [new CommandLink($command, $show, $via, ...$this->content($element, $state))];
+		if ($command !== null || $unavailable) {
+			$children = $this->content($element, $state);
+			if ($command === null && count($children) === 0) {
+				$this->warn($element->line, '<cmd unavailable> without command or text');
+				return [];
+			}
+			return [new CommandLink($command, $show, $via, $unavailable, ...$children)];
 		}
 		$command = $this->plainText($element);
 		if ($command === '') {

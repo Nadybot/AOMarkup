@@ -4,7 +4,7 @@ namespace AO\Markup\Export\Discord;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, NativeRenderer, TextContent};
+use AO\Markup\Export\{Blocks, NativeRenderer, TextContent, Unavailable};
 use AO\Markup\Export\Text\{MonospaceRenderer, PlainStyler};
 use AO\Markup\Metric\MonospaceMetric;
 use AO\Markup\Node\{
@@ -285,6 +285,7 @@ final class DiscordRenderer {
 			$node instanceof SkillLink, $node instanceof PopupLink => $children($node),
 			$node instanceof CharLink => $children($node, $node->name),
 			$node instanceof WaypointLink => $children($node, "{$node->x}x{$node->y}"),
+			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, '')),
 			$node instanceof CommandLink => Markdown::code($plain($node, $this->commandText($node))),
 			$node instanceof ClientCommandLink => Markdown::code($plain($node, $node->command)),
 			$node instanceof UrlLink => count($node->children) === 0 || TextContent::of(...$node->children) === $node->href

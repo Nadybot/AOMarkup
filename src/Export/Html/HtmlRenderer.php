@@ -4,7 +4,7 @@ namespace AO\Markup\Export\Html;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, NativeRenderer, TextContent};
+use AO\Markup\Export\{Blocks, NativeRenderer, TextContent, Unavailable};
 use AO\Markup\Node\{
 	Align,
 	Center,
@@ -258,6 +258,7 @@ final class HtmlRenderer {
 			$node instanceof SkillLink => '<span class="aom-skill" data-skill="' . $node->id . '">' . $children($node) . '</span>',
 			$node instanceof CharLink => '<span class="aom-char" data-char="' . Html::escape($node->name) . '">'
 				. $children($node, $node->name) . '</span>',
+			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, $this->commandText($node))),
 			$node instanceof CommandLink => $this->command($node),
 			$node instanceof ClientCommandLink => '<span class="aom-client" data-cmd="' . Html::escape($node->command) . '">'
 				. $children($node, $node->command) . '</span>',
@@ -288,19 +289,23 @@ final class HtmlRenderer {
 	}
 
 	private function command(CommandLink $node): string {
-		$symbol = $this->placeholder(PlaceholderProvider::SYMBOL);
-		$text = "{$symbol}{$node->command}";
-		if ($node->show === CommandDisplay::Tell) {
-			$bot = $this->placeholder(PlaceholderProvider::MY_NAME);
-			$text = match ($node->via) {
-				CommandChannel::Tell => "/tell {$bot} {$text}",
-				CommandChannel::Priv => "/g {$bot} {$text}",
-				CommandChannel::Org => "/o {$text}",
-			};
-		}
 		$via = $node->via === CommandChannel::Tell ? '' : " data-via=\"{$node->via->value}\"";
-		$label = count($node->children) > 0 ? $this->inline($node->children) : Html::escape($text);
-		return '<a class="aom-cmd" data-cmd="' . Html::escape($node->command) . "\"{$via}>{$label}</a>";
+		$label = count($node->children) > 0 ? $this->inline($node->children) : Html::escape($this->commandText($node));
+		return '<a class="aom-cmd" data-cmd="' . Html::escape($node->command ?? '') . "\"{$via}>{$label}</a>";
+	}
+
+	/** The command as the user would type it */
+	private function commandText(CommandLink $node): string {
+		$text = $this->placeholder(PlaceholderProvider::SYMBOL) . $node->command;
+		if ($node->show === CommandDisplay::Command) {
+			return $text;
+		}
+		$bot = $this->placeholder(PlaceholderProvider::MY_NAME);
+		return match ($node->via) {
+			CommandChannel::Tell => "/tell {$bot} {$text}",
+			CommandChannel::Priv => "/g {$bot} {$text}",
+			CommandChannel::Org => "/o {$text}",
+		};
 	}
 
 	private static function link(string $class, ?string $url, string $text): string {

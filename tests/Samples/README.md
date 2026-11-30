@@ -11,7 +11,7 @@ Every directory is one real Nadybot command output:
 | `05-help`    | `!help aggdef` | `<syntax>`/`<param>`, `<cmd>`, `<indent>`, italic |
 | `06-settings` | `!settings change online_show_relay` | `<choice>`/`<option>` widget with native renderers |
 | `07-history-pages` | `!history Orana 1` | pagination of a long table: rows split, header repeated, same column widths on every page, footer on the last page |
-| `08-hidden-labels` | `config modules` | black state items: they render nothing but keep their column width |
+| `08-hidden-labels` | `config modules` | unavailable commands (`<cmd unavailable>`): they render nothing but keep their column width |
 
 ## Files
 
@@ -62,13 +62,14 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
 ### All targets
 - A message that consists of a single popup link shows the window directly in targets
   without popups (ANSI, plain text, Discord).
-- `<black>`: invisible content that keeps its space. Modules write the state item that is not
-  available in the current state (`[ON]` next to a visible `[OFF]`) in black, so the columns
-  stay aligned. In the game it is black text (`<font color=#000000>`, in BBML the named
-  `<black>`), in plain text and ANSI spaces of its width, in HTML the `aom-black` class
-  (hide it with CSS; it keeps its layout width), and Discord leaves it out.
-  The `BbmlImporter` keeps black text only if it is exactly one bracketed, non-empty label;
-  every other black text is invisible padding that renders nothing (docs/AoXML.md §6).
+- `<cmd unavailable="true">`: a command that is not available in the current state (`[ON]`
+  next to a visible `[OFF]`). It is no link and renders like `<black>`, invisible content that
+  keeps its space, so the columns stay aligned: in the game black text
+  (`<font color=#000000>`, in BBML the named `<black>`), in plain text and ANSI spaces of its
+  width, in HTML the `aom-black` class (hide it with CSS; it keeps its layout width), and
+  Discord leaves it out. The `BbmlImporter` turns black text into it only if it is exactly
+  one bracketed, non-empty label; every other black text is invisible padding that renders
+  nothing (docs/AoXML.md §6).
 - Fields (`<dl>`): the value is emphasised, `unit` follows unemphasised. A group whose values are
   all numeric is right-aligned.
 - A field with several values shows the first next to the key and the others below it, in the

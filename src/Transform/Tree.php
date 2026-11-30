@@ -121,7 +121,7 @@ final class Tree {
 			$node instanceof Color => new Color($node->hex, ...$c),
 			$node instanceof CharLink => new CharLink($node->name, ...$c),
 			$node instanceof ClientCommandLink => new ClientCommandLink($node->command, ...$c),
-			$node instanceof CommandLink => new CommandLink($node->command, $node->show, $node->via, ...$c),
+			$node instanceof CommandLink => new CommandLink($node->command, $node->show, $node->via, $node->unavailable, ...$c),
 			$node instanceof ItemLink => new ItemLink($node->lowId, $node->highId, $node->ql, ...$c),
 			$node instanceof NanoLink => new NanoLink($node->id, ...$c),
 			$node instanceof SkillLink => new SkillLink($node->id, ...$c),

@@ -134,12 +134,12 @@ can only give hints; it never decides where a page ends.
 `<black>`, `<white>`, `<yellow>`, `<blue>`, `<green>`, `<red>`, `<orange>`, `<grey>`,
 `<cyan>`, `<violet>` and `<color value="#RRGGBB">`. Prefer semantic styles where possible.
 
-`<black>` is invisible content that keeps its space. Labels that exist but are not available
-in the current state (`[ON]` when the module is already on) are written black, so the columns
-around them stay aligned. In the game they are black text (`<font color=#000000>`, in BBML
-the named `<black>`), in plain text and ANSI they render as spaces of their width, in HTML
-the `aom-black` class (hide it with CSS; it keeps its layout width), and Discord leaves them
-out. A `<color value="#000000">` is a raw colour like any other and stays visible.
+`<black>` is invisible content that keeps its space: in the game it is only used as padding
+of the width of some text. In the game it is black text (`<font color=#000000>`, in BBML the
+named `<black>`), in plain text and ANSI it renders as spaces of its width, in HTML the
+`aom-black` class (hide it with CSS; it keeps its layout width), and Discord leaves it out.
+A `<color value="#000000">` is a raw colour like any other and stays visible. A command that
+is not available in the current state is `<cmd unavailable="true">` (§3.3), not `<black>`.
 
 ### 3.3 Game objects and links
 | Element | Attributes | Meaning |
@@ -148,7 +148,7 @@ out. A `<color value="#000000">` is a raw colour like any other and stays visibl
 | `<nano>` | `id` | A nano program. |
 | `<skill>` | `id` | A skill. |
 | `<char>` | `name`? | A character. Without `name`, the content is the name; with `name`, the content is the link text. |
-| `<cmd>` | `command`?, `show`?, `via`? | A command for this bot, without prefix. Without `command`, the content is the command (`<cmd>help syntax</cmd>`) and `show` decides the link text: `command` (default, `!help syntax`) or `tell` (`/tell Botname !help syntax`). With `command`, the content is the link text: `<cmd command="help">Help</cmd>`. `via` is how the command reaches the bot: `tell` (default, `/tell <myname> !…`), `priv` (the bot's private channel, `/g <myname> !…`) or `org` (the org channel, `/o !…`). The exporter adds all of this. |
+| `<cmd>` | `command`?, `show`?, `via`?, `unavailable`? | A command for this bot, without prefix. Without `command`, the content is the command (`<cmd>help syntax</cmd>`) and `show` decides the link text: `command` (default, `!help syntax`) or `tell` (`/tell Botname !help syntax`). With `command`, the content is the link text: `<cmd command="help">Help</cmd>`. `via` is how the command reaches the bot: `tell` (default, `/tell <myname> !…`), `priv` (the bot's private channel, `/g <myname> !…`) or `org` (the org channel, `/o !…`). The exporter adds all of this. `unavailable="true"`: the command is not available in the current state (`[ON]` when the module is already on); it is no link, its text renders exactly like `<black>` (invisible, keeping its width), so the columns around it stay aligned. Then the content is always the link text and `command` is optional: `<cmd unavailable="true">[ON]</cmd>`. |
 | `<client>` | `command`? | A command for the game client, e.g. `/assist Nady` or `/macro …`. Without `command`, the content is the command; with `command`, the content is the link text. Targets outside the game show it as code. |
 | `<waypoint>` | `x`, `y`, `pf` | A waypoint at the given coordinates of playfield `pf` (numeric id). Content = link text. |
 | `<url>` | `href` | An external link. AoXML has no `<a>`: links are always one of the elements above. |
@@ -238,7 +238,7 @@ It is **not** AoXML, and it is not Funcom AOML either: AOML only knows tags like
   | `<highlight>` | `<strong>` |
   | `<green>`, `<red>`, `<neutral>`, `<header>`/`<header2>` inside a line, … | the style of the same name |
   | `<font color=#…>` | `<color value="#…">` |
-  | `<black>…<end>`, `<font color=#000000>` | dropped (invisible padding); a run that is exactly one bracketed, non-empty label (`<black>[ON]<end>`) stays as `<black>…</black>`, the invisible item that keeps its space (§3.2) |
+  | `<black>…<end>`, `<font color=#000000>` | dropped (invisible padding); a run that is exactly one bracketed, non-empty label (`<black>[ON]<end>`) becomes `<cmd unavailable="true">[ON]</cmd>`, the command that is not available (§3.3) |
   | `<u>`, `<i>`, `<img src=rdb://…>`, `<img src=tdb://id:…>` | `<u>`, `<i>`, `<img>` |
   | `itemref://`, `itemid://53019/`, `skillid://`, `user://` | `<item>`, `<nano>`, `<skill>`, `<char>` |
   | `chatcmd:///tell <myname> …`, `/g <myname> …`, `/o <symbol>…` | `<cmd>`, `via="priv"`, `via="org"`; no link text if it is what `<cmd>` shows anyway |

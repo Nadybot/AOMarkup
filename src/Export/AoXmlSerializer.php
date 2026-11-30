@@ -340,8 +340,9 @@ final class AoXmlSerializer extends BaseExporter {
 		$attributes = [
 			'show' => $link->show === CommandDisplay::Command ? null : $link->show->value,
 			'via' => $link->via === CommandChannel::Tell ? null : $link->via->value,
+			'unavailable' => $link->unavailable ? 'true' : null,
 		];
-		if (count($link->children) === 0) {
+		if (count($link->children) === 0 && $link->command !== null) {
 			return $this->element('cmd', $attributes, self::escape($link->command));
 		}
 		return $this->element('cmd', ['command' => $link->command, ...$attributes], $content);

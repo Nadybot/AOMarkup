@@ -68,7 +68,7 @@ final class Choice implements Widget {
 		return [
 			$name,
 			new Text(' ['),
-			new CommandLink($this->commandFor($option), CommandDisplay::Command, $this->via, new Text('select')),
+			new CommandLink($this->commandFor($option), CommandDisplay::Command, $this->via, false, new Text('select')),
 			new Text(']'),
 		];
 	}
@@ -82,6 +82,6 @@ final class Choice implements Widget {
 		if ($option->selected) {
 			return [new Style(StyleName::Selected, ...$label)];
 		}
-		return [new CommandLink($this->commandFor($option), CommandDisplay::Command, $this->via, ...$label)];
+		return [new CommandLink($this->commandFor($option), CommandDisplay::Command, $this->via, false, ...$label)];
 	}
 }

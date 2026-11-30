@@ -528,14 +528,22 @@ final class Build {
 		return new ElementBuilder(static fn (Node ...$children): array => [new WaypointLink($x, $y, $pf, ...$children)], $label);
 	}
 
-	/** A command for this bot, without prefix; without a label, the link text is generated */
+	/**
+	 * A command for this bot, without prefix; without a label, the link text is generated
+	 *
+	 * An unavailable command is no link: its text is invisible and keeps its width.
+	 */
 	public static function cmd(
 		string $command,
 		null|string|int|float|Stringable|InlineContent $label=null,
 		CommandDisplay $show=CommandDisplay::Command,
 		CommandChannel $via=CommandChannel::Tell,
+		bool $unavailable=false,
 	): ElementBuilder {
-		return new ElementBuilder(static fn (Node ...$children): array => [new CommandLink($command, $show, $via, ...$children)], $label);
+		return new ElementBuilder(
+			static fn (Node ...$children): array => [new CommandLink($command, $show, $via, $unavailable, ...$children)],
+			$label
+		);
 	}
 
 	/** A command for the game client; without content, the command is the link text */

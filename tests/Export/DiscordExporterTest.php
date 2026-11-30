@@ -68,6 +68,13 @@ final class DiscordExporterTest extends TestCase {
 		);
 	}
 
+	public function testAnUnavailableCommandIsOmitted(): void {
+		$this->assertSame(
+			['content' => ' `[OFF]`'],
+			self::export('<cmd command="a on" unavailable="true">[ON]</cmd> <cmd command="a">[OFF]</cmd>')
+		);
+	}
+
 	public function testMessagesBeyondTheLimitsAreSplit(): void {
 		$rows = implode('', array_map(static fn (int $i): string => "<tr><td>row {$i}</td><td>" . str_repeat('y', 60) . '</td></tr>', range(1, 120)));
 		$logger = TestLogger::create();

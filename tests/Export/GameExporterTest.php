@@ -108,6 +108,18 @@ final class GameExporterTest extends TestCase {
 		);
 	}
 
+	public function testUnavailableCommandsAreBlackText(): void {
+		$input = '<cmd unavailable="true">[ON]</cmd> <cmd command="config a on" unavailable="true">[ON]</cmd> <cmd command="config a off">[OFF]</cmd>';
+		$this->assertSame(
+			"<black>[ON]<end> <black>[ON]<end> <a href='chatcmd:///tell Bot !config a off'>[OFF]</a>",
+			self::export(new BbmlExporter(), $input)
+		);
+		$this->assertSame(
+			"<font color=#000000>[ON]</font> <font color=#000000>[ON]</font> <a href='chatcmd:///tell Bot !config a off'>[OFF]</a>",
+			self::export(new AomlExporter(), $input)
+		);
+	}
+
 	public function testTheMetricCanBeReplaced(): void {
 		$this->assertSame(
 			"A:   <font color=#FFFFFF>1</font>\nBcd: <font color=#FFFFFF>2</font>",

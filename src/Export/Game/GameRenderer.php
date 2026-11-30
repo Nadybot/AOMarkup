@@ -6,7 +6,7 @@ use function Safe\preg_replace;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, TextContent};
+use AO\Markup\Export\{Blocks, TextContent, Unavailable};
 use AO\Markup\Metric\TextMetric;
 use AO\Markup\Node\{
 	Align,
@@ -439,6 +439,7 @@ final class GameRenderer {
 			$node instanceof NanoLink => self::link("itemid://53019/{$node->id}", $children($node)),
 			$node instanceof SkillLink => self::link("skillid://{$node->id}", $children($node)),
 			$node instanceof CharLink => self::link("user://{$node->name}", $children($node, $node->name)),
+			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, $this->commandText($node))),
 			$node instanceof CommandLink => self::link(
 				'chatcmd://' . $this->chatCommand($node),
 				$children($node, $this->commandText($node))
