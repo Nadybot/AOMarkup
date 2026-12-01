@@ -1,5 +1,7 @@
 # AOMarkup
 
+[![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FNadybot%2FAOMarkup%2Fbadges%2Ftests.json)](https://github.com/Nadybot/AOMarkup/actions/workflows/php.yml)
+
 Structured markup for Anarchy Online bots.
 
 AOMarkup parses **AoXML**, an XML-shaped markup that describes *what* a message

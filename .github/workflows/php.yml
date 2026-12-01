@@ -20,20 +20,21 @@ jobs:
         php: ['8.3', '8.4', '8.5']
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup PHP
         id: setup-php
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
+          coverage: ${{ matrix.php == '8.5' && 'pcov' || 'none' }}
 
       - name: Validate composer.json and composer.lock
         run: composer validate --strict
 
       - name: Cache Composer packages
         id: composer-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: vendor
           key: ${{ runner.os }}-php-${{ matrix.php }}-${{ hashFiles('**/composer.lock') }}
@@ -45,3 +46,64 @@ jobs:
 
       - name: Run test suite
         run: composer run-script tests
+
+      - name: Measure code coverage
+        if: matrix.php == '8.5'
+        run: |
+          vendor/bin/phpunit -c phpunit.xml --no-progress --coverage-clover coverage.xml \
+            --coverage-text=php://stdout --only-summary-for-coverage-text
+          php -r '$m = simplexml_load_file("coverage.xml")->project->metrics;
+            printf("%.1f", 100 * (int)$m["coveredstatements"] / max(1, (int)$m["statements"]));' > coverage.txt
+          echo "Line coverage: $(cat coverage.txt)%" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the coverage for the badge
+        if: matrix.php == '8.5'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage.txt
+
+  # One README badge for both: "tests: passing · 95% coverage" or "tests: failing".
+  # It is a shields.io endpoint file on the branch "badges", replaced on every push to main.
+  badge:
+    needs: build
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Get the coverage
+        if: needs.build.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage
+
+      - name: Write the badge
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: |
+          if [ "$RESULT" = success ]; then
+            coverage=$(cat coverage.txt)
+            message="passing · $(printf %.0f "$coverage")% coverage"
+            color=$(awk -v c="$coverage" 'BEGIN { print c >= 90 ? "brightgreen" : c >= 75 ? "green" : c >= 60 ? "yellow" : "orange" }')
+          else
+            message=failing
+            color=red
+          fi
+          mkdir badges
+          printf '{"schemaVersion":1,"label":"tests","message":"%s","color":"%s"}\n' "$message" "$color" > badges/tests.json
+          cat badges/tests.json
+
+      - name: Publish the badge
+        working-directory: badges
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b badges
+          git add tests.json
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
+            commit -q -m "Badge for ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
