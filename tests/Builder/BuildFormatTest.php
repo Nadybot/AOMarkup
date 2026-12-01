@@ -7,6 +7,7 @@ use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Document;
 use AO\Markup\Export\AoXmlSerializer;
 use Beste\Psr\Log\TestLogger;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** B::format() and B::aoxml() */
@@ -158,6 +159,27 @@ final class BuildFormatTest extends TestCase {
 		$document = B::document(B::aoxml('<window id="w" title="W">x</window>'));
 		$this->assertSame([], $document->windows);
 		$this->assertContains('B::aoxml(): <window> is not allowed here, build windows with B::window()', $this->warnings());
+	}
+
+	/** @return iterable<string,array{string,string}> */
+	public static function provideEdgeSpaces(): iterable {
+		yield 'space at the start' => [' ({s})', 'Nady (x)END'];
+		yield 'space at the end' => ['({s}) ', 'Nady(x) END'];
+		yield 'runs and tabs give one space' => ["\t  a  b \t", 'Nady a b END'];
+		yield 'never styled' => [' <strong>a</strong> ', 'Nady <strong>a</strong> END'];
+		yield 'newlines at the edges do not count' => ["\na\n", 'NadyaEND'];
+		yield 'newline before the space' => ["\n a", 'NadyaEND'];
+		yield 'only whitespace' => ['   ', 'Nady END'];
+		yield 'nothing' => ['', 'NadyEND'];
+	}
+
+	#[DataProvider('provideEdgeSpaces')]
+	public function testSpacesAtTheEdgesAreKept(string $format, string $aoxml): void {
+		$this->assertSame("{$aoxml}\n", self::serialize(B::document(B::text('Nady', B::format($format, s: 'x'), 'END'))));
+	}
+
+	public function testAoxmlIgnoresSpacesAtTheEdges(): void {
+		$this->assertSame("Nady\n\na\n\nEND\n", self::serialize(B::document('Nady', B::aoxml(' a '), 'END')));
 	}
 
 	/** @return list<string> */

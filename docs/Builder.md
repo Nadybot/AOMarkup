@@ -211,7 +211,9 @@ $context->reply(B::format($fmt, ...$params));   // an associative array works th
   reported when `format()`/`aoxml()` is called, so they point to the right line in the bot.
 - `B::format()` gives **inline content**, so it fits everywhere: `B::document()`, `B::p()`,
   table cells, `addField()`, `reply()`. Blocks in the format string give a warning and are
-  dropped; an empty line is two line breaks.
+  dropped; an empty line is two line breaks. Spaces or tabs at the start and end of the format
+  are kept as one (unstyled) space, so `B::text('Nady', B::format(' ({status})', …))` gives
+  "Nady (…)"; newlines there are ignored, and inside the format whitespace collapses as in AoXML.
 - `B::aoxml($format, ...$args)` is the same for **blocks** (`<section>`, `<table>`, `<dl>`, …);
   in `add()` it adds its blocks in place. A block argument (`B::table()`) splits the paragraph
   its slot is in; inside a line (e.g. in `<strong>`) it is dropped with a warning. Windows (`<window>`) are not allowed in either; build

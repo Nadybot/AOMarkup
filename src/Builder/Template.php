@@ -2,7 +2,7 @@
 
 namespace AO\Markup\Builder;
 
-use function Safe\{preg_match_all, preg_split};
+use function Safe\{preg_match, preg_match_all, preg_split};
 
 use AO\Markup\Content;
 use AO\Markup\Node\{LineBreak, Node, Paragraph, PopupLink, Text};
@@ -154,7 +154,7 @@ final class Template {
 		foreach ($document->body->children as $block) {
 			array_push($blocks, ...self::withoutPopups($block, $log));
 		}
-		$nodes = $inline ? self::inline($blocks, $log) : $blocks;
+		$nodes = $inline ? self::withEdgeSpaces($format, self::inline($blocks, $log)) : $blocks;
 
 		$slots = [];
 		foreach ($nodes as $node) {
@@ -222,6 +222,40 @@ final class Template {
 				array_push($nodes, new LineBreak(), new LineBreak());
 			}
 			array_push($nodes, ...$block->children);
+		}
+		return $nodes;
+	}
+
+	/**
+	 * $nodes with one space at the start (end) if $format starts (ends) with spaces or tabs
+	 *
+	 * Inline content goes next to other content, so its edges count; newlines there do not.
+	 * The space is a Text of its own next to an element, so it is never styled.
+	 *
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	private static function withEdgeSpaces(string $format, array $nodes): array {
+		$start = preg_match('/^[ \t]/', $format) === 1;
+		$end = preg_match('/[ \t]$/', $format) === 1;
+		if (count($nodes) === 0) {
+			return ($start || $end) ? [new Text(' ')] : [];
+		}
+		if ($start) {
+			if ($nodes[0] instanceof Text) {
+				$nodes[0] = new Text(' ' . $nodes[0]->text);
+			} else {
+				array_unshift($nodes, new Text(' '));
+			}
+		}
+		if ($end) {
+			$last = count($nodes) - 1;
+			if ($nodes[$last] instanceof Text) {
+				$nodes[$last] = new Text($nodes[$last]->text . ' ');
+			} else {
+				$nodes []= new Text(' ');
+			}
 		}
 		return $nodes;
 	}
