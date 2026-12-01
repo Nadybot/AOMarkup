@@ -5,7 +5,7 @@ namespace AO\Markup\Tests\Widget;
 use AO\Markup\Context\{ArrayPlaceholderProvider, DefaultTimeFormatter, RenderContext, TimeFormatter};
 use AO\Markup\Metric\{AoFontMetric, MonospaceMetric};
 use AO\Markup\Node\{CommandChannel, CommandLink, LineBreak, Node, Paragraph, Style, Text};
-use AO\Markup\Widget\Builtin\{Choice, Date, Datetime, Duration, Option, Param, Slider, Time, Unavailable};
+use AO\Markup\Widget\Builtin\{Choice, Date, Datetime, Duration, Option, Optional, Param, Slider, Time, Unavailable};
 use AO\Markup\Widget\{ExpansionContext, WidgetNode, WidgetRegistry};
 use Beste\Psr\Log\TestLogger;
 use DateTimeInterface;
@@ -19,6 +19,7 @@ final class WidgetTest extends TestCase {
 		$this->assertSame(Slider::class, $registry->get('slider'));
 		$this->assertSame(Unavailable::class, $registry->get('unavailable'));
 		$this->assertSame(Param::class, $registry->get('param'));
+		$this->assertSame(Optional::class, $registry->get('optional'));
 		$this->assertSame(Datetime::class, $registry->get('datetime'));
 		$this->assertSame(Date::class, $registry->get('date'));
 		$this->assertSame(Time::class, $registry->get('time'));

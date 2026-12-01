@@ -64,7 +64,7 @@ use AO\Markup\Node\{
 	UrlLink,
 	WaypointLink,
 };
-use AO\Markup\Widget\Builtin\{Date, Datetime, Duration, Param, Slider, Time, Unavailable};
+use AO\Markup\Widget\Builtin\{Date, Datetime, Duration, Optional, Param, Slider, Time, Unavailable};
 use AO\Markup\Widget\{Widget, WidgetNode};
 use DateTimeInterface;
 use Psr\Log\{LoggerInterface, NullLogger};
@@ -404,6 +404,11 @@ final class Build {
 	/** A command parameter inside B::syntax() */
 	public static function param(null|string|int|float|Stringable|InlineContent ...$content): WidgetBuilder {
 		return new WidgetBuilder(new Param(), ...$content);
+	}
+
+	/** An optional part inside B::syntax(): a B::param(), a literal or a choice, shown as [ ] */
+	public static function optional(null|string|int|float|Stringable|InlineContent ...$content): WidgetBuilder {
+		return new WidgetBuilder(new Optional(), ...$content);
 	}
 
 	/** Any widget with its content */

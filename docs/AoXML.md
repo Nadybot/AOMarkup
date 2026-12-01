@@ -265,7 +265,8 @@ Widgets are registered elements with a mandatory fallback to core elements, see
 |---|---|---|
 | `<slider/>` | `pos`, `min`=0, `max`=100, `left`?, `right`?, `marker`? | A horizontal scale with a marker, e.g. the agg/def slider. |
 | `<unavailable/>` | | Marks something as not available in game. |
-| `<param>` | | A command parameter inside `<syntax>`, e.g. `<param>attack time</param>`. |
+| `<param>` | | A command parameter inside `<syntax>`, e.g. `<param>attack time</param>`, shown as `<attack time>`. |
+| `<optional>` | | An optional part inside `<syntax>`: a parameter, a literal word or a choice, and it may be nested: `alts <optional><param>name</param></optional>`, `raid <optional>all</optional>`, `tell <optional><param>arg</param>\|all</optional>`. Shown in brackets: `!alts [<name>]`. |
 | `<choice>` | `command`, `via`?, `inline`? | A choice between values. Choosing an option runs the bot command `command` followed by a space and the option's `value`; `via` works like on `<cmd>`. Contains `<option>`s only. Targets with dropdowns (web UI, Discord select menus, maybe lepanel) show one; the fallback lists the options one per line, or next to each other with `inline`. |
 | `<option>` | `value`, `selected`? | An option of a `<choice>`. The content is the label and may contain markup. `selected` marks the current value. |
 | `<datetime/>`, `<date/>`, `<time/>` | `value` | A point in time, ISO 8601 with time zone (`2026-11-20T14:02:00Z`). Shown in the bot's time zone and format (`RenderContext`); Discord (`<t:…:f>`, `:d`, `:t`) and the web UI (`<time datetime>`) show it in the reader's own time zone. |

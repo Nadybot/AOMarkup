@@ -73,7 +73,7 @@ use AO\Markup\Build as B;
 | `B::cmd($command, show: Command, via: Tell, unavailable: false, …)`, `B::client($command, …)`, `B::url($href, …)` | links; without content the link text is generated |
 | `B::img('rdb:123')` | `<img/>` (`null`, i.e. nothing, for an invalid reference) |
 | `B::myname()`, `B::myguild()`, `B::symbol()`, `B::var($name)` | placeholders |
-| `B::unavailable()`, `B::param(…)` | the widgets |
+| `B::unavailable()`, `B::param(…)`, `B::optional(…)` | the widgets; `B::syntax('alts ', B::optional(B::param('name')))` |
 | `B::datetime($when, $else = null)`, `B::date(…)`, `B::time(…)` | `<datetime/>`, `<date/>`, `<time/>`; `$when` is a Unix time or a `DateTimeInterface`. If it is `null` or `0`, `$else` is used instead (e.g. `'Never'`) and no element is made |
 | `B::duration($seconds, $else = null)` | `<duration/>`; only `null` is "none" (`$else`), 0 seconds is a duration (`0 secs`) |
 
