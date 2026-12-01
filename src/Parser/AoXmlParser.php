@@ -15,6 +15,7 @@ use AO\Markup\Node\{
 	CommandChannel,
 	CommandDisplay,
 	CommandLink,
+	Emoji,
 	Field,
 	FieldList,
 	FieldValue,
@@ -76,7 +77,7 @@ final class AoXmlParser implements Importer {
 	/** Elements that flow within a line, apart from the named styles */
 	private const INLINE = [
 		'color', 'item', 'nano', 'skill', 'char', 'waypoint', 'cmd', 'client', 'url', 'img', 'br',
-		'myname', 'myguild', 'symbol', 'var', 'popup',
+		'myname', 'myguild', 'symbol', 'var', 'popup', 'emoji',
 	];
 
 	/** Hints for elements people bring along from BBML or HTML */
@@ -718,6 +719,7 @@ final class AoXmlParser implements Importer {
 			'url' => $this->url($element, $state),
 			'img' => $this->img($element),
 			'popup' => $this->popup($element, $state),
+			'emoji' => $this->emoji($element),
 			default => $this->widget($element, false, $state),
 		};
 	}
@@ -733,6 +735,24 @@ final class AoXmlParser implements Importer {
 			$nodes []= $node instanceof ParagraphBreak ? new LineBreak() : $node;
 		}
 		return $nodes;
+	}
+
+	/** @return list<Node> */
+	private function emoji(RawElement $element): array {
+		$alt = $this->optionalString($element, 'alt');
+		if ($element->hasElementChildren()) {
+			$this->warn($element->line, '<emoji> contains only the emoji, elements in it are ignored');
+		}
+		$emoji = trim($element->textContent());
+		if ($alt === null) {
+			$this->warn($element->line, '<emoji> without alt, using the emoji where it cannot be shown');
+			$alt = $emoji;
+		}
+		if ($emoji === '') {
+			$this->warn($element->line, '<emoji> without an emoji, using its alt text');
+			return $alt === '' ? [] : [new Text($alt)];
+		}
+		return [new Emoji($emoji, $alt)];
 	}
 
 	/** @return list<Node> */

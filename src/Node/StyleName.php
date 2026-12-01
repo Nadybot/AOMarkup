@@ -32,6 +32,12 @@ enum StyleName: string {
 	/** What the user typed, echoed back (a search term, a name); the exporter adds quotes */
 	case Kbd = 'kbd';
 
+	/** An error message; no look of its own, a bot styles it with a Transformer */
+	case Error = 'error';
+
+	/** The confirmation that something was changed; no look of its own, like Error */
+	case Success = 'success';
+
 	case Underline = 'u';
 	case Italic = 'i';
 	case Black = 'black';

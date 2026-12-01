@@ -58,7 +58,7 @@ Pure `Document → Document` steps, combined per exporter:
 
 | Exporter | Target |
 |---|---|
-| `AomlExporter` | AOML for the official (Funcom) client; tables and fields are aligned with spaces using `AoFontMetric` |
+| `AomlExporter` | AOML for the official (Funcom) client; tables and fields are aligned with spaces using `AoFontMetric`; `emoji: true` for clients that show emojis (Lost Eden), otherwise `<emoji>` shows its `alt` text |
 | `BbmlExporter` | BBML for relays: like AOML, but named styles stay (`<highlight>…<end>`) so the receiver applies its theme |
 | `LePanelExporter` | `lepanel://v1/` panels for Lost Eden (not built yet; tags in `docs/LePanel.md`) |
 | `AnsiExporter` | Terminals: opt. 24-bit colours and black background on/off, OSC 8 hyperlinks, monospace tables; the whole output is coloured with the theme's `windowColor()`. Window layout for consoles (all off by default): `windowSeparator` (the empty line before the windows without the black background), `windowIndent` (prefix of every window line), `windowDivider` (a line between windows) |

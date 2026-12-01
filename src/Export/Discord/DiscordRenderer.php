@@ -18,6 +18,7 @@ use AO\Markup\Node\{
 	CommandDisplay,
 	CommandLink,
 	Container,
+	Emoji,
 	FieldList,
 	Footer,
 	Fragment,
@@ -553,6 +554,7 @@ final class DiscordRenderer {
 				: self::link($this->inline($node->children), $node->href),
 			$node instanceof Image => '',
 			$node instanceof Placeholder => Markdown::escape($this->placeholder($node->name)),
+			$node instanceof Emoji => $node->emoji,
 			$node instanceof WidgetNode => $this->widget($node),
 			default => $this->unsupportedInline($node),
 		};

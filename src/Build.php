@@ -36,6 +36,7 @@ use AO\Markup\Node\{
 	CommandChannel,
 	CommandDisplay,
 	CommandLink,
+	Emoji,
 	Field,
 	Footer,
 	Fragment,
@@ -520,6 +521,29 @@ final class Build {
 	 */
 	public static function kbd(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
 		return self::style(StyleName::Kbd, ...$content);
+	}
+
+	/**
+	 * An error message, or part of one; shown as its content, a bot styles it with a Transformer
+	 */
+	public static function error(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
+		return self::style(StyleName::Error, ...$content);
+	}
+
+	/**
+	 * The confirmation that something was changed (not the result of a query); shown as
+	 * its content, like error()
+	 */
+	public static function success(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
+		return self::style(StyleName::Success, ...$content);
+	}
+
+	/**
+	 * An emoji, and the plain text for clients that cannot show it (the game client of the
+	 * classic servers, BBML relays)
+	 */
+	public static function emoji(string $emoji, string $alt): Emoji {
+		return new Emoji($emoji, $alt);
 	}
 
 	/** Underline */

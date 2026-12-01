@@ -15,6 +15,7 @@ use AO\Markup\Node\{
 	CommandDisplay,
 	CommandLink,
 	Container,
+	Emoji,
 	FieldList,
 	Footer,
 	Fragment,
@@ -278,6 +279,7 @@ final class HtmlRenderer {
 				. $this->inline($node->children) . '</a>',
 			$node instanceof Image => '<span class="aom-image" data-src="' . $node->source->value . ':' . Html::escape($node->id) . '"></span>',
 			$node instanceof Placeholder => Html::escape($this->placeholder($node->name)),
+			$node instanceof Emoji => '<span class="aom-emoji" role="img" aria-label="' . Html::escape($node->alt) . '">' . Html::escape($node->emoji) . '</span>',
 			$node instanceof WidgetNode => $this->widget($node),
 			default => $this->unsupportedInline($node),
 		};

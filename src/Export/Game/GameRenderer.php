@@ -18,6 +18,7 @@ use AO\Markup\Node\{
 	CommandDisplay,
 	CommandLink,
 	Container,
+	Emoji,
 	FieldList,
 	Footer,
 	Fragment,
@@ -527,6 +528,8 @@ final class GameRenderer {
 				? "<img src=rdb://{$node->id}>"
 				: "<img src=tdb://id:{$node->id}>",
 			$node instanceof Placeholder => self::escape($this->placeholder($node->name)),
+			// The exporters resolve emojis first (EmojiResolver), this is for direct use
+			$node instanceof Emoji => self::escape($node->alt),
 			default => $this->unsupportedInline($node),
 		};
 	}
@@ -549,6 +552,7 @@ final class GameRenderer {
 				. $inner
 				. $this->styler->style($node->style, ']'),
 			StyleName::Kbd => "'" . $this->styler->style($node->style, $inner) . "'",
+			StyleName::Error, StyleName::Success => $inner,
 			StyleName::Syntax => $this->styler->style(
 				$node->style,
 				self::escape($this->placeholder(PlaceholderProvider::SYMBOL)) . $inner

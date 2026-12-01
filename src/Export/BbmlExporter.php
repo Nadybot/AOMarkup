@@ -7,7 +7,7 @@ use AO\Markup\Document;
 use AO\Markup\Export\Game\{BbmlStyler, GameRenderer};
 use AO\Markup\Metric\{AoFontMetric, TextMetric};
 use AO\Markup\Node\Table;
-use AO\Markup\Transform\{PlaceholderResolver, WidgetExpander};
+use AO\Markup\Transform\{EmojiResolver, PlaceholderResolver, WidgetExpander};
 use WeakMap;
 
 /**
@@ -36,6 +36,7 @@ final class BbmlExporter extends BaseExporter {
 	public function export(Document $document, RenderContext $context): string {
 		$document = (new PlaceholderResolver())->transform($document, $context);
 		$document = (new WidgetExpander($this->metric))->transform($document, $context);
+		$document = (new EmojiResolver(false))->transform($document, $context);
 		return (new GameRenderer($context, $this->metric, new BbmlStyler(), $this->bullet, $this->columns))->render($document);
 	}
 

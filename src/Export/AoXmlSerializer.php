@@ -14,6 +14,7 @@ use AO\Markup\Node\{
 	CommandDisplay,
 	CommandLink,
 	Container,
+	Emoji,
 	Field,
 	FieldList,
 	Footer,
@@ -344,6 +345,7 @@ final class AoXmlSerializer extends BaseExporter {
 			$node instanceof UrlLink => $this->element('url', ['href' => $node->href], $content($node)),
 			$node instanceof PopupLink => $this->element('popup', ['window' => $node->window], $content($node)),
 			$node instanceof Image => '<img' . self::attributes(['src' => self::imageSource($node)]) . '/>',
+			$node instanceof Emoji => $this->openTag('emoji', ['alt' => $node->alt]) . self::escape($node->emoji) . '</emoji>',
 			$node instanceof Placeholder => in_array($node->name, self::PLACEHOLDERS, true)
 				? "<{$node->name}/>"
 				: '<var' . self::attributes(['name' => $node->name]) . '/>',

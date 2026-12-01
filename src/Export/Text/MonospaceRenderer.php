@@ -16,6 +16,7 @@ use AO\Markup\Node\{
 	CommandDisplay,
 	CommandLink,
 	Container,
+	Emoji,
 	FieldList,
 	Footer,
 	Fragment,
@@ -470,6 +471,7 @@ final class MonospaceRenderer {
 				count($node->children) === 0 || TextContent::of(...$node->children) === $node->href
 			),
 			$node instanceof Placeholder => $this->placeholder($node->name),
+			$node instanceof Emoji => $node->emoji,
 			$node instanceof Image => '',
 			default => $this->unsupportedInline($node),
 		};

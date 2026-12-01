@@ -15,6 +15,7 @@ use AO\Markup\Node\{
 	ClientCommandLink,
 	Color,
 	CommandLink,
+	Emoji,
 	Field,
 	FieldList,
 	FieldValue,
@@ -91,6 +92,7 @@ final class CoverageTest extends TestCase {
 			PopupLink::class => new PopupLink('other', $text()),
 			Image::class => new Image(ImageSource::Rdb, '1'),
 			Placeholder::class => new Placeholder('myname'),
+			Emoji::class => new Emoji('✗', 'x'),
 			Section::class => new Section('S', new Paragraph($text())),
 			Heading::class => new Heading(1, $text()),
 			Indent::class => new Indent(new Paragraph($text())),
@@ -180,7 +182,7 @@ final class CoverageTest extends TestCase {
 				return Tree::mapChildren($n, $map);
 			};
 			$mapped = Tree::mapChildren($node, $map);
-			$hasText = !in_array($class, [Text::class, LineBreak::class, Image::class, Placeholder::class, HorizontalRule::class, PageBreak::class], true);
+			$hasText = !in_array($class, [Text::class, LineBreak::class, Image::class, Placeholder::class, Emoji::class, HorizontalRule::class, PageBreak::class], true);
 			if ($hasText && (!$found || $mapped === $node)) {
 				$unreached []= $class;
 			}

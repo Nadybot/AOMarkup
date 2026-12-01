@@ -178,6 +178,7 @@ layout tool for new content; use `<table>`, `<dl>`, lists and `<indent>` there.
 | `<selected>` | The currently selected choice |
 | `<syntax>` | Command syntax; the content is a bot command without prefix |
 | `<kbd>` | What the user typed, echoed back: a search term, a character or formula name, an unknown parameter (`No formula <kbd>{name}</kbd> found.`). The exporter decides how it looks, so never write quotes around it: `'…'` in the highlight colour in the game (AOML/BBML) and in ANSI, `'…'` in plain text, inline code in Discord (mentions and Markdown in it stay text; in a code block `'…'`), `<kbd class="aom-kbd">` in HTML. Quotes in the content stay as they are. The theme colour is its own style (`kbd`), the default theme uses the highlight colour; BBML has no tag for it and gets `<highlight>`. |
+| `<error>`, `<success>` | What a message is: an error message (or part of one), or the confirmation that something was changed (not the result of a query): `<error>No theme <kbd>{t}</kbd> found.</error>`. Every exporter shows just their content, with no colour and no prefix (HTML: `<span class="aom-error">`/`aom-success`); a bot styles them itself with a `Transformer` that replaces `Style(StyleName::Error/Success)` by its own content (e.g. `<red>✗ …</red>`). The theme gives them no colour (`null`). |
 | `<u>`, `<i>` | Underline, italic |
 | `<header>`, `<header2>` | Only the colour of the window title / of section titles (the theme's header colours). No structure: headings are `<h1>`, `<h2>` and `<section title>`, the window title is `<window title>`. In the game, `<h1>`/`<h2>` are a line in these colours; so `BbmlImporter` turns a line that is only `<header>…<end>`/`<header2>…<end>` back into `<h1>`/`<h2>`. |
 
@@ -204,6 +205,7 @@ is not available in the current state is `<cmd unavailable="true">` (§3.3), not
 | `<waypoint>` | `x`, `y`, `pf` | A waypoint at the given coordinates of playfield `pf` (numeric id). Content = link text. |
 | `<url>` | `href` | An external link. AoXML has no `<a>`: links are always one of the elements above. |
 | `<img>` | `src` = `rdb:ID` or `tdb:NAME` | An inline image. |
+| `<emoji>` | `alt` | A symbol some clients cannot show: `<emoji alt="x">❌</emoji>`. The content is the emoji (any Unicode sequence: variation selectors, ZWJ sequences, skin tones, flags; no elements), `alt` the plain text where it cannot be shown. AOML shows `alt` unless `new AomlExporter(emoji: true)` (the client of the classic servers shows most of Unicode but no emojis, Lost Eden's shows them); BBML always shows `alt` (the receiving bot is unknown); Discord, HTML (`<span class="aom-emoji" role="img" aria-label="alt">`), ANSI and plain text show the emoji, also in code blocks. Styles around it apply as to text. Without `alt` the emoji is used (warning), without content the `alt` text. |
 
 ### 3.4 Placeholders
 `<myname/>`, `<myguild/>`, `<symbol/>` and the generic `<var name="…"/>`.
