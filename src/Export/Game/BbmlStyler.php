@@ -8,7 +8,7 @@ use AO\Markup\Node\StyleName;
 final class BbmlStyler implements GameStyler {
 	public function style(StyleName $style, string $inner): string {
 		$tag = match ($style) {
-			StyleName::Strong, StyleName::Syntax => 'highlight',
+			StyleName::Strong, StyleName::Syntax, StyleName::Kbd => 'highlight',
 			StyleName::Match => 'red',
 			StyleName::Selected => 'yellow',
 			default => $style->value,

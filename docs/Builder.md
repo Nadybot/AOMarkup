@@ -61,6 +61,7 @@ use AO\Markup\Build as B;
 | `B::join($parts, separator: ', ', last: null)` | the parts with `$separator` between them and `$last` (if given) between the last two; `null` parts are skipped |
 | `B::br()` | `<br/>` |
 | `B::strong(…)`, `B::u(…)`, `B::i(…)`, `B::match(…)`, `B::selected(…)`, `B::syntax(…)` | the style |
+| `B::kbd(…)` | `<kbd>`: what the user typed, echoed back (`B::format('No formula {name} found.', name: B::kbd($name))`, or `<kbd>{name}</kbd>` in the format); the exporter adds the quotes |
 | `B::green(…)`, `B::neutral(…)`, `B::header2(…)`, … | colour styles; `B::style('clan', …)` by name (an unknown name gives the content unstyled); `B::black(…)` is the invisible content that keeps its space (docs/AoXML.md §3.2); a command that is not available is `B::cmd(…, unavailable: true)` |
 | `B::color('#RRGGBB', …)` | `<color value>` (an invalid colour gives the content uncoloured) |
 | `B::item(low: …, high: …, ql: …, …)`, `B::nano($id, …)`, `B::skill($id, …)` | game objects; content is the link text |

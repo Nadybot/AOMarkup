@@ -28,6 +28,10 @@ enum StyleName: string {
 	case Match = 'match';
 	case Selected = 'selected';
 	case Syntax = 'syntax';
+
+	/** What the user typed, echoed back (a search term, a name); the exporter adds quotes */
+	case Kbd = 'kbd';
+
 	case Underline = 'u';
 	case Italic = 'i';
 	case Black = 'black';

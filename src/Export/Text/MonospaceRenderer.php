@@ -472,6 +472,7 @@ final class MonospaceRenderer {
 			StyleName::Match, StyleName::Selected => $this->color($theme->colorOf($node->style), static fn (): string => '[')
 				. $inner()
 				. $this->color($theme->colorOf($node->style), static fn (): string => ']'),
+			StyleName::Kbd => "'" . $this->color($theme->colorOf($node->style), $inner) . "'",
 			StyleName::Syntax => $this->color(
 				$theme->colorOf($node->style),
 				fn (): string => $this->placeholder(PlaceholderProvider::SYMBOL) . $inner()

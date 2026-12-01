@@ -114,7 +114,11 @@ final class DiscordExporterTest extends TestCase {
 
 	public function testMarkdownHelpers(): void {
 		$this->assertSame('a_b \_c d\_ \\\\ \`', Markdown::escape('a_b _c d_ \ `'));
-		$this->assertSame('`` a`b ``', Markdown::code('a`b'));
+		$this->assertSame('`ab`', Markdown::code('ab'));
+		$this->assertSame('``a`b``', Markdown::code('a`b'));
+		$this->assertSame('```a``b`c```', Markdown::code('a``b`c'));
+		$this->assertSame('`` `a``', Markdown::code('`a'));
+		$this->assertSame('``a` ``', Markdown::code('a`'));
 		$this->assertSame("```\n`\u{200B}``\n```", Markdown::codeBlock("```\n"));
 		$this->assertSame(['ab', 'cd', 'e', 'fgh'], Markdown::chunks("ab\ncd\ne\nfgh", 3));
 		$this->assertSame(['abc', 'de'], Markdown::chunks('abcde', 3));

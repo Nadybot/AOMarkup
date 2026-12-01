@@ -534,6 +534,7 @@ final class GameRenderer {
 			StyleName::Match, StyleName::Selected => $this->styler->style($node->style, '[')
 				. $inner
 				. $this->styler->style($node->style, ']'),
+			StyleName::Kbd => "'" . $this->styler->style($node->style, $inner) . "'",
 			StyleName::Syntax => $this->styler->style(
 				$node->style,
 				self::escape($this->placeholder(PlaceholderProvider::SYMBOL)) . $inner

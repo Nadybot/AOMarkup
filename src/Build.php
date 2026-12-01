@@ -495,6 +495,16 @@ final class Build {
 		return self::style(StyleName::Syntax, ...$content);
 	}
 
+	/**
+	 * What the user typed, echoed back: a search term, a name, an unknown parameter
+	 *
+	 * The exporter decides how it looks ('…' in the game and in text, inline code in
+	 * Discord); never put quotes around it yourself.
+	 */
+	public static function kbd(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
+		return self::style(StyleName::Kbd, ...$content);
+	}
+
 	/** Underline */
 	public static function u(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
 		return self::style(StyleName::Underline, ...$content);

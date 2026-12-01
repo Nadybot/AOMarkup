@@ -176,6 +176,7 @@ layout tool for new content; use `<table>`, `<dl>`, lists and `<indent>` there.
 | `<match>` | Part matching a search |
 | `<selected>` | The currently selected choice |
 | `<syntax>` | Command syntax; the content is a bot command without prefix |
+| `<kbd>` | What the user typed, echoed back: a search term, a character or formula name, an unknown parameter (`No formula <kbd>{name}</kbd> found.`). The exporter decides how it looks, so never write quotes around it: `'…'` in the highlight colour in the game (AOML/BBML) and in ANSI, `'…'` in plain text, inline code in Discord (mentions and Markdown in it stay text; in a code block `'…'`), `<kbd class="aom-kbd">` in HTML. Quotes in the content stay as they are. The theme colour is its own style (`kbd`), the default theme uses the highlight colour; BBML has no tag for it and gets `<highlight>`. |
 | `<u>`, `<i>` | Underline, italic |
 | `<header>`, `<header2>` | Only the colour of the window title / of section titles (the theme's header colours). No structure: headings are `<h1>`, `<h2>` and `<section title>`, the window title is `<window title>`. In the game, `<h1>`/`<h2>` are a line in these colours; so `BbmlImporter` turns a line that is only `<header>…<end>`/`<header2>…<end>` back into `<h1>`/`<h2>`. |
 

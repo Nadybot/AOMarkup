@@ -289,6 +289,7 @@ final class HtmlRenderer {
 			StyleName::Match => "<mark class=\"aom-match\">{$inner}</mark>",
 			StyleName::Syntax => '<code class="aom-syntax">'
 				. Html::escape($this->placeholder(PlaceholderProvider::SYMBOL)) . "{$inner}</code>",
+			StyleName::Kbd => "<kbd class=\"aom-kbd\">{$inner}</kbd>",
 			StyleName::Italic => "<i>{$inner}</i>",
 			StyleName::Underline => "<u>{$inner}</u>",
 			default => "<span class=\"aom-{$node->style->value}\">{$inner}</span>",

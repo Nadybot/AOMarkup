@@ -2,7 +2,7 @@
 
 namespace AO\Markup\Export\Discord;
 
-use function Safe\preg_replace;
+use function Safe\{preg_match_all, preg_replace};
 
 /** Discord markdown helpers */
 final class Markdown {
@@ -11,12 +11,21 @@ final class Markdown {
 		return preg_replace('/(?<![\\p{L}\\p{N}])_|_(?![\\p{L}\\p{N}])/u', '\\\\_', addcslashes($text, '\\*~`|'));
 	}
 
-	/** Inline code; uses double backticks if the code contains one */
+	/**
+	 * Inline code; its fence is one backtick longer than the longest run in $code
+	 *
+	 * A backtick at the start or end of $code gets a space between it and the fence;
+	 * Discord drops that space, like CommonMark.
+	 */
 	public static function code(string $code): string {
 		if ($code === '') {
 			return '';
 		}
-		return str_contains($code, '`') ? "`` {$code} ``" : "`{$code}`";
+		preg_match_all('/`+/', $code, $runs);
+		$fence = str_repeat('`', max([0, ...array_map(strlen(...), $runs[0])]) + 1);
+		$start = str_starts_with($code, '`') ? ' ' : '';
+		$end = str_ends_with($code, '`') ? ' ' : '';
+		return "{$fence}{$start}{$code}{$end}{$fence}";
 	}
 
 	/** A code block for monospace layout */

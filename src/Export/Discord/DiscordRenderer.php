@@ -564,6 +564,8 @@ final class DiscordRenderer {
 			StyleName::Italic => "*{$inner}*",
 			// Black text is invisible and keeps no space in a proportional font
 			StyleName::Black => '',
+			// Inline code: mentions and Markdown in what the user typed stay text
+			StyleName::Kbd => Markdown::code(TextContent::of(...$node->children)),
 			StyleName::Syntax => Markdown::code($this->placeholder(PlaceholderProvider::SYMBOL) . TextContent::of(...$node->children)),
 			default => $inner,
 		};
