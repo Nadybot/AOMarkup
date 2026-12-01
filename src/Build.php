@@ -52,6 +52,7 @@ use AO\Markup\Node\{
 	Node,
 	PageBreak,
 	Paragraph,
+	Preformatted,
 	Placeholder,
 	Repeat,
 	Section,
@@ -238,6 +239,16 @@ final class Build {
 	/** A paragraph of these inline pieces */
 	public static function p(null|string|int|float|Stringable|InlineContent ...$content): InlineBlockBuilder {
 		return (new InlineBlockBuilder(static fn (Node ...$children): Node => new Paragraph(...$children)))->add(...$content);
+	}
+
+	/**
+	 * Preformatted text (<pre>): strings keep their whitespace exactly, every "\n" is a line
+	 *
+	 * For text that is already laid out, e.g. pretty-printed JSON; inline content
+	 * (styles, links) is allowed.
+	 */
+	public static function pre(null|string|int|float|Stringable|InlineContent ...$content): InlineBlockBuilder {
+		return (new InlineBlockBuilder(static fn (Node ...$children): Node => new Preformatted(...$children)))->add(...$content);
 	}
 
 	public static function h1(null|string|int|float|Stringable|InlineContent ...$content): InlineBlockBuilder {
