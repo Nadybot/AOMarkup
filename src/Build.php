@@ -538,6 +538,16 @@ final class Build {
 		return self::style(StyleName::Success, ...$content);
 	}
 
+	/** An error message from AoXML with {name} slots, like format(): error(format(…)) */
+	public static function formatError(string $format, null|string|int|float|Stringable|InlineContent ...$args): ElementBuilder {
+		return self::error(self::format($format, ...$args));
+	}
+
+	/** A success message from AoXML with {name} slots, like format(): success(format(…)) */
+	public static function formatSuccess(string $format, null|string|int|float|Stringable|InlineContent ...$args): ElementBuilder {
+		return self::success(self::format($format, ...$args));
+	}
+
 	/**
 	 * An emoji, and the plain text for clients that cannot show it (the game client of the
 	 * classic servers, BBML relays)

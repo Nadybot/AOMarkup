@@ -49,6 +49,26 @@ final class ErrorSuccessEmojiTest extends TestCase {
 		);
 	}
 
+	public function testFormatErrorAndFormatSuccess(): void {
+		$serialize = static fn (Document $d): string => (new AoXmlSerializer())->export($d, self::context());
+		$this->assertEquals(
+			B::document(B::error(B::format('No theme <kbd>{t}</kbd> found.', t: 'x'))),
+			B::document(B::formatError('No theme <kbd>{t}</kbd> found.', t: 'x'))
+		);
+		$this->assertSame(
+			"<error>No theme <kbd>x</kbd> found.</error>\n",
+			$serialize(B::document(B::formatError('No theme {t} found.', t: B::kbd('x'))))
+		);
+		$this->assertSame(
+			"<error>No theme <kbd>a&lt;b&gt;</kbd> found.</error>\n",
+			$serialize(B::document(B::formatError('No theme <kbd>{t}</kbd> found.', t: 'a<b>')))
+		);
+		$this->assertSame(
+			"<success>Theme <strong>dark</strong> set.</success>\n",
+			$serialize(B::document(B::formatSuccess('Theme <strong>{t}</strong> set.', t: 'dark')))
+		);
+	}
+
 	public function testATransformerReplacesThem(): void {
 		$document = self::parse('<error>No theme <kbd>x</kbd>.</error>');
 		$styled = static function (Node $node) use (&$styled): Node {
