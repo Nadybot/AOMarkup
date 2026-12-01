@@ -38,7 +38,7 @@ use AO\Markup\Build as B;
 | `B::window($title, id: null)` | `<window>` | `id` is generated if left out |
 | `B::section($title)` | `<section title>` | |
 | `B::h1(…)`, `B::h2(…)` | `<h1>`, `<h2>` | inline content |
-| `B::indent(…)`, `B::center(…)`, `B::keep(…)`, `B::repeat(…)` | the element | block containers |
+| `B::indent(…)`, `B::quote(…)`, `B::center(…)`, `B::keep(…)`, `B::repeat(…)` | the element | block containers; `B::quote()` is a set-off quote or sample, every line gets a bar (docs/AoXML.md) |
 | `B::footer(…)` | `<footer>` | inline content |
 | `B::hr()`, `B::pagebreak()` | `<hr/>`, `<pagebreak/>` | |
 | `B::p(…)` | a paragraph | for inline content that should not be split; a string in `add()` is the same |

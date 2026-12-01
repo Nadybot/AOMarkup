@@ -25,6 +25,7 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
+	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -269,7 +270,7 @@ final class DiscordRenderer {
 			$node instanceof Paragraph => $this->lines($node->children, false),
 			$node instanceof Section => $this->heading(2, Markdown::escape($node->title)) . "\n" . $this->blocks($node->children),
 			$node instanceof Heading => $this->heading($node->level, $this->inline($node->children)),
-			$node instanceof Indent => self::quote($this->blocks($node->children)),
+			$node instanceof Indent, $node instanceof Quote => self::quote($this->blocks($node->children)),
 			$node instanceof Preformatted => $this->lines($node->children, true),
 			$node instanceof Center, $node instanceof Right, $node instanceof Footer => $this->blocks($node->children),
 			$node instanceof HorizontalRule => self::RULE,
@@ -435,8 +436,12 @@ final class DiscordRenderer {
 		return $result;
 	}
 
+	/** Every line as a quote; Discord does not nest quotes, so quoted lines stay as they are */
 	private static function quote(string $markdown): string {
-		return implode("\n", array_map(static fn (string $line): string => "> {$line}", explode("\n", $markdown)));
+		return implode("\n", array_map(
+			static fn (string $line): string => str_starts_with($line, '> ') ? $line : "> {$line}",
+			explode("\n", $markdown)
+		));
 	}
 
 	private function unsupported(Node $node): string {

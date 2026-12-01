@@ -20,4 +20,8 @@ final class AomlStyler implements GameStyler {
 	public function indent(): string {
 		return '    ';
 	}
+
+	public function quoteBar(): string {
+		return "<font color={$this->theme->quoteColor()}>|</font>";
+	}
 }

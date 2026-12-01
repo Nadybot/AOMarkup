@@ -44,6 +44,7 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
+	Quote,
 	ItemLink,
 	Keep,
 	LineBreak,
@@ -210,6 +211,11 @@ final class Build {
 
 	public static function indent(null|string|int|float|Stringable|Content ...$content): ContainerBuilder {
 		return (new ContainerBuilder(static fn (Node ...$children): Node => new Indent(...$children)))->add(...$content);
+	}
+
+	/** A set-off quote or sample (<quote>): every target marks each of its lines, e.g. with a bar */
+	public static function quote(null|string|int|float|Stringable|Content ...$content): ContainerBuilder {
+		return (new ContainerBuilder(static fn (Node ...$children): Node => new Quote(...$children)))->add(...$content);
 	}
 
 	public static function center(null|string|int|float|Stringable|Content ...$content): ContainerBuilder {

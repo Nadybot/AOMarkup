@@ -26,6 +26,7 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
+	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -135,6 +136,7 @@ final class GameRenderer {
 				new Style($node->level === 1 ? StyleName::Header : StyleName::Header2, ...$node->children),
 			]),
 			$node instanceof Indent => $this->indent($this->blocks($node->children)),
+			$node instanceof Quote => $this->quote($this->blocks($node->children)),
 			$node instanceof Center => self::wrap('<center>', $this->blocks($node->children), '</center>'),
 			$node instanceof Right => self::wrap('<div align=right>', $this->blocks($node->children), '</div>'),
 			$node instanceof Footer => $this->blocks($node->children),
@@ -170,6 +172,18 @@ final class GameRenderer {
 	private function indent(array $lines, ?string $prefix=null): array {
 		$prefix ??= $this->styler->indent();
 		return array_map(static fn (string $line): string => $line === '' ? '' : $prefix . $line, $lines);
+	}
+
+	/**
+	 * A bar in front of every line, empty lines included
+	 *
+	 * @param list<string> $lines
+	 *
+	 * @return list<string>
+	 */
+	private function quote(array $lines): array {
+		$bar = $this->styler->quoteBar();
+		return array_map(static fn (string $line): string => $line === '' ? $bar : "{$bar} {$line}", $lines);
 	}
 
 	/**

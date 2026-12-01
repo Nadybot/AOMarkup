@@ -23,6 +23,7 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
+	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -166,6 +167,7 @@ final class MonospaceRenderer {
 				new Style($node->level === 1 ? StyleName::Header : StyleName::Header2, ...$node->children),
 			]),
 			$node instanceof Indent => self::indent($this->blocks($node->children)),
+			$node instanceof Quote => $this->quote($this->blocks($node->children)),
 			$node instanceof Center, $node instanceof Right, $node instanceof Footer => $this->blocks($node->children),
 			$node instanceof HorizontalRule => [str_repeat('─', self::RULE_LENGTH)],
 			$node instanceof ListBlock => $this->list($node),
@@ -198,6 +200,18 @@ final class MonospaceRenderer {
 	 */
 	private static function indent(array $lines, string $prefix=self::INDENT): array {
 		return array_map(static fn (string $line): string => $line === '' ? '' : $prefix . $line, $lines);
+	}
+
+	/**
+	 * A bar in front of every line, empty lines included
+	 *
+	 * @param list<string> $lines
+	 *
+	 * @return list<string>
+	 */
+	private function quote(array $lines): array {
+		$bar = $this->color($this->context->theme->quoteColor(), static fn (): string => '|');
+		return array_map(static fn (string $line): string => $line === '' ? $bar : "{$bar} {$line}", $lines);
 	}
 
 	/** @return list<string> */

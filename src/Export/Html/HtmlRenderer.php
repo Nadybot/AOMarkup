@@ -22,6 +22,7 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
+	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -125,6 +126,7 @@ final class HtmlRenderer {
 				. $this->inline($node->children)
 				. ($node->level === 1 ? '</h3>' : '</h4>'),
 			$node instanceof Indent => '<div class="aom-indent">' . $this->content($node->children) . '</div>',
+			$node instanceof Quote => '<blockquote class="aom-quote">' . $this->content($node->children) . '</blockquote>',
 			$node instanceof Center => '<div class="aom-center">' . $this->content($node->children) . '</div>',
 			$node instanceof Right => '<div class="aom-right">' . $this->content($node->children) . '</div>',
 			// The stylesheet keeps spaces and line breaks: .aom-pre { white-space: pre-wrap }

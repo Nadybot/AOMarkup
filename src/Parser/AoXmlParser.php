@@ -25,6 +25,7 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
+	Quote,
 	ItemLink,
 	Keep,
 	LineBreak,
@@ -68,7 +69,7 @@ final class AoXmlParser implements Importer {
 
 	/** Elements that start on their own line */
 	private const BLOCK = [
-		'section', 'dl', 'dt', 'dd', 'table', 'tr', 'th', 'td', 'ul', 'ol', 'li', 'indent',
+		'section', 'dl', 'dt', 'dd', 'table', 'tr', 'th', 'td', 'ul', 'ol', 'li', 'indent', 'quote',
 		'h1', 'h2', 'center', 'right', 'pre', 'hr', 'pagebreak', 'keep', 'repeat', 'footer', 'window',
 	];
 
@@ -269,6 +270,7 @@ final class AoXmlParser implements Importer {
 			'table' => [$this->table($element)],
 			'ul', 'ol' => [$this->list($element)],
 			'indent' => [new Indent(...$this->blocks($element->children))],
+			'quote' => [new Quote(...$this->blocks($element->children))],
 			'center' => [new Center(...$this->blocks($element->children))],
 			'right' => [new Right(...$this->blocks($element->children))],
 			'pre' => $this->preformatted($element),

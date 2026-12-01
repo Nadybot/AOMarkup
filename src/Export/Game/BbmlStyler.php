@@ -19,4 +19,9 @@ final class BbmlStyler implements GameStyler {
 	public function indent(): string {
 		return '<tab>';
 	}
+
+	/** A raw colour: the receiving bot has no theme colour for it */
+	public function quoteBar(): string {
+		return '<grey>|<end>';
+	}
 }

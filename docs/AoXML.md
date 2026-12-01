@@ -51,6 +51,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<ul>`, `<ol>` | `start`? (ol) | Unordered and ordered lists. Lists can be nested. |
 | `<li>` | `icon`? | A list item. `icon` is an image reference (`rdb:12345`, `tdb:GFX_…`). |
 | `<indent>` | | Indent its content by one level. |
+| `<quote>` | | A set-off quote or sample (e.g. a preview of a window), not just layout: every target marks each line of it. Game (AOML/BBML): a bar `\|` and a space in front of every rendered line, empty lines included (just the bar); nested content keeps its indentation after the bar. The bar has the theme's `quoteColor()` in AOML (default grey `#C3C3C3`) and `<grey>` in BBML. Plain text: `\| `, ANSI the same in `quoteColor()`. Discord: `> ` in front of every line (Discord does not nest quotes, so a quote in a quote is one level there; elsewhere it gets two bars). HTML: `<blockquote class="aom-quote">`. The `Paginator` splits it between its lines like `<indent>`; every part keeps its bars. |
 | `<h1>`, `<h2>` | | Headings. |
 | `<center>` | | Centered content. |
 | `<right>` | | Right-aligned content. |

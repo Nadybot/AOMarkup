@@ -11,6 +11,7 @@ use AO\Markup\Node\{
 	Footer,
 	Fragment,
 	Indent,
+	Quote,
 	Keep,
 	LineBreak,
 	ListBlock,
@@ -288,6 +289,12 @@ final class Paginator {
 				self::unwrap($block->children),
 				static fn (Node ...$c): Node => new Indent(...$c),
 				static fn (Node ...$c): Node => new Indent(...$c),
+				$fits
+			),
+			$block instanceof Quote => $this->splitContainer(
+				self::unwrap($block->children),
+				static fn (Node ...$c): Node => new Quote(...$c),
+				static fn (Node ...$c): Node => new Quote(...$c),
 				$fits
 			),
 			$block instanceof Center => $this->splitContainer(

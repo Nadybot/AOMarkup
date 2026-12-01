@@ -40,4 +40,8 @@ class DefaultTheme implements Theme {
 	public function linkColor(): string {
 		return '#219CFF';
 	}
+
+	public function quoteColor(): string {
+		return '#C3C3C3';
+	}
 }

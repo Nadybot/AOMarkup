@@ -11,4 +11,7 @@ interface GameStyler {
 
 	/** One level of indentation */
 	public function indent(): string;
+
+	/** The bar in front of every line of a quote */
+	public function quoteBar(): string;
 }
