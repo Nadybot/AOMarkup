@@ -5,7 +5,7 @@ namespace AO\Markup\Builder;
 use function Safe\{preg_match, preg_match_all, preg_split};
 
 use AO\Markup\Content;
-use AO\Markup\Node\{LineBreak, Node, Paragraph, PopupLink, Text};
+use AO\Markup\Node\{CommandLink, LineBreak, Node, Paragraph, PopupLink, Text};
 use AO\Markup\Parser\{AoXmlParser, TokenType, Tokenizer};
 use AO\Markup\Transform\Tree;
 use AO\Markup\Widget\WidgetRegistry;
@@ -275,6 +275,12 @@ final class Template {
 			}
 			return;
 		}
+		if ($node instanceof CommandLink) {
+			foreach ($node->command as $part) {
+				self::collectSlots($part, false, $slots);
+			}
+			return;
+		}
 		$paragraph = $node instanceof Paragraph;
 		Tree::mapChildren($node, static function (Node $child) use ($paragraph, &$slots): Node {
 			self::collectSlots($child, $paragraph, $slots);
@@ -309,6 +315,14 @@ final class Template {
 			}
 			$blocks = array_map(self::trim(...), $blocks);
 			return array_values(array_filter($blocks, static fn (Node $b): bool => !$b instanceof Paragraph || count($b->children) > 0));
+		}
+		if ($node instanceof CommandLink) {
+			// The command is content too: an item can go into a slot, anything else stays its text
+			$command = [];
+			foreach ($node->command as $part) {
+				array_push($command, ...$this->node($part, false, $args, $context));
+			}
+			return [new CommandLink(CommandLink::commandOf(...$command), $node->label, $node->via, $node->unavailable)];
 		}
 		return [Tree::flatMapChildren(
 			$node,

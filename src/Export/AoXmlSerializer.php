@@ -23,7 +23,6 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
-	Quote,
 	ItemLink,
 	Keep,
 	LineBreak,
@@ -36,6 +35,7 @@ use AO\Markup\Node\{
 	Placeholder,
 	PopupLink,
 	Preformatted,
+	Quote,
 	Repeat,
 	Right,
 	Section,
@@ -333,7 +333,7 @@ final class AoXmlSerializer extends BaseExporter {
 			$node instanceof CharLink => count($node->children) === 0
 				? $this->element('char', [], self::escape($node->name))
 				: $this->element('char', ['name' => $node->name], $content($node)),
-			$node instanceof CommandLink => $this->command($node, $content($node)),
+			$node instanceof CommandLink => $this->command($node, $this->inlineRaw($node->command, $depth)),
 			$node instanceof ClientCommandLink => count($node->children) === 0
 				? $this->element('client', [], self::escape($node->command))
 				: $this->element('client', ['command' => $node->command], $content($node)),
@@ -357,16 +357,14 @@ final class AoXmlSerializer extends BaseExporter {
 		};
 	}
 
-	private function command(CommandLink $link, string $content): string {
+	private function command(CommandLink $link, string $command): string {
 		$attributes = [
-			'show' => $link->show === CommandDisplay::Command ? null : $link->show->value,
+			'label' => is_string($link->label) ? $link->label : null,
+			'show' => $link->label === CommandDisplay::Tell ? $link->label->value : null,
 			'via' => $link->via === CommandChannel::Tell ? null : $link->via->value,
 			'unavailable' => $link->unavailable ? 'true' : null,
 		];
-		if (count($link->children) === 0 && $link->command !== null) {
-			return $this->element('cmd', $attributes, self::escape($link->command));
-		}
-		return $this->element('cmd', ['command' => $link->command, ...$attributes], $content);
+		return $command === '' ? '<cmd' . self::attributes($attributes) . '/>' : $this->element('cmd', $attributes, $command);
 	}
 
 	// ------------------------------------------------------------------

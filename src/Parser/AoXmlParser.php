@@ -26,7 +26,6 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
-	Quote,
 	ItemLink,
 	Keep,
 	LineBreak,
@@ -39,6 +38,7 @@ use AO\Markup\Node\{
 	Placeholder,
 	PopupLink,
 	Preformatted,
+	Quote,
 	Repeat,
 	Right,
 	Section,
@@ -382,6 +382,7 @@ final class AoXmlParser implements Importer {
 	/** A <dl>: every <dt> starts a field, the following <dd>s are its values */
 	private function fieldList(RawElement $element): FieldList {
 		$ddFirst = $this->bool($element, 'dd-first');
+
 		/** @var list<list<Node>> */
 		$names = [];
 
@@ -836,21 +837,62 @@ final class AoXmlParser implements Importer {
 			}
 		}
 		$unavailable = $this->bool($element, 'unavailable');
-		$command = $this->optionalString($element, 'command');
-		if ($command !== null || $unavailable) {
-			$children = $this->content($element, $state);
-			if ($command === null && count($children) === 0) {
-				$this->warn($element->line, '<cmd unavailable> without command or text');
-				return [];
-			}
-			return [new CommandLink($command, $show, $via, $unavailable, ...$children)];
+		$label = $this->optionalString($element, 'label');
+		if ($label !== null && $element->has('show')) {
+			$this->warn($element->line, '<cmd> with label and show, show is ignored');
 		}
-		$command = $this->plainText($element);
-		if ($command === '') {
+		$legacy = $this->optionalString($element, 'command');
+		if ($legacy !== null) {
+			// The old form: the attribute is the command, the content is the label
+			$this->warn($element->line, '<cmd command> is the old form, write <cmd label="…">command</cmd>');
+			$text = trim(\Safe\preg_replace('/\s+/', ' ', $element->textContent()));
+			$command = $legacy === '' ? [] : [new Text($legacy)];
+			$label ??= $text === '' ? null : $text;
+		} else {
+			$command = $this->commandContent($element, $state);
+		}
+		if (count($command) === 0 && !$unavailable) {
 			$this->warn($element->line, '<cmd> without command');
 			return [];
 		}
-		return [new CommandLink($command, $show, $via)];
+		if (count($command) === 0 && $label === null) {
+			$this->warn($element->line, '<cmd unavailable> without command or label');
+			return [];
+		}
+		return [new CommandLink($command, $label ?? $show, $via, $unavailable)];
+	}
+
+	/**
+	 * The command in <cmd>: text and items, with whitespace collapsed
+	 *
+	 * @return list<Text|ItemLink>
+	 */
+	private function commandContent(RawElement $element, FlowState $state): array {
+		$content = $this->content($element, $state);
+		foreach ($content as $node) {
+			if (!$node instanceof Text && !$node instanceof ItemLink && !$node instanceof LineBreak) {
+				$this->warn($element->line, '<cmd> may only contain text and <item>, keeping only the text of the rest');
+				break;
+			}
+		}
+		$command = [];
+		foreach (CommandLink::commandOf(...$content) as $part) {
+			if ($part instanceof Text) {
+				$text = \Safe\preg_replace('/\s+/', ' ', $part->text);
+				$part = $text === '' ? null : new Text($text);
+			}
+			if ($part !== null) {
+				$command []= $part;
+			}
+		}
+		$last = count($command) - 1;
+		if ($last >= 0 && $command[0] instanceof Text) {
+			$command[0] = new Text(ltrim($command[0]->text));
+		}
+		if ($last >= 0 && $command[$last] instanceof Text) {
+			$command[$last] = new Text(rtrim($command[$last]->text));
+		}
+		return array_values(array_filter($command, static fn (Text|ItemLink $part): bool => !$part instanceof Text || $part->text !== ''));
 	}
 
 	/** @return list<Node> */

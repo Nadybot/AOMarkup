@@ -70,7 +70,8 @@ use AO\Markup\Build as B;
 | `B::color('#RRGGBB', …)` | `<color value>` (an invalid colour gives the content uncoloured) |
 | `B::item(low: …, high: …, ql: …, …)`, `B::nano($id, …)`, `B::skill($id, …)` | game objects; content is the link text |
 | `B::char($name, …)`, `B::waypoint(x: …, y: …, pf: …, …)` | |
-| `B::cmd($command, show: Command, via: Tell, unavailable: false, …)`, `B::client($command, …)`, `B::url($href, …)` | links; without content the link text is generated |
+| `B::cmd($command, $label=null, via: Tell, unavailable: false)` | a bot command; `$command` is a string or content with items (`B::cmd(B::text('wish from ', $name, ' ', B::item(…), ' from Bag'), 'ask')`), other content keeps only its text. `$label` is the link text as plain text, or `CommandDisplay::Tell` for `/tell Bot !…`; without it the link text is `!command` |
+| `B::client($command, …)`, `B::url($href, …)` | links; without content the link text is generated |
 | `B::img('rdb:123')` | `<img/>` (`null`, i.e. nothing, for an invalid reference) |
 | `B::myname()`, `B::myguild()`, `B::symbol()`, `B::var($name)` | placeholders |
 | `B::unavailable()`, `B::param(…)`, `B::optional(…)` | the widgets; `B::syntax('alts ', B::optional(B::param('name')))` |
@@ -207,8 +208,9 @@ $context->reply(B::format($fmt, ...$params));   // an associative array works th
   too. There are no positional slots (`{0}`); positional arguments give a warning and are ignored.
   `format` is the name of the first parameter, so `{format}` cannot be used as a slot.
 - **Slots only in content**, never in attribute values (attribute values are plain text):
-  `<cmd command="ban {name}">` gives a warning and keeps `{name}` as text; pass
-  `B::cmd("ban {$name}")` as an argument instead. A `<popup>` cannot be written in the format
+  `<cmd label="{name}">` gives a warning and keeps `{name}` as text; pass
+  `B::cmd('ban', $name)` as an argument instead. The command of a `<cmd>` is content, so
+  `<cmd label="ask">wish from {name} {item} from Bag</cmd>` takes an item in `{item}`. A `<popup>` cannot be written in the format
   (its window is unknown there); pass `$window->link(…)` as an argument.
 - **Warnings, no exceptions** (PSR-3, like the parser): a slot without an argument becomes
   nothing, an argument without a slot is ignored, broken AoXML is handled like in the parser.

@@ -256,28 +256,95 @@ final class AoXmlParserTest extends TestCase {
 		$this->assertTree(
 			<<<'TREE'
 				Paragraph
-				  CommandLink command="help syntax"
+				  CommandLink
+				    .command
+				      Text "help syntax"
 				  Text " "
-				  CommandLink command="aggdef 1 2 3" show=tell
+				  CommandLink label=tell
+				    .command
+				      Text "aggdef 1 2 3"
 				  Text " "
-				  CommandLink command="help"
-				    Text "Help"
+				  CommandLink label="Help"
+				    .command
+				      Text "help"
 				TREE,
-			'<cmd>help  syntax</cmd> <cmd show="tell">aggdef 1 2 3</cmd> <cmd command="help">Help</cmd>'
+			'<cmd>help  syntax</cmd> <cmd show="tell">aggdef 1 2 3</cmd> <cmd label="Help">help</cmd>'
 		);
 		$this->assertNoWarnings();
+	}
+
+	public function testCommandsWithItems(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Paragraph
+				  CommandLink label="ask"
+				    .command
+				      Text "wish from Nady "
+				      ItemLink lowId=160656 highId=160657 ql=250
+				        Text "Turquoise Organic Combat Suit"
+				      Text " from Bag"
+				TREE,
+			"<cmd label=\"ask\">\n\twish from Nady\n\t<item id=\"160656/160657\" ql=\"250\">Turquoise Organic Combat Suit</item> from Bag\n</cmd>"
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testOtherMarkupInACommandIsText(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Paragraph
+				  CommandLink
+				    .command
+				      Text "say hi there"
+				TREE,
+			'<cmd>say <strong>hi</strong> there</cmd>'
+		);
+		$this->assertWarning('<cmd> may only contain text and <item>');
+	}
+
+	public function testLabelWinsOverShow(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Paragraph
+				  CommandLink label="Help"
+				    .command
+				      Text "help"
+				TREE,
+			'<cmd show="tell" label="Help">help</cmd>'
+		);
+		$this->assertWarning('<cmd> with label and show, show is ignored');
+	}
+
+	public function testTheOldCommandAttribute(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Paragraph
+				  CommandLink label="Help"
+				    .command
+				      Text "help"
+				  Text " "
+				  CommandLink label="[ON]" unavailable=true
+				    .command
+				      Text "a on"
+				TREE,
+			'<cmd command="help"><strong>Help</strong></cmd> <cmd command="a on" unavailable="true">[ON]</cmd>'
+		);
+		$this->assertWarning('<cmd command> is the old form, write <cmd label="…">command</cmd>');
 	}
 
 	public function testCommandChannels(): void {
 		$this->assertTree(
 			<<<'TREE'
 				Paragraph
-				  CommandLink command="demo" via=priv
+				  CommandLink via=priv
+				    .command
+				      Text "demo"
 				  Text " "
-				  CommandLink command="demo" via=org
-				    Text "Demo"
+				  CommandLink label="Demo" via=org
+				    .command
+				      Text "demo"
 				TREE,
-			'<cmd via="priv">demo</cmd> <cmd via="org" command="demo">Demo</cmd>'
+			'<cmd via="priv">demo</cmd> <cmd via="org" label="Demo">demo</cmd>'
 		);
 		$this->parse('<cmd via="raid">x</cmd>');
 		$this->assertWarning('Invalid via="raid"');
@@ -287,17 +354,20 @@ final class AoXmlParserTest extends TestCase {
 		$this->assertTree(
 			<<<'TREE'
 				Paragraph
-				  CommandLink command=null unavailable=true
-				    Text "[ON]"
+				  CommandLink label="[ON]" unavailable=true
+				    .command
 				  Text " "
-				  CommandLink command="config a on" unavailable=true
-				    Text "[ON]"
+				  CommandLink label="[ON]" unavailable=true
+				    .command
+				      Text "config a on"
 				TREE,
-			'<cmd unavailable="true">[ON]</cmd> <cmd command="config a on" unavailable>[ON]</cmd>'
+			'<cmd unavailable="true" label="[ON]"/> <cmd label="[ON]" unavailable>config a on</cmd>'
 		);
 		$this->assertNoWarnings();
 		$this->parse('<cmd unavailable="true"></cmd>');
-		$this->assertWarning('<cmd unavailable> without command or text');
+		$this->assertWarning('<cmd unavailable> without command or label');
+		$this->parse('<cmd label="x"></cmd>');
+		$this->assertWarning('<cmd> without command');
 	}
 
 	public function testClientCommands(): void {

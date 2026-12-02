@@ -4,7 +4,7 @@ namespace AO\Markup\Export\Text;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, TextContent, Unavailable};
+use AO\Markup\Export\{Blocks, CommandText, TextContent, Unavailable};
 use AO\Markup\Metric\TextMetric;
 use AO\Markup\Node\{
 	Align,
@@ -12,8 +12,6 @@ use AO\Markup\Node\{
 	CharLink,
 	ClientCommandLink,
 	Color,
-	CommandChannel,
-	CommandDisplay,
 	CommandLink,
 	Container,
 	Emoji,
@@ -24,7 +22,6 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
-	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -34,6 +31,7 @@ use AO\Markup\Node\{
 	Placeholder,
 	PopupLink,
 	Preformatted,
+	Quote,
 	Right,
 	Section,
 	SkillLink,
@@ -460,8 +458,8 @@ final class MonospaceRenderer {
 			$node instanceof NanoLink => $this->styler->link($this->context->links->nanoUrl($node->id), $link, $children($node)),
 			$node instanceof SkillLink => $this->styler->link(null, $link, $children($node)),
 			$node instanceof CharLink => $this->styler->link(null, $link, $children($node, $node->name)),
-			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, $this->commandText($node))),
-			$node instanceof CommandLink => $this->styler->link(null, $link, $children($node, $this->commandText($node))),
+			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($this->commandText($node))),
+			$node instanceof CommandLink => $this->styler->link(null, $link, fn (): string => $this->commandText($node)),
 			$node instanceof ClientCommandLink => $this->styler->link(null, $link, $children($node, $node->command)),
 			$node instanceof WaypointLink => $this->styler->link(null, $link, $children($node, "{$node->x}x{$node->y}")),
 			$node instanceof PopupLink => $this->styler->link(null, $link, $children($node)),
@@ -510,18 +508,9 @@ final class MonospaceRenderer {
 		return isset($hex) ? $this->styler->color($hex, $inner) : $inner();
 	}
 
-	/** The command as the user would type it */
+	/** The link text of a command */
 	private function commandText(CommandLink $node): string {
-		$command = $this->placeholder(PlaceholderProvider::SYMBOL) . $node->command;
-		if ($node->show === CommandDisplay::Command) {
-			return $command;
-		}
-		$bot = $this->placeholder(PlaceholderProvider::MY_NAME);
-		return match ($node->via) {
-			CommandChannel::Tell => "/tell {$bot} {$command}",
-			CommandChannel::Priv => "/g {$bot} {$command}",
-			CommandChannel::Org => "/o {$command}",
-		};
+		return CommandText::label($node, $this->placeholder(...));
 	}
 
 	private function placeholder(string $name): string {

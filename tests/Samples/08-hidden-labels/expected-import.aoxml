@@ -2,10 +2,10 @@
 
 <window id="window1" title="Module Config (4)">
 	<header2>Quick config</header2>
-	Msg Commands [<cmd command="config modules msg on">enable_all</cmd>] [<cmd command="config modules msg off">disable_all</cmd>]
-	Priv Commands [<cmd command="config modules priv on">enable_all</cmd>] [<cmd command="config modules priv off">disable_all</cmd>]
+	Msg Commands [<cmd label="enable_all">config modules msg on</cmd>] [<cmd label="disable_all">config modules msg off</cmd>]
+	Priv Commands [<cmd label="enable_all">config modules priv on</cmd>] [<cmd label="disable_all">config modules priv off</cmd>]
 
-	<cmd unavailable="true">[ON]</cmd> <cmd command="config module admin off">[OFF]</cmd> <cmd command="config module admin">[configure]</cmd> ADMIN_MODULE (Running)
-	<cmd command="config module ban on">[ON]</cmd> <cmd unavailable="true">[OFF]</cmd> <cmd command="config module ban">[configure]</cmd> BAN_MODULE (Disabled)
-	<cmd command="config module discord on">[ON]</cmd> <cmd command="config module discord off">[OFF]</cmd> <cmd command="config module discord">[configure]</cmd> DISCORD_MODULE (Partial)
+	<cmd label="[ON]" unavailable="true"/> <cmd label="[OFF]">config module admin off</cmd> <cmd label="[configure]">config module admin</cmd> ADMIN_MODULE (Running)
+	<cmd label="[ON]">config module ban on</cmd> <cmd label="[OFF]" unavailable="true"/> <cmd label="[configure]">config module ban</cmd> BAN_MODULE (Disabled)
+	<cmd label="[ON]">config module discord on</cmd> <cmd label="[OFF]">config module discord off</cmd> <cmd label="[configure]">config module discord</cmd> DISCORD_MODULE (Partial)
 </window>

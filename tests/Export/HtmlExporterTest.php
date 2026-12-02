@@ -69,11 +69,11 @@ final class HtmlExporterTest extends TestCase {
 			. "<section class=\"aom-window aom-literal\" id=\"aom-w\">\n<div class=\"aom-pre\">T\n\n  x</div>\n</section>",
 		];
 		yield 'a black label keeps its width' => [
-			'<black>[ON]</black> <cmd command="a">[OFF]</cmd>',
+			'<black>[ON]</black> <cmd label="[OFF]">a</cmd>',
 			'<div class="aom-message"><span class="aom-black">[ON]</span> <a class="aom-cmd" data-cmd="a">[OFF]</a></div>',
 		];
 		yield 'an unavailable command is invisible and keeps its width' => [
-			'<cmd unavailable="true">[ON]</cmd> <cmd command="a" unavailable="true"/>',
+			'<cmd label="[ON]" unavailable="true"/> <cmd unavailable="true">a</cmd>',
 			'<div class="aom-message"><span class="aom-black">[ON]</span> <span class="aom-black">!a</span></div>',
 		];
 	}

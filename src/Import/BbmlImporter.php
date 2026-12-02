@@ -2,7 +2,7 @@
 
 namespace AO\Markup\Import;
 
-use function Safe\{preg_match, preg_replace};
+use function Safe\{preg_match, preg_match_all, preg_replace};
 
 use AO\Markup\Context\{ArrayPlaceholderProvider, PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
@@ -653,7 +653,7 @@ final class BbmlImporter implements Importer {
 				|| self::matches('#^\[[^[\]]+\]$#u', trim($children[0]->text)) === null) {
 			return new Style(StyleName::Black, ...$children);
 		}
-		return new CommandLink(null, CommandDisplay::Command, CommandChannel::Tell, true, $children[0]);
+		return new CommandLink([], $children[0]->text, CommandChannel::Tell, true);
 	}
 
 	private function image(string $src): ?Image {
@@ -717,13 +717,13 @@ final class BbmlImporter implements Importer {
 	private function chatCommand(string $command, array $children, string $label, string $text): Node {
 		[$command, $label] = $this->withPlaceholders($command, $label);
 		if (($m = self::matches('#^/tell <myname> (?:<symbol>)?(.+)$#', $command)) !== null) {
-			return self::botCommand($m[1], CommandChannel::Tell, "/tell <myname> <symbol>{$m[1]}", $children, $label);
+			return $this->botCommand($m[1], CommandChannel::Tell, '/tell <myname> <symbol>', $children, $label, $text);
 		}
 		if (($m = self::matches('#^/g <myname> (?:<symbol>)?(.+)$#', $command)) !== null) {
-			return self::botCommand($m[1], CommandChannel::Priv, "/g <myname> <symbol>{$m[1]}", $children, $label);
+			return $this->botCommand($m[1], CommandChannel::Priv, '/g <myname> <symbol>', $children, $label, $text);
 		}
 		if (($m = self::matches('#^/o <symbol>(.+)$#', $command)) !== null) {
-			return self::botCommand($m[1], CommandChannel::Org, "/o <symbol>{$m[1]}", $children, $label);
+			return $this->botCommand($m[1], CommandChannel::Org, '/o <symbol>', $children, $label, $text);
 		}
 		if (($m = self::matches('#^/start (\S+)$#', $command)) !== null) {
 			return new UrlLink($m[1], ...($text === $m[1] ? [] : $children));
@@ -765,14 +765,58 @@ final class BbmlImporter implements Importer {
 	/**
 	 * A bot command; the link text is left out if it is what <cmd> would show anyway
 	 *
-	 * @param list<Node> $children
+	 * @param string     $prefix   How the command is sent, "/tell <myname> <symbol>"
+	 * @param list<Node> $children The link text
+	 * @param string     $label    The link text with placeholders as "<name>"
+	 * @param string     $text     The link text, trimmed
 	 */
-	private static function botCommand(string $command, CommandChannel $via, string $asTyped, array $children, string $label): CommandLink {
-		return match ($label) {
-			"<symbol>{$command}" => new CommandLink($command, CommandDisplay::Command, $via),
-			$asTyped => new CommandLink($command, CommandDisplay::Tell, $via),
-			default => new CommandLink($command, CommandDisplay::Command, $via, false, ...$children),
-		};
+	private function botCommand(string $command, CommandChannel $via, string $prefix, array $children, string $label, string $text): CommandLink {
+		$link = new CommandLink(self::commandParts($command), CommandDisplay::Command, $via);
+		if ($label === "<symbol>{$link->text()}") {
+			return $link;
+		}
+		if ($label === $prefix . $link->text()) {
+			return new CommandLink($link->command, CommandDisplay::Tell, $via);
+		}
+		if (self::hasImage($children)) {
+			$this->logger->warning('BBML: the text of a command link is plain text, the image in it is dropped');
+		}
+		return new CommandLink($link->command, $text, $via);
+	}
+
+	/**
+	 * The parts of a bot command: an item dragged into it is an item link, the rest is text
+	 *
+	 * @return list<Text|ItemLink>
+	 */
+	private static function commandParts(string $command): array {
+		$pattern = '#<a\s+href\s*=\s*(["\']?)itemref://(\d+)/(\d+)/(\d+)\1\s*>(.*?)</a>#is';
+		$parts = [];
+		$offset = 0;
+		preg_match_all($pattern, $command, $matches, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE);
+		foreach ($matches as $match) {
+			[$whole, $start] = $match[0];
+			if ($start > $offset) {
+				$parts []= new Text(substr($command, $offset, $start - $offset));
+			}
+			$name = $match[5][0];
+			$parts []= new ItemLink((int)$match[2][0], (int)$match[3][0], (int)$match[4][0], ...($name === '' ? [] : [new Text($name)]));
+			$offset = $start + strlen($whole);
+		}
+		if ($offset < strlen($command)) {
+			$parts []= new Text(substr($command, $offset));
+		}
+		return $parts;
+	}
+
+	/** @param list<Node> $nodes */
+	private static function hasImage(array $nodes): bool {
+		foreach ($nodes as $node) {
+			if ($node instanceof Image || ($node instanceof Container && self::hasImage($node->children))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** @param list<Node> $children */
@@ -912,7 +956,6 @@ final class BbmlImporter implements Importer {
 			$node instanceof NanoLink => new NanoLink($node->id, ...$children),
 			$node instanceof SkillLink => new SkillLink($node->id, ...$children),
 			$node instanceof CharLink => new CharLink($node->name, ...$children),
-			$node instanceof CommandLink => new CommandLink($node->command, $node->show, $node->via, $node->unavailable, ...$children),
 			$node instanceof ClientCommandLink => new ClientCommandLink($node->command, ...$children),
 			$node instanceof UrlLink => new UrlLink($node->href, ...$children),
 			$node instanceof WaypointLink => new WaypointLink($node->x, $node->y, $node->playfield, ...$children),

@@ -7,7 +7,7 @@ use AO\Markup\Builder\InlineBuilder;
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Document;
 use AO\Markup\Export\AoXmlSerializer;
-use AO\Markup\Node\{CommandChannel, CommandDisplay, Fragment, StyleName, Text};
+use AO\Markup\Node\{CommandChannel, Fragment, StyleName, Text};
 use AO\Markup\Tests\Support\TreeDump;
 use AO\Markup\Widget\Builtin\Slider;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -142,7 +142,7 @@ final class BuildTest extends TestCase {
 		$this->assertSame(
 			'<item id="1" ql="1">a</item> <item id="1/2" ql="3">b</item> <nano id="5">c</nano> <skill id="6">d</skill> '
 			. '<char>Nady</char> <char name="Nady">e</char> <waypoint x="1" y="2" pf="585">f</waypoint> '
-			. '<cmd>help</cmd> <cmd command="help" show="tell" via="priv">g</cmd> <cmd command="a on" unavailable="true">[ON]</cmd> '
+			. '<cmd>help</cmd> <cmd label="g" via="priv">help</cmd> <cmd label="[ON]" unavailable="true">a on</cmd> '
 			. '<client>/assist Nady</client> <client command="/macro">h</client> <url href="https://x.org">i</url> '
 			. '<img src="rdb:12"/><img src="tdb:GFX_X"/> <myname/><myguild/><symbol/><var name="x"/><br/>',
 			self::inline(B::text(
@@ -162,7 +162,7 @@ final class BuildTest extends TestCase {
 				' ',
 				B::cmd('help'),
 				' ',
-				B::cmd('help', 'g', show: CommandDisplay::Tell, via: CommandChannel::Priv),
+				B::cmd('help', 'g', via: CommandChannel::Priv),
 				' ',
 				B::cmd('a on', '[ON]', unavailable: true),
 				' ',

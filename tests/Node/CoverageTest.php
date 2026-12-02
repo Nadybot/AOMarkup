@@ -85,7 +85,7 @@ final class CoverageTest extends TestCase {
 			NanoLink::class => new NanoLink(1, $text()),
 			SkillLink::class => new SkillLink(1, $text()),
 			CharLink::class => new CharLink('Nady', $text()),
-			CommandLink::class => new CommandLink('help', children: $text()),
+			CommandLink::class => new CommandLink([new Text('help '), new ItemLink(1, 2, 3, $text())], 'x'),
 			ClientCommandLink::class => new ClientCommandLink('/assist Nady', $text()),
 			WaypointLink::class => new WaypointLink(1, 2, 3, $text()),
 			UrlLink::class => new UrlLink('https://x.org', $text()),
@@ -182,7 +182,7 @@ final class CoverageTest extends TestCase {
 				return Tree::mapChildren($n, $map);
 			};
 			$mapped = Tree::mapChildren($node, $map);
-			$hasText = !in_array($class, [Text::class, LineBreak::class, Image::class, Placeholder::class, Emoji::class, HorizontalRule::class, PageBreak::class], true);
+			$hasText = !in_array($class, [Text::class, LineBreak::class, Image::class, Placeholder::class, Emoji::class, CommandLink::class, HorizontalRule::class, PageBreak::class], true);
 			if ($hasText && (!$found || $mapped === $node)) {
 				$unreached []= $class;
 			}

@@ -27,13 +27,13 @@ final class GameExporterTest extends TestCase {
 			. " <a href='chatcmd:///assist Nady'>/assist Nady</a>",
 		];
 		yield 'commands' => [
-			'<cmd command="o&apos;neil">x</cmd> <cmd via="priv">a</cmd> <cmd via="org" show="tell">b</cmd>',
+			'<cmd label="x">o&apos;neil</cmd> <cmd via="priv">a</cmd> <cmd via="org" show="tell">b</cmd>',
 			"<a href='chatcmd:///tell Bot !o&#39;neil'>x</a> <a href='chatcmd:///g Bot !a'>!a</a>"
 			. " <a href='chatcmd:///o !b'>/o !b</a>",
 		];
 		yield 'bot commands are escaped like typed text' => [
-			'<cmd command="settings save error_format &lt;red&gt;{message}&lt;/red&gt;">select</cmd>'
-			. ' <cmd via="priv" command="say a &amp; &quot;b&quot;">x</cmd> <cmd via="org">say &lt;b&gt;</cmd>',
+			'<cmd label="select">settings save error_format &lt;red&gt;{message}&lt;/red&gt;</cmd>'
+			. ' <cmd label="x" via="priv">say a &amp; &quot;b&quot;</cmd> <cmd via="org">say &lt;b&gt;</cmd>',
 			"<a href='chatcmd:///tell Bot !settings save error_format &lt;red&gt;{message}&lt;/red&gt;'>select</a>"
 			. " <a href='chatcmd:///g Bot !say a &amp; &quot;b&quot;'>x</a> <a href='chatcmd:///o !say &lt;b&gt;'>!say &lt;b&gt;</a>",
 		];
@@ -74,7 +74,7 @@ final class GameExporterTest extends TestCase {
 			"1. a\n2. b\n    c\n\n<img src=tdb://id:GFX_GUI_FRIENDLIST_SPLITTER>\n\n<center>x</center>",
 		];
 		yield 'entries separated by page breaks stay on their own lines' => [
-			'<popup window="w">T</popup><window id="w" title="T"><cmd command="a">C1</cmd>1<pagebreak/><cmd command="b">C2</cmd>2<pagebreak/><cmd command="c">C3</cmd>3</window>',
+			'<popup window="w">T</popup><window id="w" title="T"><cmd label="C1">a</cmd>1<pagebreak/><cmd label="C2">b</cmd>2<pagebreak/><cmd label="C3">c</cmd>3</window>',
 			"<a href=\"text://<font color=#89D2E8><font color=#FFFF00>T</font>\n\n"
 			. "<a href='chatcmd:///tell Bot !a'>C1</a>1\n"
 			. "<a href='chatcmd:///tell Bot !b'>C2</a>2\n"
@@ -94,17 +94,17 @@ final class GameExporterTest extends TestCase {
 	public function testBbmlEscapesBotCommands(): void {
 		$this->assertSame(
 			"<a href='chatcmd:///tell Bot !settings save f &lt;red&gt;x&lt;/red&gt;'>select</a>",
-			self::export(new BbmlExporter(), '<cmd command="settings save f &lt;red&gt;x&lt;/red&gt;">select</cmd>')
+			self::export(new BbmlExporter(), '<cmd label="select">settings save f &lt;red&gt;x&lt;/red&gt;</cmd>')
 		);
 	}
 
 	/** The importer decodes the href, so an escaped bot command comes back raw */
 	public function testEscapedBotCommandsImportBack(): void {
-		$input = '<cmd command="settings save f &lt;red&gt;x&lt;/red&gt; &amp; it&apos;s &quot;q&quot;">select</cmd>';
+		$input = '<cmd label="select">settings save f &lt;red&gt;x&lt;/red&gt; &amp; it&apos;s &quot;q&quot;</cmd>';
 		$aoml = self::export(new AomlExporter(), $input);
 		$document = (new BbmlImporter(TestLogger::create(), botName: 'Bot', symbol: '!'))->import($aoml);
 		$this->assertSame(
-			"<cmd command=\"settings save f &lt;red&gt;x&lt;/red&gt; &amp; it's &quot;q&quot;\">select</cmd>\n",
+			"<cmd label=\"select\">settings save f &lt;red&gt;x&lt;/red&gt; &amp; it's \"q\"</cmd>\n",
 			(new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])))
 		);
 	}
@@ -131,7 +131,7 @@ final class GameExporterTest extends TestCase {
 			. "<a href='chatcmd:///tell Bot !c'>C3</a>3\">T</a>",
 			self::export(
 				new BbmlExporter(),
-				'<popup window="w">T</popup><window id="w" title="T"><cmd command="a">C1</cmd>1<pagebreak/><cmd command="b">C2</cmd>2<pagebreak/><cmd command="c">C3</cmd>3</window>'
+				'<popup window="w">T</popup><window id="w" title="T"><cmd label="C1">a</cmd>1<pagebreak/><cmd label="C2">b</cmd>2<pagebreak/><cmd label="C3">c</cmd>3</window>'
 			)
 		);
 	}
@@ -141,20 +141,20 @@ final class GameExporterTest extends TestCase {
 			"<header2>A<end>\n\n<black>[ON]<end> <a href='chatcmd:///tell Bot !config a'>[OFF]</a>",
 			self::export(
 				new BbmlExporter(),
-				'<h2>A</h2><black>[ON]</black> <cmd command="config a">[OFF]</cmd>'
+				'<h2>A</h2><black>[ON]</black> <cmd label="[OFF]">config a</cmd>'
 			)
 		);
 		$this->assertSame(
 			"<font color=#FCA712>A</font>\n\n<font color=#000000>[ON]</font> <a href='chatcmd:///tell Bot !config a'>[OFF]</a>",
 			self::export(
 				new AomlExporter(),
-				'<h2>A</h2><black>[ON]</black> <cmd command="config a">[OFF]</cmd>'
+				'<h2>A</h2><black>[ON]</black> <cmd label="[OFF]">config a</cmd>'
 			)
 		);
 	}
 
 	public function testUnavailableCommandsAreBlackText(): void {
-		$input = '<cmd unavailable="true">[ON]</cmd> <cmd command="config a on" unavailable="true">[ON]</cmd> <cmd command="config a off">[OFF]</cmd>';
+		$input = '<cmd label="[ON]" unavailable="true"/> <cmd label="[ON]" unavailable="true">config a on</cmd> <cmd label="[OFF]">config a off</cmd>';
 		$this->assertSame(
 			"<black>[ON]<end> <black>[ON]<end> <a href='chatcmd:///tell Bot !config a off'>[OFF]</a>",
 			self::export(new BbmlExporter(), $input)

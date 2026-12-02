@@ -26,12 +26,12 @@ final class BbmlImporterTest extends TestCase {
 		];
 		yield 'a bracketed black label is an unavailable command' => [
 			'<black>[ON]<end> <font color=#000000>[OFF]</font> x',
-			"<cmd unavailable=\"true\">[ON]</cmd> <cmd unavailable=\"true\">[OFF]</cmd> x\n",
+			"<cmd label=\"[ON]\" unavailable=\"true\"/> <cmd label=\"[OFF]\" unavailable=\"true\"/> x\n",
 			[],
 		];
 		yield 'structured: a bracketed black label is an unavailable command, other black is padding' => [
 			'<black>[ON]<end> <font color=#000000>[OFF]</font> <black>00<end>1 <black>[a][b]<end>2 <black>[ <highlight>x<end> ]<end>3',
-			"<cmd unavailable=\"true\">[ON]</cmd> <cmd unavailable=\"true\">[OFF]</cmd> 1 2 3\n",
+			"<cmd label=\"[ON]\" unavailable=\"true\"/> <cmd label=\"[OFF]\" unavailable=\"true\"/> 1 2 3\n",
 			[],
 			Fidelity::Structured,
 		];
@@ -74,7 +74,7 @@ final class BbmlImporterTest extends TestCase {
 		];
 		yield 'an unclosed black label is an unavailable command' => [
 			'<black>[ON]<end>',
-			"<cmd unavailable=\"true\">[ON]</cmd>\n",
+			"<cmd label=\"[ON]\" unavailable=\"true\"/>\n",
 			[],
 		];
 		yield 'header colours inside a line stay colour styles' => [
@@ -111,7 +111,7 @@ final class BbmlImporterTest extends TestCase {
 			. " <a href='chatcmd:///g <myname> <symbol>join'>join</a> <a href='chatcmd:///o <symbol>online'><symbol>online</a>"
 			. " <a href='chatcmd:///assist Nady'>/assist Nady</a> <a href='foo://bar'>F</a>",
 			'<char>Nady</char> <char name="Nady">she</char> <nano id="123">N</nano> <waypoint x="10" y="20" pf="585">W</waypoint>'
-			. ' <url href="https://x.org">X</url> <cmd command="join" via="priv">join</cmd> <cmd via="org">online</cmd>'
+			. ' <url href="https://x.org">X</url> <cmd label="join" via="priv">join</cmd> <cmd via="org">online</cmd>'
 			. " <client>/assist Nady</client> F\n",
 			['BBML: unknown link target "foo://bar", only the link text is kept'],
 		];
@@ -156,7 +156,7 @@ final class BbmlImporterTest extends TestCase {
 		yield 'entity-quoted attribute values' => [
 			"<a href=&#39;itemref://160656/160657/0&#39;>Turquoise Organic Combat Suit</a> "
 				. '<a href=&quot;chatcmd:///tell <myname> help&quot;>help</a> <font color=&#39;#123456&#39;>c</font>',
-			"<item id=\"160656/160657\" ql=\"0\">Turquoise Organic Combat Suit</item> <cmd command=\"help\">help</cmd> <color value=\"#123456\">c</color>\n",
+			"<item id=\"160656/160657\" ql=\"0\">Turquoise Organic Combat Suit</item> <cmd label=\"help\">help</cmd> <color value=\"#123456\">c</color>\n",
 			[],
 		];
 		yield 'a style spanning a page break' => [

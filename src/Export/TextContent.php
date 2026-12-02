@@ -4,7 +4,7 @@ namespace AO\Markup\Export;
 
 use function Safe\preg_match;
 
-use AO\Markup\Node\{Container, Emoji, LineBreak, Node, Text};
+use AO\Markup\Node\{CommandLink, Container, Emoji, LineBreak, Node, Text};
 
 /** The plain text of inline content, as far as it is known before rendering */
 final class TextContent {
@@ -15,6 +15,7 @@ final class TextContent {
 				$node instanceof Text => $node->text,
 				$node instanceof LineBreak => "\n",
 				$node instanceof Emoji => $node->emoji,
+				$node instanceof CommandLink => is_string($node->label) ? $node->label : $node->text(),
 				$node instanceof Container => self::of(...$node->children),
 				default => '',
 			};

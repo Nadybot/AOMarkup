@@ -37,6 +37,9 @@ Read first: `docs/AoXML.md`, `docs/Architecture.md`, `tests/Samples/README.md`, 
   the header2 colour, so a line that is only `<header2>…<end>` imports as `<h2>` (same for h1).
 - Attribute values are always plain text; placeholders only exist as elements in content.
   Bot commands through a channel use `<cmd via="priv|org">`.
+- `<cmd>`: the content is the command, text and `<item>`s (an item is dragged into the chat,
+  never typed); `label` is the link text, plain text. In game links the command text is escaped
+  like typed text (a link sends its href exactly as written), an item stays an item link.
 - Windows are defined at the top level (`<window id title>`) and opened with
   `<popup window="id">link text</popup>` from the message only. No nesting, no window names.
   In the tree they are `Document::$windows`, like the format Nadybot sends to its web client.
@@ -72,7 +75,7 @@ Read first: `docs/AoXML.md`, `docs/Architecture.md`, `tests/Samples/README.md`, 
 - The slider bar uses the narrowest of `|` and `l` in the target metric: `l` in the AO font
   (4 px, looks much better than `|`), `|` in monospace.
 - A command that is not available in the current state (`[ON]` when already on) is
-  `<cmd unavailable="true">[ON]</cmd>` (`command` optional): no link, rendered like `<black>`
+  `<cmd unavailable="true" label="[ON]"/>` (command optional): no link, rendered like `<black>`
   (invisible, keeps its width). `BbmlImporter` recognises it as a black run of exactly one
   bracketed label (`<black>[ON]<end>`); other black text is padding, kept as `<black>` in a
   `<pre>` (dropped by `Fidelity::Structured`).

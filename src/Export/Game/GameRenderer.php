@@ -6,7 +6,7 @@ use function Safe\preg_replace;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, TextContent, Unavailable};
+use AO\Markup\Export\{Blocks, CommandText, TextContent, Unavailable};
 use AO\Markup\Metric\TextMetric;
 use AO\Markup\Node\{
 	Align,
@@ -14,8 +14,6 @@ use AO\Markup\Node\{
 	CharLink,
 	ClientCommandLink,
 	Color,
-	CommandChannel,
-	CommandDisplay,
 	CommandLink,
 	Container,
 	Emoji,
@@ -27,7 +25,6 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
-	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -37,6 +34,7 @@ use AO\Markup\Node\{
 	Placeholder,
 	PopupLink,
 	Preformatted,
+	Quote,
 	Right,
 	Section,
 	SkillLink,
@@ -512,11 +510,8 @@ final class GameRenderer {
 			$node instanceof NanoLink => self::link("itemid://53019/{$node->id}", $children($node)),
 			$node instanceof SkillLink => self::link("skillid://{$node->id}", $children($node)),
 			$node instanceof CharLink => self::link("user://{$node->name}", $children($node, $node->name)),
-			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, $this->commandText($node))),
-			$node instanceof CommandLink => self::link(
-				'chatcmd://' . $this->chatCommand($node, escape: true),
-				$children($node, $this->commandText($node))
-			),
+			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($this->commandLabel($node))),
+			$node instanceof CommandLink => self::link('chatcmd://' . $this->chatCommand($node), self::escape($this->commandLabel($node))),
 			$node instanceof ClientCommandLink => self::link("chatcmd://{$node->command}", $children($node, $node->command)),
 			$node instanceof WaypointLink => self::link(
 				"chatcmd:///waypoint {$node->x} {$node->y} {$node->playfield}",
@@ -562,30 +557,31 @@ final class GameRenderer {
 	}
 
 	/**
-	 * The chat command that sends $node to the bot
+	 * The chat command that sends $node to the bot, as it goes into the link
 	 *
-	 * @param bool $escape Escape the bot command (& < > " ') like the client escapes typed
-	 *                     text: a chatcmd link sends its href as written, so the bot gets
-	 *                     the same command whether it was typed or clicked
+	 * A chatcmd link sends its href exactly as written, so the text of the command is escaped
+	 * (& < > " \') like the client escapes typed text: the bot gets the same command whether it
+	 * was typed or clicked. An item is dragged into the chat, never typed, so it stays an item
+	 * link, without quotes so that it fits into href=\'…\'.
 	 */
-	private function chatCommand(CommandLink $node, bool $escape=false): string {
-		$command = $this->placeholder(PlaceholderProvider::SYMBOL) . $node->command;
-		if ($escape) {
-			$command = strtr($command, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;', "'" => '&#39;']);
+	private function chatCommand(CommandLink $node): string {
+		$command = self::typed($this->placeholder(PlaceholderProvider::SYMBOL));
+		foreach ($node->command as $part) {
+			$command .= $part instanceof ItemLink
+				? "<a href=itemref://{$part->lowId}/{$part->highId}/{$part->ql}>" . self::typed(CommandLink::itemName($part)) . '</a>'
+				: self::typed($part->text);
 		}
-		$bot = $this->placeholder(PlaceholderProvider::MY_NAME);
-		return match ($node->via) {
-			CommandChannel::Tell => "/tell {$bot} {$command}",
-			CommandChannel::Priv => "/g {$bot} {$command}",
-			CommandChannel::Org => "/o {$command}",
-		};
+		return CommandText::channel($node->via, $command, $this->placeholder(...));
 	}
 
-	/** The command as the user would type it */
-	private function commandText(CommandLink $node): string {
-		return $node->show === CommandDisplay::Command
-			? $this->placeholder(PlaceholderProvider::SYMBOL) . $node->command
-			: $this->chatCommand($node);
+	/** Text as the client sends it when it is typed */
+	private static function typed(string $text): string {
+		return strtr($text, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;', "'" => '&#39;']);
+	}
+
+	/** The link text of a command, not escaped */
+	private function commandLabel(CommandLink $node): string {
+		return CommandText::label($node, $this->placeholder(...));
 	}
 
 	private static function link(string $href, string $text): string {

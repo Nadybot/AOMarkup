@@ -78,14 +78,14 @@ final class DiscordExporterTest extends TestCase {
 	public function testABlackLabelIsOmitted(): void {
 		$this->assertSame(
 			['content' => ' `[OFF]`'],
-			self::export('<black>[ON]</black> <cmd command="a">[OFF]</cmd>')
+			self::export('<black>[ON]</black> <cmd label="[OFF]">a</cmd>')
 		);
 	}
 
 	public function testAnUnavailableCommandIsOmitted(): void {
 		$this->assertSame(
 			['content' => ' `[OFF]`'],
-			self::export('<cmd command="a on" unavailable="true">[ON]</cmd> <cmd command="a">[OFF]</cmd>')
+			self::export('<cmd label="[ON]" unavailable="true">a on</cmd> <cmd label="[OFF]">a</cmd>')
 		);
 	}
 

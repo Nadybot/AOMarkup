@@ -48,7 +48,7 @@ final class AoXmlSerializerTest extends TestCase {
 		yield 'items' => ['<item id="1/2" ql="3">x</item> <item id="5" ql="1">y</item>'];
 		yield 'nano and skill' => ['<nano id="12">n</nano> <skill id="51">s</skill>'];
 		yield 'chars' => ['<char>Nady</char> <char name="Nady">she</char>'];
-		yield 'commands' => ['<cmd>help</cmd> <cmd show="tell" via="priv">demo</cmd> <cmd command="help x" via="org">Help</cmd>'];
+		yield 'commands' => ['<cmd>help</cmd> <cmd show="tell" via="priv">demo</cmd> <cmd label="Help" via="org">help x</cmd>'];
 		yield 'client commands' => ['<client>/assist Nady</client> <client command="/macro a /assist a">M</client>'];
 		yield 'waypoint' => ['<waypoint x="1" y="2" pf="585">Camp</waypoint>'];
 		yield 'images' => ['<img src="rdb:123"/> <img src="tdb:GFX_X"/>'];
@@ -58,7 +58,7 @@ final class AoXmlSerializerTest extends TestCase {
 		yield 'table' => ['<table border><tr><th align="right">H</th><th>I</th></tr><tr><td colspan="2">x<br>y</td></tr></table>'];
 		yield 'layout table' => ['<table><tr><td>a</td><td><ul><li>b</li></ul></td></tr></table>'];
 		yield 'lists' => ['<ol start="3"><li icon="rdb:1">a</li><li>b<ul><li>c</li></ul></li></ol>'];
-		yield 'unavailable commands' => ['<cmd unavailable="true">[ON]</cmd> <cmd command="a" via="priv" unavailable="true">[OFF]</cmd>'];
+		yield 'unavailable commands' => ['<cmd label="[ON]" unavailable="true"/> <cmd label="[OFF]" via="priv" unavailable="true">a</cmd>'];
 		yield 'black labels' => ['<black>[ON]</black> [x <black>[OFF]</black> x] <color value="#000000">raw</color> <black>00</black>1'];
 		yield 'blocks' => ['<h1>T</h1><h2>U</h2><hr/><center>c</center><keep>k</keep><repeat>r</repeat><pagebreak/><indent>i</indent>'];
 		yield 'windows' => ['See <popup window="a"><strong>2</strong> bans</popup>.<window id="a" title="A">x<footer>Data by\nAuno</footer></window>'];

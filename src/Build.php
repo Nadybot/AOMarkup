@@ -45,7 +45,6 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
-	Quote,
 	ItemLink,
 	Keep,
 	LineBreak,
@@ -53,8 +52,9 @@ use AO\Markup\Node\{
 	Node,
 	PageBreak,
 	Paragraph,
-	Preformatted,
 	Placeholder,
+	Preformatted,
+	Quote,
 	Repeat,
 	Section,
 	SkillLink,
@@ -528,9 +528,7 @@ final class Build {
 		return self::style(StyleName::Kbd, ...$content);
 	}
 
-	/**
-	 * An error message, or part of one; shown as its content, a bot styles it with a Transformer
-	 */
+	/** An error message, or part of one; shown as its content, a bot styles it with a Transformer */
 	public static function error(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
 		return self::style(StyleName::Error, ...$content);
 	}
@@ -656,20 +654,24 @@ final class Build {
 	}
 
 	/**
-	 * A command for this bot, without prefix; without a label, the link text is generated
+	 * A command for this bot, without prefix: B::cmd('help', 'Help')
 	 *
-	 * An unavailable command is no link: its text is invisible and keeps its width.
+	 * The command is text and items (B::item()); any other content is kept as its text only.
+	 * The label is the link text; without one, the link text is the command as the user
+	 * would type it (CommandDisplay::Command: "!help") or send it (CommandDisplay::Tell:
+	 * "/tell Bot !help"). An unavailable command is no link: its label is invisible and keeps
+	 * its width, and the command may be empty.
 	 */
 	public static function cmd(
-		string $command,
-		null|string|int|float|Stringable|InlineContent $label=null,
-		CommandDisplay $show=CommandDisplay::Command,
+		null|string|int|float|Stringable|InlineContent $command,
+		null|string|int|float|Stringable|CommandDisplay $label=null,
 		CommandChannel $via=CommandChannel::Tell,
 		bool $unavailable=false,
 	): ElementBuilder {
+		$label = $label === null ? CommandDisplay::Command : ($label instanceof CommandDisplay ? $label : (string)$label);
 		return new ElementBuilder(
-			static fn (Node ...$children): array => [new CommandLink($command, $show, $via, $unavailable, ...$children)],
-			$label
+			static fn (Node ...$content): array => [new CommandLink(CommandLink::commandOf(...$content), $label, $via, $unavailable)],
+			$command
 		);
 	}
 

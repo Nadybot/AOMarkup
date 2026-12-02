@@ -6,7 +6,7 @@ use function Safe\preg_replace_callback;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, NativeRenderer, TextContent, Unavailable};
+use AO\Markup\Export\{Blocks, CommandText, NativeRenderer, TextContent};
 use AO\Markup\Export\Text\{MonospaceRenderer, PlainStyler};
 use AO\Markup\Metric\MonospaceMetric;
 use AO\Markup\Node\{
@@ -14,8 +14,6 @@ use AO\Markup\Node\{
 	CharLink,
 	ClientCommandLink,
 	Color,
-	CommandChannel,
-	CommandDisplay,
 	CommandLink,
 	Container,
 	Emoji,
@@ -26,7 +24,6 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
-	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -36,6 +33,7 @@ use AO\Markup\Node\{
 	Placeholder,
 	PopupLink,
 	Preformatted,
+	Quote,
 	Right,
 	Section,
 	SkillLink,
@@ -263,7 +261,7 @@ final class DiscordRenderer {
 				$keep[$j] = false;
 			}
 		}
-		return implode("\n", array_values(array_filter($lines, static fn (int $i): bool => $keep[$i], ARRAY_FILTER_USE_KEY)));
+		return implode("\n", array_values(array_filter($lines, static fn (int $i): bool => $keep[$i], \ARRAY_FILTER_USE_KEY)));
 	}
 
 	private function block(Node $node): string {
@@ -546,8 +544,8 @@ final class DiscordRenderer {
 			$node instanceof SkillLink, $node instanceof PopupLink => $children($node),
 			$node instanceof CharLink => $children($node, $node->name),
 			$node instanceof WaypointLink => $children($node, "{$node->x}x{$node->y}"),
-			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, '')),
-			$node instanceof CommandLink => Markdown::code($plain($node, $this->commandText($node))),
+			$node instanceof CommandLink && $node->unavailable => '',
+			$node instanceof CommandLink => Markdown::code(CommandText::label($node, $this->placeholder(...))),
 			$node instanceof ClientCommandLink => Markdown::code($plain($node, $node->command)),
 			$node instanceof UrlLink => count($node->children) === 0 || TextContent::of(...$node->children) === $node->href
 				? $node->href
@@ -575,20 +573,6 @@ final class DiscordRenderer {
 			StyleName::Kbd => Markdown::code(TextContent::of(...$node->children)),
 			StyleName::Syntax => Markdown::code($this->placeholder(PlaceholderProvider::SYMBOL) . TextContent::of(...$node->children)),
 			default => $inner,
-		};
-	}
-
-	/** The command as the user would type it */
-	private function commandText(CommandLink $node): string {
-		$command = $this->placeholder(PlaceholderProvider::SYMBOL) . $node->command;
-		if ($node->show === CommandDisplay::Command) {
-			return $command;
-		}
-		$bot = $this->placeholder(PlaceholderProvider::MY_NAME);
-		return match ($node->via) {
-			CommandChannel::Tell => "/tell {$bot} {$command}",
-			CommandChannel::Priv => "/g {$bot} {$command}",
-			CommandChannel::Org => "/o {$command}",
 		};
 	}
 

@@ -116,7 +116,8 @@ final class WidgetTest extends TestCase {
 		$this->assertInstanceOf(Paragraph::class, $node);
 		$link = $node->children[5];
 		$this->assertInstanceOf(CommandLink::class, $link);
-		$this->assertSame('settings save x 1', $link->command);
+		$this->assertSame('settings save x 1', $link->text());
+		$this->assertSame('select', $link->label);
 		$this->assertSame(CommandChannel::Priv, $link->via);
 
 		$inline = new Choice('ofabarmor nt', inline: true);
@@ -127,7 +128,8 @@ final class WidgetTest extends TestCase {
 		return match (true) {
 			$node instanceof Text => $node->text,
 			$node instanceof LineBreak => "\n",
-			$node instanceof Style, $node instanceof Paragraph, $node instanceof CommandLink => implode('', array_map(self::plain(...), $node->children)),
+			$node instanceof Style, $node instanceof Paragraph => implode('', array_map(self::plain(...), $node->children)),
+			$node instanceof CommandLink => is_string($node->label) ? $node->label : $node->text(),
 			default => throw new \LogicException($node::class),
 		};
 	}

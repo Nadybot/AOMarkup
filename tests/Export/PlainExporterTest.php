@@ -51,7 +51,7 @@ final class PlainExporterTest extends TestCase {
 			"See X (https://x.org) and https://y.org\n",
 		];
 		yield 'commands' => [
-			'<cmd show="tell" via="priv">a</cmd> <cmd show="tell" via="org">b</cmd> <cmd command="c">C</cmd> <char>Nady</char> <client>/assist Nady</client>',
+			'<cmd show="tell" via="priv">a</cmd> <cmd show="tell" via="org">b</cmd> <cmd label="C">c</cmd> <char>Nady</char> <client>/assist Nady</client>',
 			"/g Bot !a /o !b C Nady /assist Nady\n",
 		];
 		yield 'message with a window' => [
@@ -75,11 +75,11 @@ final class PlainExporterTest extends TestCase {
 			"a\n\nH\n",
 		];
 		yield 'a black label keeps its width as spaces' => [
-			'<black>[ON]</black> <cmd command="a">[OFF]</cmd> <black>[XYZ]</black>x',
+			'<black>[ON]</black> <cmd label="[OFF]">a</cmd> <black>[XYZ]</black>x',
 			"     [OFF]      x\n",
 		];
 		yield 'an unavailable command keeps its width as spaces' => [
-			'<cmd unavailable="true">[ON]</cmd> <cmd command="a">[OFF]</cmd> <cmd command="b" unavailable="true"/>x',
+			'<cmd label="[ON]" unavailable="true"/> <cmd label="[OFF]">a</cmd> <cmd unavailable="true">b</cmd>x',
 			"     [OFF]   x\n",
 		];
 		yield 'indent continues a paragraph only' => [
@@ -220,7 +220,7 @@ final class PlainExporterTest extends TestCase {
 	public function testAnsiBlackLabelsAreSpaces(): void {
 		$this->assertSame(
 			AnsiNotation::toEscapes("{#89D2E8}     {u}{#219CFF}[OFF]{/}{/u}{/}\n"),
-			self::export(new AnsiExporter(), '<black>[ON]</black> <cmd command="a">[OFF]</cmd>')
+			self::export(new AnsiExporter(), '<black>[ON]</black> <cmd label="[OFF]">a</cmd>')
 		);
 	}
 

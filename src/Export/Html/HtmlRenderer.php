@@ -4,7 +4,7 @@ namespace AO\Markup\Export\Html;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, NativeRenderer, TextContent, Unavailable};
+use AO\Markup\Export\{Blocks, CommandText, NativeRenderer, TextContent, Unavailable};
 use AO\Markup\Node\{
 	Align,
 	Center,
@@ -12,7 +12,6 @@ use AO\Markup\Node\{
 	ClientCommandLink,
 	Color,
 	CommandChannel,
-	CommandDisplay,
 	CommandLink,
 	Container,
 	Emoji,
@@ -23,7 +22,6 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
-	Quote,
 	ItemLink,
 	LineBreak,
 	ListBlock,
@@ -34,6 +32,7 @@ use AO\Markup\Node\{
 	Placeholder,
 	PopupLink,
 	Preformatted,
+	Quote,
 	Right,
 	Section,
 	SkillLink,
@@ -268,7 +267,7 @@ final class HtmlRenderer {
 			$node instanceof SkillLink => '<span class="aom-skill" data-skill="' . $node->id . '">' . $children($node) . '</span>',
 			$node instanceof CharLink => '<span class="aom-char" data-char="' . Html::escape($node->name) . '">'
 				. $children($node, $node->name) . '</span>',
-			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, $this->commandText($node))),
+			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($this->commandText($node))),
 			$node instanceof CommandLink => $this->command($node),
 			$node instanceof ClientCommandLink => '<span class="aom-client" data-cmd="' . Html::escape($node->command) . '">'
 				. $children($node, $node->command) . '</span>',
@@ -300,24 +299,24 @@ final class HtmlRenderer {
 		};
 	}
 
+	/**
+	 * A bot command; data-cmd is the command as the web UI sends it, an item in it as an
+	 * AOML item link, the way the game client sends a dragged item
+	 */
 	private function command(CommandLink $node): string {
 		$via = $node->via === CommandChannel::Tell ? '' : " data-via=\"{$node->via->value}\"";
-		$label = count($node->children) > 0 ? $this->inline($node->children) : Html::escape($this->commandText($node));
-		return '<a class="aom-cmd" data-cmd="' . Html::escape($node->command ?? '') . "\"{$via}>{$label}</a>";
+		$command = '';
+		foreach ($node->command as $part) {
+			$command .= $part instanceof ItemLink
+				? "<a href=\"itemref://{$part->lowId}/{$part->highId}/{$part->ql}\">" . htmlspecialchars(CommandLink::itemName($part), \ENT_NOQUOTES | \ENT_HTML5, 'UTF-8') . '</a>'
+				: $part->text;
+		}
+		return '<a class="aom-cmd" data-cmd="' . Html::escape($command) . "\"{$via}>" . Html::escape($this->commandText($node)) . '</a>';
 	}
 
-	/** The command as the user would type it */
+	/** The link text of a command */
 	private function commandText(CommandLink $node): string {
-		$text = $this->placeholder(PlaceholderProvider::SYMBOL) . $node->command;
-		if ($node->show === CommandDisplay::Command) {
-			return $text;
-		}
-		$bot = $this->placeholder(PlaceholderProvider::MY_NAME);
-		return match ($node->via) {
-			CommandChannel::Tell => "/tell {$bot} {$text}",
-			CommandChannel::Priv => "/g {$bot} {$text}",
-			CommandChannel::Org => "/o {$text}",
-		};
+		return CommandText::label($node, $this->placeholder(...));
 	}
 
 	private static function link(string $class, ?string $url, string $text): string {

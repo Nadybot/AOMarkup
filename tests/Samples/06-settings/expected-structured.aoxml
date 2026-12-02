@@ -15,8 +15,8 @@
 	<h2>Predefined Options</h2>
 
 	<indent>
-		<strong>No</strong> [<cmd command="settings save online_show_relay 0">select</cmd>]
-		<strong>Always</strong> [<cmd command="settings save online_show_relay 1">select</cmd>]
-		<strong>In a separate message</strong> [<cmd command="settings save online_show_relay 2">select</cmd>]
+		<strong>No</strong> [<cmd label="select">settings save online_show_relay 0</cmd>]
+		<strong>Always</strong> [<cmd label="select">settings save online_show_relay 1</cmd>]
+		<strong>In a separate message</strong> [<cmd label="select">settings save online_show_relay 2</cmd>]
 	</indent>
 </window>

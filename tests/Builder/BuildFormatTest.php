@@ -50,8 +50,8 @@ final class BuildFormatTest extends TestCase {
 
 	public function testSlotsInStylesAndLinks(): void {
 		$this->assertSame(
-			"<cmd command=\"ban list\"><strong>2 bans</strong></cmd>\n",
-			self::serialize(B::document(B::format('<cmd command="ban list"><strong>{n}</strong></cmd>', n: B::count(2, 'ban'))))
+			"<cmd label=\"bans\">ban list <item id=\"5\" ql=\"1\">x</item></cmd> <strong>2 bans</strong>\n",
+			self::serialize(B::document(B::format('<cmd label="bans">ban list {item}</cmd> <strong>{n}</strong>', item: B::item(5, label: 'x'), n: B::count(2, 'ban'))))
 		);
 	}
 
@@ -92,11 +92,11 @@ final class BuildFormatTest extends TestCase {
 
 	public function testSlotsInAttributesAreNotFilled(): void {
 		$this->assertSame(
-			"<cmd command=\"ban {name}\">ban</cmd>\n",
-			self::serialize(B::document(B::format('<cmd command="ban {name}">ban</cmd>')))
+			"<cmd label=\"ban {name}\">ban</cmd>\n",
+			self::serialize(B::document(B::format('<cmd label="ban {name}">ban</cmd>')))
 		);
 		$this->assertSame([
-			'B::format(): AoXML line 1: {name} in attribute command of <cmd> is not filled, slots are only allowed in content; pass the element as an argument instead',
+			'B::format(): AoXML line 1: {name} in attribute label of <cmd> is not filled, slots are only allowed in content; pass the element as an argument instead',
 		], $this->warnings());
 	}
 

@@ -63,7 +63,7 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
 ### All targets
 - A message that consists of a single popup link shows the window directly in targets
   without popups (ANSI, plain text, Discord).
-- `<cmd unavailable="true">`: a command that is not available in the current state (`[ON]`
+- `<cmd unavailable="true" label="[ON]"/>`: a command that is not available in the current state (`[ON]`
   next to a visible `[OFF]`). It is no link and renders like `<black>`, invisible content that
   keeps its space, so the columns stay aligned: in the game black text
   (`<font color=#000000>`, in BBML the named `<black>`), in plain text and ANSI spaces of its

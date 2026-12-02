@@ -2,7 +2,8 @@
 
 namespace AO\Markup\Widget\Builtin;
 
-use AO\Markup\Node\{CommandChannel, CommandDisplay, CommandLink, LineBreak, Node, Paragraph, Style, StyleName, Text};
+use AO\Markup\Export\TextContent;
+use AO\Markup\Node\{CommandChannel, CommandLink, LineBreak, Node, Paragraph, Style, StyleName, Text};
 use AO\Markup\Widget\{AsWidget, ExpansionContext, Widget, WidgetNode};
 
 /**
@@ -68,7 +69,7 @@ final class Choice implements Widget {
 		return [
 			$name,
 			new Text(' ['),
-			new CommandLink($this->commandFor($option), CommandDisplay::Command, $this->via, false, new Text('select')),
+			CommandLink::of($this->commandFor($option), 'select', $this->via),
 			new Text(']'),
 		];
 	}
@@ -82,6 +83,7 @@ final class Choice implements Widget {
 		if ($option->selected) {
 			return [new Style(StyleName::Selected, ...$label)];
 		}
-		return [new CommandLink($this->commandFor($option), CommandDisplay::Command, $this->via, false, ...$label)];
+		// A link text is plain text: links look the same in every client anyway
+		return [CommandLink::of($this->commandFor($option), TextContent::of(...$label), $this->via)];
 	}
 }
