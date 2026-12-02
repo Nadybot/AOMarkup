@@ -2,7 +2,7 @@
 
 namespace AO\Markup\Export;
 
-use AO\Markup\Node\{BlockNode, Container, Fragment, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat};
+use AO\Markup\Node\{BlockNode, Color, Container, Fragment, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, Text};
 use AO\Markup\Widget\WidgetNode;
 
 /** Block layout rules shared by the line based exporters */
@@ -60,6 +60,80 @@ final class Blocks {
 			}
 		}
 		return $blocks;
+	}
+
+	/**
+	 * The lines of a paragraph without those that are only images, each with its line break
+	 *
+	 * For targets that show no images: such a line would only leave an empty line behind.
+	 * An image inside a line of text is left to the renderer, the line stays.
+	 *
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	public static function withoutImageLines(array $nodes): array {
+		$lines = [[]];
+		foreach (self::unwrapFragments($nodes) as $node) {
+			if ($node instanceof LineBreak) {
+				$lines []= [];
+			} else {
+				$lines[count($lines) - 1] []= $node;
+			}
+		}
+		$kept = array_values(array_filter($lines, static fn (array $line): bool => !self::onlyImages($line)));
+		if (count($kept) === count($lines)) {
+			return $nodes;
+		}
+		$result = [];
+		foreach ($kept as $i => $line) {
+			if ($i > 0) {
+				$result []= new LineBreak();
+			}
+			array_push($result, ...$line);
+		}
+		return $result;
+	}
+
+	/**
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	private static function unwrapFragments(array $nodes): array {
+		$result = [];
+		foreach ($nodes as $node) {
+			if ($node instanceof Fragment) {
+				array_push($result, ...self::unwrapFragments($node->children));
+			} else {
+				$result []= $node;
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Is the line images and whitespace only, also inside styles, with at least one image?
+	 *
+	 * @param list<Node> $line
+	 */
+	private static function onlyImages(array $line): bool {
+		$images = 0;
+		$check = static function (array $nodes) use (&$check, &$images): bool {
+			foreach ($nodes as $node) {
+				if ($node instanceof Image) {
+					$images++;
+				} elseif ($node instanceof Style || $node instanceof Color) {
+					if (!$check($node->children)) {
+						return false;
+					}
+				} elseif (!$node instanceof Text || trim($node->text) !== '') {
+					return false;
+				}
+			}
+			return true;
+		};
+		return $check($line) && $images > 0;
 	}
 
 	/** Is $block separated from the $previous one by an empty line? */

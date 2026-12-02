@@ -204,7 +204,7 @@ is not available in the current state is `<cmd unavailable="true">` (§3.3), not
 | `<client>` | `command`? | A command for the game client, e.g. `/assist Nady` or `/macro …`. Without `command`, the content is the command; with `command`, the content is the link text. Targets outside the game show it as code. |
 | `<waypoint>` | `x`, `y`, `pf` | A waypoint at the given coordinates of playfield `pf` (numeric id). Content = link text. |
 | `<url>` | `href` | An external link. AoXML has no `<a>`: links are always one of the elements above. |
-| `<img>` | `src` = `rdb:ID` or `tdb:NAME` | An inline image. |
+| `<img>` | `src` = `rdb:ID` or `tdb:NAME` | An inline image. Targets without images (plain text, ANSI, Discord) drop it; a line of only images is dropped with its line break. |
 | `<emoji>` | `alt` | A symbol some clients cannot show: `<emoji alt="x">❌</emoji>`. The content is the emoji (any Unicode sequence: variation selectors, ZWJ sequences, skin tones, flags; no elements), `alt` the plain text where it cannot be shown. AOML shows `alt` unless `new AomlExporter(emoji: true)` (the client of the classic servers shows most of Unicode but no emojis, Lost Eden's shows them); BBML always shows `alt` (the receiving bot is unknown); Discord, HTML (`<span class="aom-emoji" role="img" aria-label="alt">`), ANSI and plain text show the emoji, also in code blocks. Styles around it apply as to text. Without `alt` the emoji is used (warning), without content the `alt` text. |
 
 ### 3.4 Placeholders

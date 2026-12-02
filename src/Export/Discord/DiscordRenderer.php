@@ -266,11 +266,11 @@ final class DiscordRenderer {
 
 	private function block(Node $node): string {
 		return match (true) {
-			$node instanceof Paragraph => $this->lines($node->children, false),
+			$node instanceof Paragraph => $this->lines(Blocks::withoutImageLines($node->children), false),
 			$node instanceof Section => $this->heading(2, Markdown::escape($node->title)) . "\n" . $this->blocks($node->children),
 			$node instanceof Heading => $this->heading($node->level, $this->inline($node->children)),
 			$node instanceof Indent, $node instanceof Quote => self::quote($this->blocks($node->children)),
-			$node instanceof Preformatted => $this->lines($node->children, true),
+			$node instanceof Preformatted => $this->lines(Blocks::withoutImageLines($node->children), true),
 			$node instanceof Center, $node instanceof Right, $node instanceof Footer => $this->blocks($node->children),
 			$node instanceof HorizontalRule => self::RULE,
 			$node instanceof ListBlock => $this->list($node),

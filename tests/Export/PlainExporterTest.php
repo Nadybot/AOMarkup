@@ -90,6 +90,18 @@ final class PlainExporterTest extends TestCase {
 			'<choice command="x" inline><option value="1">One</option><option value="2" selected>Two</option></choice>',
 			"One [Two]\n",
 		];
+		yield 'a line of only images is dropped with its line break' => [
+			"Search: x\n\n<img src=\"rdb:1\"/><br/>Wing (QL 20)\n\n<img src=\"rdb:2\"/> <img src=\"rdb:3\"/><br/>Egg<br/><strong><img src=\"rdb:4\"/></strong>",
+			"Search: x\n\nWing (QL 20)\n\nEgg\n",
+		];
+		yield 'a paragraph of only images disappears' => [
+			"a\n\n<img src=\"rdb:1\"/>\n\nb",
+			"a\n\nb\n",
+		];
+		yield 'an image in a line of text keeps the line' => [
+			'<img src="rdb:1"/> a<br/><br/>b',
+			" a\n\nb\n",
+		];
 		yield 'empty document' => ['', ''];
 	}
 

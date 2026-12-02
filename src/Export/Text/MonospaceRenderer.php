@@ -157,7 +157,7 @@ final class MonospaceRenderer {
 	private function block(Node $node): array {
 		$theme = $this->context->theme;
 		return match (true) {
-			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph($node->children),
+			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph(Blocks::withoutImageLines($node->children)),
 			$node instanceof Section => [
 				$this->color($theme->colorOf(StyleName::Header2), static fn (): string => $node->title),
 				...self::indent($this->blocks($node->children)),

@@ -240,6 +240,13 @@ final class DiscordExporterTest extends TestCase {
 		);
 	}
 
+	public function testALineOfOnlyImagesIsDropped(): void {
+		$this->assertSame(
+			['content' => "Search: x\n\nWing\nQL 20\n\nEgg"],
+			self::export("Search: x\n\n<img src=\"rdb:1\"/><br/>Wing<br/>QL 20\n\n<img src=\"rdb:2\"/>\n\n<img src=\"rdb:3\"/><br/>Egg")
+		);
+	}
+
 	/** @return array<mixed> */
 	private static function export(string $input, bool $headings=true): array {
 		$logger = TestLogger::create();
