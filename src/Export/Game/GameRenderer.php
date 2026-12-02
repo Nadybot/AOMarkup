@@ -514,7 +514,7 @@ final class GameRenderer {
 			$node instanceof CharLink => self::link("user://{$node->name}", $children($node, $node->name)),
 			$node instanceof CommandLink && $node->unavailable => $this->style(Unavailable::of($node, $this->commandText($node))),
 			$node instanceof CommandLink => self::link(
-				'chatcmd://' . $this->chatCommand($node),
+				'chatcmd://' . $this->chatCommand($node, escape: true),
 				$children($node, $this->commandText($node))
 			),
 			$node instanceof ClientCommandLink => self::link("chatcmd://{$node->command}", $children($node, $node->command)),
@@ -561,9 +561,18 @@ final class GameRenderer {
 		};
 	}
 
-	/** The chat command that sends $node to the bot */
-	private function chatCommand(CommandLink $node): string {
+	/**
+	 * The chat command that sends $node to the bot
+	 *
+	 * @param bool $escape Escape the bot command (& < > " ') like the client escapes typed
+	 *                     text: a chatcmd link sends its href as written, so the bot gets
+	 *                     the same command whether it was typed or clicked
+	 */
+	private function chatCommand(CommandLink $node, bool $escape=false): string {
 		$command = $this->placeholder(PlaceholderProvider::SYMBOL) . $node->command;
+		if ($escape) {
+			$command = strtr($command, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;', "'" => '&#39;']);
+		}
 		$bot = $this->placeholder(PlaceholderProvider::MY_NAME);
 		return match ($node->via) {
 			CommandChannel::Tell => "/tell {$bot} {$command}",

@@ -3,7 +3,8 @@
 namespace AO\Markup\Tests\Export;
 
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
-use AO\Markup\Export\{AomlExporter, BbmlExporter, Exporter};
+use AO\Markup\Export\{AomlExporter, AoXmlSerializer, BbmlExporter, Exporter};
+use AO\Markup\Import\BbmlImporter;
 use AO\Markup\Metric\MonospaceMetric;
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
@@ -29,6 +30,20 @@ final class GameExporterTest extends TestCase {
 			'<cmd command="o&apos;neil">x</cmd> <cmd via="priv">a</cmd> <cmd via="org" show="tell">b</cmd>',
 			"<a href='chatcmd:///tell Bot !o&#39;neil'>x</a> <a href='chatcmd:///g Bot !a'>!a</a>"
 			. " <a href='chatcmd:///o !b'>/o !b</a>",
+		];
+		yield 'bot commands are escaped like typed text' => [
+			'<cmd command="settings save error_format &lt;red&gt;{message}&lt;/red&gt;">select</cmd>'
+			. ' <cmd via="priv" command="say a &amp; &quot;b&quot;">x</cmd> <cmd via="org">say &lt;b&gt;</cmd>',
+			"<a href='chatcmd:///tell Bot !settings save error_format &lt;red&gt;{message}&lt;/red&gt;'>select</a>"
+			. " <a href='chatcmd:///g Bot !say a &amp; &quot;b&quot;'>x</a> <a href='chatcmd:///o !say &lt;b&gt;'>!say &lt;b&gt;</a>",
+		];
+		yield 'choice options are bot commands' => [
+			'<choice command="settings save f"><option value="&lt;red&gt;x&lt;/red&gt;">red</option></choice>',
+			"<font color=#FFFFFF>red</font> [<a href='chatcmd:///tell Bot !settings save f &lt;red&gt;x&lt;/red&gt;'>select</a>]",
+		];
+		yield 'client commands are not escaped' => [
+			'<client>/say &lt;b&gt;</client> <url href="https://x.org/?a=&lt;b&gt;">X</url>',
+			"<a href='chatcmd:///say <b>'>/say &lt;b&gt;</a> <a href='chatcmd:///start https://x.org/?a=<b>'>X</a>",
 		];
 		yield 'urls keep their query' => [
 			'<url href="https://x.org/?a=1&amp;b=2">X</url>',
@@ -74,6 +89,24 @@ final class GameExporterTest extends TestCase {
 	#[DataProvider('provideAoml')]
 	public function testAoml(string $input, string $expected): void {
 		$this->assertSame($expected, self::export(new AomlExporter(), $input));
+	}
+
+	public function testBbmlEscapesBotCommands(): void {
+		$this->assertSame(
+			"<a href='chatcmd:///tell Bot !settings save f &lt;red&gt;x&lt;/red&gt;'>select</a>",
+			self::export(new BbmlExporter(), '<cmd command="settings save f &lt;red&gt;x&lt;/red&gt;">select</cmd>')
+		);
+	}
+
+	/** The importer decodes the href, so an escaped bot command comes back raw */
+	public function testEscapedBotCommandsImportBack(): void {
+		$input = '<cmd command="settings save f &lt;red&gt;x&lt;/red&gt; &amp; it&apos;s &quot;q&quot;">select</cmd>';
+		$aoml = self::export(new AomlExporter(), $input);
+		$document = (new BbmlImporter(TestLogger::create(), botName: 'Bot', symbol: '!'))->import($aoml);
+		$this->assertSame(
+			"<cmd command=\"settings save f &lt;red&gt;x&lt;/red&gt; &amp; it's &quot;q&quot;\">select</cmd>\n",
+			(new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])))
+		);
 	}
 
 	public function testBbmlIndentsWithTabs(): void {
