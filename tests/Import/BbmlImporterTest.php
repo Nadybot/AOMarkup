@@ -148,6 +148,17 @@ final class BbmlImporterTest extends TestCase {
 			. "<window id=\"window1\" title=\"bar\">\n\tfoo\n\n\t<pagebreak/>\n</window>\n",
 			[],
 		];
+		yield 'a clicked old makeChatcmd() link sends &#39; as written' => [
+			'bestql 1 1 300 10 <a href=&#39;itemref://270338/270339/0&#39;>Miy&#39;s Melee Armor Cloak</a>',
+			"bestql 1 1 300 10 <item id=\"270338/270339\" ql=\"0\">Miy's Melee Armor Cloak</item>\n",
+			[],
+		];
+		yield 'entity-quoted attribute values' => [
+			"<a href=&#39;itemref://160656/160657/0&#39;>Turquoise Organic Combat Suit</a> "
+				. '<a href=&quot;chatcmd:///tell <myname> help&quot;>help</a> <font color=&#39;#123456&#39;>c</font>',
+			"<item id=\"160656/160657\" ql=\"0\">Turquoise Organic Combat Suit</item> <cmd command=\"help\">help</cmd> <color value=\"#123456\">c</color>\n",
+			[],
+		];
 		yield 'a style spanning a page break' => [
 			'<highlight>a<pagebreak>b<end>',
 			"<strong>a</strong>\n\n<pagebreak/>\n\n<strong>b</strong>\n",

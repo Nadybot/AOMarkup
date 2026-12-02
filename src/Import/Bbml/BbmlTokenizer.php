@@ -9,12 +9,15 @@ use function Safe\{preg_match, preg_match_all};
  *
  * Attribute values may be unquoted (<font color=#FFFFFF>) or quoted and contain
  * "<" and ">" (href='chatcmd:///tell <myname> help'). A "<" that starts no tag is text.
+ * Values may also be quoted with &#39;…&#39; or &quot;…&quot;, read like '…' and "…": a chatcmd
+ * link sends its href as written, and old links escape ' in it as &#39;, so clicking one that
+ * holds an item sends <a href=&#39;itemref://1/2/3&#39;>.
  *
  * @internal
  */
 final class BbmlTokenizer {
-	private const TAG = '/\G<(\/?)([A-Za-z][A-Za-z0-9]*)((?:\s+[A-Za-z-]+(?:\s*=\s*(?:\'[^\']*\'|"[^"]*"|[^\s>\'"]+))?)*)\s*\/?>/';
-	private const ATTRIBUTE = '/([A-Za-z-]+)(?:\s*=\s*(?:\'([^\']*)\'|"([^"]*)"|([^\s>\'"]+)))?/';
+	private const TAG = '/\G<(\/?)([A-Za-z][A-Za-z0-9]*)((?:\s+[A-Za-z-]+(?:\s*=\s*(?:&#39;.*?&#39;|&quot;.*?&quot;|\'[^\']*\'|"[^"]*"|[^\s>\'"]+))?)*)\s*\/?>/';
+	private const ATTRIBUTE = '/([A-Za-z-]+)(?:\s*=\s*(?:&#39;(.*?)&#39;|&quot;(.*?)&quot;|\'([^\']*)\'|"([^"]*)"|([^\s>\'"]+)))?/';
 
 	/** @return list<BbmlToken> */
 	public function tokenize(string $input): array {
@@ -72,7 +75,7 @@ final class BbmlTokenizer {
 		$attributes = [];
 		preg_match_all(self::ATTRIBUTE, $source, $matches, \PREG_SET_ORDER);
 		foreach ($matches as $match) {
-			$attributes[strtolower($match[1])] = ($match[2] ?? '') . ($match[3] ?? '') . ($match[4] ?? '');
+			$attributes[strtolower($match[1])] = implode('', array_slice($match, 2));
 		}
 		return $attributes;
 	}
