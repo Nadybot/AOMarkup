@@ -206,17 +206,18 @@ final class GameRenderer {
 		$lines = [];
 		$number = $list->start;
 		foreach ($list->items as $item) {
-			$prefix = ($list->ordered ? ($number++) . '.' : $this->bullet) . ' ';
+			$bullet = self::escape($list->ordered ? ($number++) . '.' : $this->bullet);
 			if (isset($item->icon)) {
-				$prefix = $this->inlineNode($item->icon) . ' ';
+				$bullet = $this->inlineNode($item->icon);
 			}
 			$itemLines = $this->blocks($item->children, compact: true);
 			if (count($itemLines) === 0) {
-				$lines []= rtrim($prefix);
+				$lines []= $bullet;
 				continue;
 			}
-			$lines []= self::escape($prefix) . array_shift($itemLines);
-			array_push($lines, ...$this->indent($itemLines, $this->spaces(0, $this->width(self::escape($prefix)))));
+			$prefix = "{$bullet} ";
+			$lines []= $prefix . array_shift($itemLines);
+			array_push($lines, ...$this->indent($itemLines, $this->spaces(0, $this->width($prefix))));
 		}
 		return $lines;
 	}

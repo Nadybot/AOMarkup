@@ -73,6 +73,10 @@ final class GameExporterTest extends TestCase {
 			'<ol><li>a</li><li>b<br>c</li></ol><hr/><center>x</center>',
 			"1. a\n2. b\n    c\n\n<img src=tdb://id:GFX_GUI_FRIENDLIST_SPLITTER>\n\n<center>x</center>",
 		];
+		yield 'an icon is the bullet, a bullet character is escaped' => [
+			'<ul><li icon="rdb:296405"><item id="206062" ql="1">Permafrost</item></li><li icon="rdb:12">a<br>b</li><li icon="rdb:13"></li></ul>',
+			"<img src=rdb://296405> <a href='itemref://206062/206062/1'>Permafrost</a>\n<img src=rdb://12> a\n b\n<img src=rdb://13>",
+		];
 		yield 'entries separated by page breaks stay on their own lines' => [
 			'<popup window="w">T</popup><window id="w" title="T"><cmd label="C1">a</cmd>1<pagebreak/><cmd label="C2">b</cmd>2<pagebreak/><cmd label="C3">c</cmd>3</window>',
 			"<a href=\"text://<font color=#89D2E8><font color=#FFFF00>T</font>\n\n"
@@ -106,6 +110,20 @@ final class GameExporterTest extends TestCase {
 		$this->assertSame(
 			"<cmd label=\"select\">settings save f &lt;red&gt;x&lt;/red&gt; &amp; it's \"q\"</cmd>\n",
 			(new AoXmlSerializer())->export($document, new RenderContext(new ArrayPlaceholderProvider([])))
+		);
+	}
+
+	public function testBbmlListIcons(): void {
+		$this->assertSame(
+			"<img src=rdb://12> a\n b",
+			self::export(new BbmlExporter(), '<ul><li icon="rdb:12">a<br>b</li></ul>')
+		);
+	}
+
+	public function testBulletCharactersAreEscaped(): void {
+		$this->assertSame(
+			"&lt; a\n   b",
+			self::export(new AomlExporter(bullet: '<'), '<ul><li>a<br>b</li></ul>')
 		);
 	}
 
