@@ -118,7 +118,7 @@ final class HtmlRenderer {
 			$node instanceof Paragraph => $this->paragraph($node),
 			$node instanceof Section => implode("\n", [
 				'<section class="aom-section">',
-				'<h2>' . Html::escape($node->title) . '</h2>',
+				'<h2>' . $this->inline($node->title->children) . '</h2>',
 				...$this->blocks($node->children),
 				'</section>',
 			]),

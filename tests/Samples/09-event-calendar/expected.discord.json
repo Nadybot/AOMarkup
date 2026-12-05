@@ -1,0 +1,28 @@
+[
+    {
+        "content": "",
+        "embeds": [
+            {
+                "title": "Event Calendar",
+                "description": "Sign up with your name, or refresh the list for new events.",
+                "fields": [
+                    {
+                        "name": "Upcoming Sign up",
+                        "value": "Date: **2026-12-20 20:30**\nEvent: **Alien attack**"
+                    },
+                    {
+                        "name": "Archived Clear",
+                        "value": "Nothing to archive today."
+                    },
+                    {
+                        "name": "Rules",
+                        "value": "Be friendly, and **be on time.**"
+                    }
+                ],
+                "footer": {
+                    "text": "Calendar module"
+                }
+            }
+        ]
+    }
+]

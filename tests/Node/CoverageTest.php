@@ -93,7 +93,7 @@ final class CoverageTest extends TestCase {
 			Image::class => new Image(ImageSource::Rdb, '1'),
 			Placeholder::class => new Placeholder('myname'),
 			Emoji::class => new Emoji('✗', 'x'),
-			Section::class => new Section('S', new Paragraph($text())),
+			Section::class => new Section(new Heading(2, new Text('S')), new Paragraph($text())),
 			Heading::class => new Heading(1, $text()),
 			Indent::class => new Indent(new Paragraph($text())),
 			Quote::class => new Quote(new Paragraph($text())),

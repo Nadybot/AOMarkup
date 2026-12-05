@@ -1,0 +1,15 @@
+Event Calendar
+
+Sign up with your name, or refresh the list for new events.
+
+Upcoming Sign up
+    Date:  2026-12-20 20:30
+    Event: Alien attack
+
+Archived Clear
+    Nothing to archive today.
+
+Rules
+    Be friendly, and be on time.
+
+Calendar module

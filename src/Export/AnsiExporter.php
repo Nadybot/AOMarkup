@@ -11,9 +11,9 @@ use AO\Markup\Transform\{PlaceholderResolver, WidgetExpander};
 /** Terminal output with optional 24-bit colours, OSC 8 hyperlinks and monospace tables */
 final class AnsiExporter extends BaseExporter {
 	/**
-	 * @param string $bullet          Prefix of unordered list items, followed by a space
-	 * @param bool   $colors          False for no colours, keeping underline, italic and hyperlinks
-	 * @param bool   $blackBackground True renders on a black background, for terminals with a light one
+	 * @param string  $bullet          Prefix of unordered list items, followed by a space
+	 * @param bool    $colors          False for no colours, keeping underline, italic and hyperlinks
+	 * @param bool    $blackBackground True renders on a black background, for terminals with a light one
 	 * @param bool    $windowSeparator The empty line between the message and its windows is printed
 	 *                                 without the black background, as a visible separator
 	 * @param string  $windowIndent    Prefix of every line of a window, title included

@@ -95,6 +95,11 @@ final class Blocks {
 		return $result;
 	}
 
+	/** Is $block separated from the $previous one by an empty line? */
+	public static function separated(?Node $previous, Node $block): bool {
+		return $previous !== null && !($previous instanceof Paragraph && $block instanceof Indent);
+	}
+
 	/**
 	 * @param list<Node> $nodes
 	 *
@@ -134,11 +139,6 @@ final class Blocks {
 			return true;
 		};
 		return $check($line) && $images > 0;
-	}
-
-	/** Is $block separated from the $previous one by an empty line? */
-	public static function separated(?Node $previous, Node $block): bool {
-		return $previous !== null && !($previous instanceof Paragraph && $block instanceof Indent);
 	}
 
 	/**

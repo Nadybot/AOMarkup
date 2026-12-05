@@ -76,8 +76,49 @@ final class BuildTest extends TestCase {
 	public function testBlockWidgetIsNoParagraph(): void {
 		$section = B::section('T')->add(B::slider(30), B::widget(new Slider(40)))->build();
 		$this->assertSame(
-			"Section title=\"T\"\n  WidgetNode Slider pos=30\n  WidgetNode Slider pos=40",
+			"Section\n  .title\n  Heading level=2\n    Text \"T\"\n  WidgetNode Slider pos=30\n  WidgetNode Slider pos=40",
 			TreeDump::nodes($section)
+		);
+	}
+
+	public function testSectionTitleFormsAreTheSameTree(): void {
+		$this->assertSame(
+			TreeDump::nodes(B::section('T')->build()),
+			TreeDump::nodes(B::section(title: 'T')->build())
+		);
+		$this->assertSame(
+			TreeDump::nodes(B::section('T')->build()),
+			TreeDump::nodes(B::section(title: B::text('T'))->build())
+		);
+		$this->assertSame(
+			"<section title=\"T\">\n\tx\n</section>\n",
+			self::aoxml(B::document(B::section(title: 'T')->add('x')))
+		);
+	}
+
+	public function testRichSectionTitle(): void {
+		$this->assertSame(
+			"<section>\n\t<h2>Overview <cmd>time</cmd></h2>\n\n\tx\n</section>\n",
+			self::aoxml(B::document(B::section(title: B::text('Overview ', B::cmd('time')))->add('x')))
+		);
+		$this->assertSame(
+			"<section>\n\t<h2>Bans <cmd label=\"Refresh\">refresh</cmd></h2>\n\n\tx\n</section>\n",
+			self::aoxml(B::document(B::section(title: B::text('Bans ', B::cmd('refresh', 'Refresh')))->add('x')))
+		);
+	}
+
+	public function testNoSectionTitleBuildsAnEmptyTitleHeading(): void {
+		$this->assertSame(
+			"Section\n  .title\n  Heading level=2\n  Paragraph\n    Text \"x\"",
+			TreeDump::nodes(B::section()->add('x')->build())
+		);
+	}
+
+	public function testSectionTitleAndLeadingH2AreLegalInCode(): void {
+		// The title and an <h2> at the start of the content are two distinct roles
+		$this->assertSame(
+			"<section title=\"A\">\n\t<h2>B</h2>\n\n\tx\n</section>\n",
+			self::aoxml(B::document(B::section('A')->add(B::h2('B'), 'x')))
 		);
 	}
 
@@ -344,7 +385,7 @@ final class BuildTest extends TestCase {
 		$section = B::section('T')->add($dl);
 		$dl->addField('A', 'a');
 		$this->assertSame(
-			"Section title=\"T\"\n  FieldList\n    Field\n      .name\n        Text \"A\"\n      FieldValue\n        Text \"a\"",
+			"Section\n  .title\n  Heading level=2\n    Text \"T\"\n  FieldList\n    Field\n      .name\n        Text \"A\"\n      FieldValue\n        Text \"a\"",
 			TreeDump::nodes($section->build())
 		);
 		$window = B::window('W', id: 'w')->add('x');

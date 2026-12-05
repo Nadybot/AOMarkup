@@ -1,0 +1,26 @@
+<popup window="calendar">Event Calendar</popup>
+
+<window id="calendar" title="Event Calendar">
+	Sign up with your name, or refresh the list for new events.
+
+	<section>
+		<h2>Upcoming <cmd label="Sign up">raid signup</cmd></h2>
+
+		<dl>
+			<dt>Date</dt><dd>2026-12-20 20:30</dd>
+			<dt>Event</dt><dd>Alien attack</dd>
+		</dl>
+	</section>
+
+	<section>
+		<h2>Archived <cmd label="Clear">calendar clear</cmd></h2>
+
+		Nothing to archive today.
+	</section>
+
+	<section title="Rules">
+		Be friendly, and <strong>be on time.</strong>
+	</section>
+
+	<footer>Calendar module</footer>
+</window>

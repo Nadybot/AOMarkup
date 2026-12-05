@@ -105,7 +105,7 @@ final class AoXmlSerializer extends BaseExporter {
 		$indent = str_repeat("\t", $depth);
 		return match (true) {
 			$node instanceof Paragraph => $indent . $this->inline($node->children, $depth),
-			$node instanceof Section => $this->container('section', ['title' => $node->title], $node->children, $depth),
+			$node instanceof Section => $this->section($node, $depth),
 			$node instanceof Indent => $this->container('indent', [], $node->children, $depth),
 			$node instanceof Quote => $this->container('quote', [], $node->children, $depth),
 			$node instanceof Center => $this->container('center', [], $node->children, $depth),
@@ -139,6 +139,15 @@ final class AoXmlSerializer extends BaseExporter {
 		return $indent . $this->openTag($name, $attributes) . "\n"
 			. $this->blocks($children, $depth + 1) . "\n"
 			. "{$indent}</{$name}>";
+	}
+
+	/** <section>: the title is the attribute if it is only text, otherwise its leading `<h2>` */
+	private function section(Section $node, int $depth): string {
+		$title = $node->title->children;
+		if (count($title) === 1 && $title[0] instanceof Text) {
+			return $this->container('section', ['title' => $title[0]->text], $node->children, $depth);
+		}
+		return $this->container('section', [], [$node->title, ...$node->children], $depth);
 	}
 
 	/**

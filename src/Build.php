@@ -20,6 +20,7 @@ use AO\Markup\Builder\{
 	LiBuilder,
 	ListBuilder,
 	OptionBuilder,
+	SectionBuilder,
 	TableBuilder,
 	TextBuilder,
 	Tint,
@@ -206,9 +207,19 @@ final class Build {
 	// Blocks
 	// ------------------------------------------------------------------
 
-	/** A section; add() takes any blocks */
-	public static function section(string $title, null|string|int|float|Stringable|Content ...$content): ContainerBuilder {
-		return (new ContainerBuilder(static fn (Node ...$children): Node => new Section($title, ...$children)))->add(...$content);
+	/**
+	 * A section; add() takes any blocks
+	 *
+	 * The title is one line of inline content: the `title` attribute of the AoXML form,
+	 * which is the content of its leading `<h2>`. Text (also `null` for none) by default,
+	 * or any inline builder for a rich title, e.g. `B::section(title: B::text('Overview ',
+	 * B::cmd('time', 'Refresh')))`. Block builders are not title content.
+	 */
+	public static function section(
+		null|string|int|float|Stringable|InlineContent $title=null,
+		null|string|int|float|Stringable|Content ...$content,
+	): SectionBuilder {
+		return (new SectionBuilder($title))->add(...$content);
 	}
 
 	public static function indent(null|string|int|float|Stringable|Content ...$content): ContainerBuilder {

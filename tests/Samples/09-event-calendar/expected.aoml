@@ -1,0 +1,15 @@
+<a href="text://<font color=#89D2E8><font color=#FFFF00>Event Calendar</font>
+
+Sign up with your name, or refresh the list for new events.
+
+<font color=#FCA712>Upcoming <a href='chatcmd:///tell Nadybot !raid signup'>Sign up</a></font>
+    Date:  <font color=#FFFFFF>2026-12-20 20:30</font>
+    Event: <font color=#FFFFFF>Alien attack</font>
+
+<font color=#FCA712>Archived <a href='chatcmd:///tell Nadybot !calendar clear'>Clear</a></font>
+    Nothing to archive today.
+
+<font color=#FCA712>Rules</font>
+    Be friendly, and <font color=#FFFFFF>be on time.</font>
+
+Calendar module">Event Calendar</a>

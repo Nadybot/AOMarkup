@@ -108,6 +108,25 @@ final class BuildSamplesTest extends TestCase {
 		$this->assertSample('06-settings', $window->asDocument());
 	}
 
+	public function testEventCalendar(): void {
+		$window = B::window('Event Calendar', id: 'calendar')->add(
+			'Sign up with your name, or refresh the list for new events.',
+			B::section(title: B::text('Upcoming ', B::cmd('raid signup', 'Sign up')))->add(
+				B::dl()
+					->addField('Date', '2026-12-20 20:30')
+					->addField('Event', 'Alien attack'),
+			),
+			B::section(title: B::text('Archived ', B::cmd('calendar clear', 'Clear')))->add(
+				'Nothing to archive today.',
+			),
+			B::section('Rules')->add(
+				B::p('Be friendly, and ', B::strong('be on time.')),
+			),
+			B::footer('Calendar module'),
+		);
+		$this->assertSample('09-event-calendar', $window->asDocument());
+	}
+
 	/** @return list<array{string,int,int,string,string,string,string,bool}> Date, level, AI rank, faction, breed, guild, rank, deleted */
 	private static function history(): array {
 		return [

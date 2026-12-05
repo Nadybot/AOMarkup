@@ -1,0 +1,15 @@
+<a href="text://<font color=#89D2E8><header>Event Calendar<end>
+
+Sign up with your name, or refresh the list for new events.
+
+<header2>Upcoming <a href='chatcmd:///tell <myname> <symbol>raid signup'>Sign up</a><end>
+<tab>Date: <highlight>2026-12-20 20:30<end>
+<tab>Event: <highlight>Alien attack<end>
+
+<header2>Archived <a href='chatcmd:///tell <myname> <symbol>calendar clear'>Clear</a><end>
+<tab>Nothing to archive today.
+
+<header2>Rules<end>
+<tab>Be friendly, and <highlight>be on time.<end>
+
+Calendar module">Event Calendar</a>

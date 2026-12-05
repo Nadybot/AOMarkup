@@ -32,6 +32,11 @@ final class PaginatorTest extends TestCase {
 			'<section title="A">a1<br>a2<br>a3<br>a4<br>a5<br>a6<br>a7</section></window>',
 			["T 1/2\n\nA\n    a1\n    a2\n    a3\n    a4\n", "T 2/2\n\n    a5\n    a6\n    a7\n"],
 		];
+		yield 'a split section with a rich title continues without it' => [
+			44,
+			'<section><h2>Bans <cmd label="R">refresh</cmd></h2>a1<br>a2<br>a3<br>a4<br>a5<br>a6<br>a7</section></window>',
+			["T 1/2\n\nBans R\n    a1\n    a2\n    a3\n    a4\n", "T 2/2\n\n    a5\n    a6\n    a7\n"],
+		];
 		yield 'pages end only at page breaks' => [
 			19,
 			'p1<br>p1<pagebreak/>p22<pagebreak/>p33<br>p3</window>',

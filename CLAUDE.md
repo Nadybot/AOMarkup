@@ -35,6 +35,10 @@ Read first: `docs/AoXML.md`, `docs/Architecture.md`, `tests/Samples/README.md`, 
 - `<header>`/`<header2>` are colour styles only (the theme's header colours), like `<neutral>`;
   structure is `<h1>`, `<h2>`, `<section title>`, `<window title>`. An `<h2>` is a heading shown in
   the header2 colour, so a line that is only `<header2>…<end>` imports as `<h2>` (same for h1).
+- A `<section>`'s title is its leading `<h2>`; `title="T"` is the equivalent if the title is only
+  text. Both together are a semantic error (attribute wins, warning). The tree keeps the title as
+  a level-2 `Heading` node. `B::section(title: $inline)` is the title line's *content*, never an
+  `<h2>` builder; an `<h2>` among the content is a heading of its own.
 - Attribute values are always plain text; placeholders only exist as elements in content.
   Bot commands through a channel use `<cmd via="priv|org">`.
 - `<cmd>`: the content is the command, text and `<item>`s (an item is dragged into the chat,

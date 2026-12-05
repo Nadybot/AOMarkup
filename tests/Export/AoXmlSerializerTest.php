@@ -7,7 +7,7 @@ use function Safe\{file_get_contents, glob};
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
 use AO\Markup\Document;
 use AO\Markup\Export\AoXmlSerializer;
-use AO\Markup\Node\{Fragment, Paragraph, Text};
+use AO\Markup\Node\{Fragment, Heading, LineBreak, Paragraph, Section, Text};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Tests\Support\TreeDump;
 use AO\Markup\Widget\Builtin\Datetime;
@@ -54,6 +54,10 @@ final class AoXmlSerializerTest extends TestCase {
 		yield 'images' => ['<img src="rdb:123"/> <img src="tdb:GFX_X"/>'];
 		yield 'placeholders' => ['<myname/> <myguild/> <symbol/> <var name="x"/>'];
 		yield 'section' => ["<section title=\"A &quot;B&quot;\">\n\tx\n\n\t<section title=\"C\">y</section>\n</section>"];
+		yield 'rich section titles' => [
+			"<section>\n\t<h2>Overview <cmd>time</cmd> [R]</h2>\n\n\tx"
+			. "\n\n\t<section title=\"plain\">y\n\n\t\t<section><h2><strong>Nested</strong></h2>z</section>\n\t</section>\n</section>",
+		];
 		yield 'field list' => ['<dl><dt>A</dt><dd unit="s">1</dd><dt><strong>B</strong></dt><dd>2</dd><dd>3</dd></dl>'];
 		yield 'table' => ['<table border><tr><th align="right">H</th><th>I</th></tr><tr><td colspan="2">x<br>y</td></tr></table>'];
 		yield 'layout table' => ['<table><tr><td>a</td><td><ul><li>b</li></ul></td></tr></table>'];
@@ -134,6 +138,31 @@ final class AoXmlSerializerTest extends TestCase {
 	public function testBuiltTree(): void {
 		$document = new Document(new Fragment(new Paragraph(new Text('a < b'))));
 		$this->assertSame("a &lt; b\n", self::serialize($document));
+	}
+
+	public function testSectionTitlesAreSerializedInCanonicalForm(): void {
+		$logger = TestLogger::create();
+		$this->assertSame(
+			"<section title=\"S\">\n\tx\n</section>\n",
+			self::serialize(self::parse('<section title="S">x</section>', $logger))
+		);
+		$this->assertSame([], array_map(static fn ($r): string => (string)$r->message, $logger->records->all()));
+		// A title that is not a single text run goes into the leading <h2>, no attribute
+		$this->assertSame(
+			"<section>\n\t<h2>S <cmd>time</cmd></h2>\n\n\tx\n</section>\n",
+			self::serialize(self::parse('<section><h2>S <cmd>time</cmd></h2>x</section>'))
+		);
+		$h = new Document(new Fragment(new Section(
+			new Heading(2, new Text('S'), new LineBreak(), new Text('B')),
+			new Paragraph(new Text('x')),
+		)));
+		$this->assertSame("<section>\n\t<h2>\n\t\tS\n\t\tB\n\t</h2>\n\n\tx\n</section>\n", self::serialize($h));
+		// The text form with both title forms (a semantic error) round-trips: the attribute is
+		// the title, the <h2> is a normal heading inside
+		$this->assertSame(
+			"<section title=\"A\">\n\t<h2>B</h2>\n\n\tx\n</section>\n",
+			self::serialize(self::parse('<section title="A"><h2>B</h2>x</section>'))
+		);
 	}
 
 	private static function parse(string $input, ?TestLogger $logger=null): Document {

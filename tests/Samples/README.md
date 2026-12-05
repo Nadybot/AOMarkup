@@ -12,6 +12,7 @@ Every directory is one real Nadybot command output:
 | `06-settings` | `!settings change online_show_relay` | `<choice>`/`<option>` widget with native renderers |
 | `07-history-pages` | `!history Orana 1` | pagination of a long table: rows split, header repeated, same column widths on every page, footer on the last page |
 | `08-hidden-labels` | `config modules` | unavailable commands (`<cmd unavailable>`): they render nothing but keep their column width |
+| `09-event-calendar` | `!calendar` | sections with links in their titles (`<section><h2>…<cmd></h2>`); plain-titled and rich-titled sections together. The legacy BBML shows the title lines as `<h2>`-styled lines with the links, so nothing visible changes between the two |
 
 ## Files
 

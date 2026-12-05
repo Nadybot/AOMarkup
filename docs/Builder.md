@@ -36,7 +36,7 @@ use AO\Markup\Build as B;
 | Builder | Creates | Notes |
 |---|---|---|
 | `B::window($title, id: null)` | `<window>` | `id` is generated if left out |
-| `B::section($title)` | `<section title>` | |
+| `B::section($title)` | `<section title>` | `$title` is optional and may be rich inline content: it is the content of the section's implicit `<h2>`, e.g. `B::section(title: B::text('Upcoming ', B::cmd('raid signup', 'Sign up')))`. Text (or `null`) is the plain `title` attribute; see docs/AoXML.md for the AoXML rule around a leading `<h2>` |
 | `B::h1(…)`, `B::h2(…)` | `<h1>`, `<h2>` | inline content |
 | `B::indent(…)`, `B::quote(…)`, `B::center(…)`, `B::keep(…)`, `B::repeat(…)` | the element | block containers; `B::quote()` is a set-off quote or sample, every line gets a bar (docs/AoXML.md) |
 | `B::footer(…)` | `<footer>` | inline content |
@@ -110,7 +110,7 @@ Translations (gettext, ICU plural rules) are the bot's business, not the markup'
     following `<indent>` is no longer separated by an empty line,
   - anything else (table, list, section, `<indent>`, `<center>`, `<right>`, `<hr>`, a widget)
     and an empty document: the prefix is a paragraph of its own before it. A `<center>` or
-    `<right>` line would align the prefix with it, and a section title is a plain string.
+    `<right>` line would align the prefix with it, and a section title is inside the section.
 - `B::append($document, …$inline)` is the same at the end, after the last line, e.g. a
   `[details]` link after a message from another bot.
 - Windows of links in the prefix or suffix are added as in `B::document()`; the document's own

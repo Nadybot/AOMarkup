@@ -203,7 +203,7 @@ final class DiscordRenderer {
 		$value = $this->blocks($section->children);
 		$fields = [];
 		foreach (Markdown::chunks($value === '' ? '_ _' : $value, Limits::FIELD_VALUE) as $i => $chunk) {
-			$fields []= ['name' => $section->title . ($i > 0 ? ' (continued)' : ''), 'value' => $chunk];
+			$fields []= ['name' => TextContent::of(...$section->title->children) . ($i > 0 ? ' (continued)' : ''), 'value' => $chunk];
 		}
 		return $fields;
 	}
@@ -267,7 +267,7 @@ final class DiscordRenderer {
 	private function block(Node $node): string {
 		return match (true) {
 			$node instanceof Paragraph => $this->lines(Blocks::withoutImageLines($node->children), false),
-			$node instanceof Section => $this->heading(2, Markdown::escape($node->title)) . "\n" . $this->blocks($node->children),
+			$node instanceof Section => $this->heading(2, $this->inline($node->title->children)) . "\n" . $this->blocks($node->children),
 			$node instanceof Heading => $this->heading($node->level, $this->inline($node->children)),
 			$node instanceof Indent, $node instanceof Quote => self::quote($this->blocks($node->children)),
 			$node instanceof Preformatted => $this->lines(Blocks::withoutImageLines($node->children), true),

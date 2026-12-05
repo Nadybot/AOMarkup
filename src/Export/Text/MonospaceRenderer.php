@@ -155,11 +155,10 @@ final class MonospaceRenderer {
 
 	/** @return list<string> */
 	private function block(Node $node): array {
-		$theme = $this->context->theme;
 		return match (true) {
 			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph(Blocks::withoutImageLines($node->children)),
 			$node instanceof Section => [
-				$this->color($theme->colorOf(StyleName::Header2), static fn (): string => $node->title),
+				...$this->title($node->title->children),
 				...self::indent($this->blocks($node->children)),
 			],
 			$node instanceof Heading => $this->paragraph([
@@ -183,6 +182,19 @@ final class MonospaceRenderer {
 	 */
 	private function paragraph(array $children): array {
 		$text = $this->inline($children);
+		return $text === '' ? [] : explode("\n", $text);
+	}
+
+	/**
+	 * The title of a section: its content in the theme's header2 colour
+	 *
+	 * @param list<Node> $children
+	 *
+	 * @return list<string>
+	 */
+	private function title(array $children): array {
+		$theme = $this->context->theme;
+		$text = $this->color($theme->colorOf(StyleName::Header2), fn (): string => $this->inline($children));
 		return $text === '' ? [] : explode("\n", $text);
 	}
 

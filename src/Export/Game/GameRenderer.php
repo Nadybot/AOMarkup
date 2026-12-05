@@ -128,7 +128,7 @@ final class GameRenderer {
 		return match (true) {
 			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph($node->children),
 			$node instanceof Section => [
-				$this->styler->style(StyleName::Header2, self::escape($node->title)),
+				...$this->paragraph([new Style(StyleName::Header2, ...$node->title->children)]),
 				...$this->indent($this->blocks($node->children)),
 			],
 			$node instanceof Heading => $this->paragraph([

@@ -41,7 +41,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 
 | Element | Attributes | Meaning |
 |---|---|---|
-| `<section>` | `title` | A titled block. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
+| `<section>` | `title`? | A titled block. The title is its first child if that is an `<h2>`, see below; `title="T"` is the short form if the title is only text. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
 | `<dl>` | `dd-first`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
 | `<dd>` | `unit`? | A value of the key before it. The value is emphasised; `unit` follows it unemphasised. A key may have several values: the first is next to the key, the others below it in the same column. |
@@ -61,6 +61,31 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<keep>` | | Never split this content across pages. |
 | `<repeat>` | | Repeat this content at the top of every page of the current popup. |
 | `<footer>` | | A closing note of a window: credits ("History provided by …"), legends, sources. Only inside a `<window>`; always shown at the end of the window, wherever it is in the source. Several footers are joined in order. Inline content. |
+
+The title of a `<section>` is its **first child if that is an `<h2>`**; the `<h2>` is then not
+part of the content, it is the title. A title that is only text can (and canonically is) written
+as the attribute: `<section title="T">…` is equivalent to `<section><h2>T</h2>…`. A rich title
+shows the title line like everywhere else, links included:
+
+```xml
+<section>
+	<h2>Upcoming <cmd label="Sign up">raid signup</cmd></h2>
+	<dl>
+		<dt>Date</dt><dd>2026-12-20 20:30</dd>
+	</dl>
+</section>
+```
+
+- The `title` attribute is the *content* of the implicit `<h2>`, so `<section title="T">` needs
+  the plain text and nothing else.
+- A `<section>` with **both** a `title` attribute and a leading `<h2>` is a semantic error (they
+  cannot both be the title): warning, the attribute is the title, and the `<h2>` is a normal
+  heading inside.
+- An `<h2>` later in a section is a normal heading; only the leading one is the title. A leading
+  `<h1>` is never a title. Nested sections each absorb their own leading `<h2>`.
+- A section without a title (`title=""`, no `<h2>`) shows no title line, just its content.
+- Where the title line cannot show inline content (e.g. the field name of a Discord embed), the
+  plain text of the title stands in for it; nothing extra is kept in the tree for that.
 
 ### 2.1 Table alignment
 The `align` of a `<th>` is the default alignment of the cells below it in the same
@@ -180,7 +205,7 @@ layout tool for new content; use `<table>`, `<dl>`, lists and `<indent>` there.
 | `<kbd>` | What the user typed, echoed back: a search term, a character or formula name, an unknown parameter (`No formula <kbd>{name}</kbd> found.`). The exporter decides how it looks, so never write quotes around it: `'…'` in the highlight colour in the game (AOML/BBML) and in ANSI, `'…'` in plain text, inline code in Discord (mentions and Markdown in it stay text; in a code block `'…'`), `<kbd class="aom-kbd">` in HTML. Quotes in the content stay as they are. The theme colour is its own style (`kbd`), the default theme uses the highlight colour; BBML has no tag for it and gets `<highlight>`. |
 | `<error>`, `<success>` | What a message is: an error message (or part of one), or the confirmation that something was changed (not the result of a query): `<error>No theme <kbd>{t}</kbd> found.</error>`. Every exporter shows just their content, with no colour and no prefix (HTML: `<span class="aom-error">`/`aom-success`); a bot styles them itself with a `Transformer` that replaces `Style(StyleName::Error/Success)` by its own content (e.g. `<red>✗ …</red>`). The theme gives them no colour (`null`). |
 | `<u>`, `<i>` | Underline, italic |
-| `<header>`, `<header2>` | Only the colour of the window title / of section titles (the theme's header colours). No structure: headings are `<h1>`, `<h2>` and `<section title>`, the window title is `<window title>`. In the game, `<h1>`/`<h2>` are a line in these colours; so `BbmlImporter` turns a line that is only `<header>…<end>`/`<header2>…<end>` back into `<h1>`/`<h2>`. |
+| `<header>`, `<header2>` | Only the colour of the window title / of section titles (the theme's header colours). No structure: headings are `<h1>`, `<h2>` and `<section title>`, the window title is `<window title>`. In the game, `<h1>`/`<h2>` are a line in these colours; so `BbmlImporter` turns a line that is only `<header>…<end>`/`<header2>…<end>` back into `<h1>`/`<h2>`. The title of a `<section>` is structurally the same level-2 heading, attribute if plain text (§2 above), its leading `<h2>` if not. |
 
 ### 3.2 Raw colours
 `<black>`, `<white>`, `<yellow>`, `<blue>`, `<green>`, `<red>`, `<orange>`, `<grey>`,

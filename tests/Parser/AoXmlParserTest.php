@@ -161,7 +161,10 @@ final class AoXmlParserTest extends TestCase {
 	public function testUnclosedElementIsClosedAtParent(): void {
 		$this->assertTree(
 			<<<'TREE'
-				Section title="S"
+				Section
+				  .title
+				  Heading level=2
+				    Text "S"
 				  Paragraph
 				    Style strong
 				      Text "x"
@@ -171,6 +174,143 @@ final class AoXmlParserTest extends TestCase {
 			'<section title="S"><strong>x</section>after'
 		);
 		$this->assertWarning('<strong> is not closed');
+	}
+
+	public function testSectionTitleIsItsLeadingH2(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "S"
+				  Paragraph
+				    Text "x"
+				TREE,
+			'<section><h2>S</h2>x</section>'
+		);
+		$this->assertSame(
+			$this->tree('<section><h2>S</h2>x</section>'),
+			$this->tree('<section title="S">x</section>')
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testRichSectionTitle(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "Overview "
+				    CommandLink
+				      .command
+				        Text "time"
+				  Paragraph
+				    Text "x"
+				TREE,
+			'<section><h2>Overview <cmd>time</cmd></h2>x</section>'
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testSectionIgnoresInsignificantWhitespaceBeforeTheH2(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "S"
+				  Paragraph
+				    Text "x"
+				TREE,
+			"<section>\n\t<h2>S</h2>\n\tx\n</section>"
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testSectionTitleAttributeWinsOverLeadingH2(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "A"
+				  Heading level=2
+				    Text "B"
+				  Paragraph
+				    Text "x"
+				TREE,
+			'<section title="A"><h2>B</h2>x</section>'
+		);
+		$this->assertWarning('A <section> cannot have a title attribute and an <h2> as title; using the title attribute');
+	}
+
+	public function testNonLeadingH2InSectionIsAHeading(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "T"
+				  Paragraph
+				    Text "x"
+				  Heading level=2
+				    Text "B"
+				TREE,
+			'<section title="T">x<h2>B</h2></section>'
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testLeadingH1InSectionIsNeverATitle(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				  Heading level=1
+				    Text "H"
+				  Paragraph
+				    Text "x"
+				TREE,
+			'<section><h1>H</h1>x</section>'
+		);
+		$this->assertWarning('<section> needs a title: the attribute "title" or an <h2> as its first child');
+	}
+
+	public function testSectionWithoutTitleWarns(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				  Paragraph
+				    Text "x"
+				TREE,
+			'<section>x</section>'
+		);
+		$this->assertWarning('<section> needs a title: the attribute "title" or an <h2> as its first child');
+	}
+
+	public function testNestedSectionsAbsorbTheirOwnTitle(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "A"
+				  Paragraph
+				    Text "outer"
+				  Section
+				    .title
+				    Heading level=2
+				      Text "B"
+				    Paragraph
+				      Text "inner"
+				TREE,
+			'<section><h2>A</h2>outer<section><h2>B</h2>inner</section></section>'
+		);
+		$this->assertNoWarnings();
 	}
 
 	public function testStrayClosingTagIsIgnored(): void {
@@ -629,7 +769,10 @@ final class AoXmlParserTest extends TestCase {
 				Window w "W"
 				  Paragraph
 				    Text "Text"
-				  Section title="S"
+				  Section
+				    .title
+				    Heading level=2
+				      Text "S"
 				    Paragraph
 				      Text "x"
 				  Footer

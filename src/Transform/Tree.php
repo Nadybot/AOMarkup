@@ -110,6 +110,7 @@ final class Tree {
 			$node instanceof ListBlock => self::list($node, $lists),
 			$node instanceof Table => self::table($node, $lists),
 			$node instanceof TableRow => self::row($node, $lists),
+			$node instanceof Section => self::section($node, $lists),
 			$node instanceof Container => self::container($node, $lists),
 			default => $node,
 		};
@@ -132,7 +133,6 @@ final class Tree {
 			$node instanceof Quote => new Quote(...$c),
 			$node instanceof Keep => new Keep(...$c),
 			$node instanceof Repeat => new Repeat(...$c),
-			$node instanceof Section => new Section($node->title, ...$c),
 			$node instanceof Heading => new Heading($node->level, ...$c),
 			$node instanceof Window => new Window($node->id, $node->title, $node->literal, ...$c),
 			$node instanceof Style => new Style($node->style, ...$c),
@@ -245,6 +245,17 @@ final class Tree {
 			return $field;
 		}
 		return new Field($name, ...$values ?? $field->values);
+	}
+
+	/** The title content is mapped like a field's name: it is content, not structure. Its owner is the heading, so tint keeps it in header2 like every heading's line */
+	private static function section(Section $section, Closure $lists): Section {
+		$title = $lists($section->title->children, $section->title);
+		$content = $lists($section->children, $section);
+		if ($title === $section->title->children && $content === $section->children) {
+			return $section;
+		}
+		$heading = $title === $section->title->children ? $section->title : new Heading(2, ...$title);
+		return new Section($heading, ...$content);
 	}
 
 	/** @param Closure(list<Node>,Node):list<Node> $lists */

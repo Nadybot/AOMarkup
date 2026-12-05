@@ -265,7 +265,7 @@ final class AoXmlParser implements Importer {
 	/** @return list<Node> */
 	private function block(RawElement $element, bool $root=false): array {
 		$nodes = match ($element->name) {
-			'section' => [new Section($this->string($element, 'title', ''), ...$this->blocks($element->children))],
+			'section' => $this->sectionElement($element),
 			'dl' => [$this->fieldList($element)],
 			'h1', 'h2' => [new Heading($element->name === 'h1' ? 1 : 2, ...$this->inline($element->children))],
 			'table' => [$this->table($element)],
@@ -286,6 +286,37 @@ final class AoXmlParser implements Importer {
 		};
 		$this->checkAttributes($element);
 		return $nodes;
+	}
+
+	/**
+	 * A section: its title is its first child if that is an `<h2>`, or the `title` attribute
+	 *
+	 * The attribute form is the short form of a text-only title: `<section title="T">` is
+	 * the same as `<section><h2>T</h2>`. Both together are a semantic error (they cannot
+	 * both be the title): the attribute is used, the `<h2>` is a normal heading inside.
+	 *
+	 * @return list<Node>
+	 */
+	private function sectionElement(RawElement $element): array {
+		$title = null;
+		if ($element->has('title')) {
+			$title = new Heading(2, new Text($this->optionalString($element, 'title') ?? ''));
+		}
+		$children = $this->blocks($element->children);
+		$leading = $children[0] ?? null;
+		if ($leading instanceof Heading && $leading->level === 2) {
+			if ($title === null) {
+				$title = $leading;
+				array_shift($children);
+			} else {
+				$this->warn($element->line, 'A <section> cannot have a title attribute and an <h2> as title; using the title attribute');
+			}
+		}
+		if ($title === null) {
+			$this->warn($element->line, '<section> needs a title: the attribute "title" or an <h2> as its first child');
+			$title = new Heading(2);
+		}
+		return [new Section($title, ...$children)];
 	}
 
 	/** @return list<Node> */

@@ -5,7 +5,7 @@ namespace AO\Markup\Tests\Support;
 use function Safe\json_encode;
 
 use AO\Markup\Document;
-use AO\Markup\Node\{Container, Node};
+use AO\Markup\Node\{Container, Node, Section};
 use AO\Markup\Widget\WidgetNode;
 use BackedEnum;
 use DateTimeInterface;
@@ -56,9 +56,16 @@ final class TreeDump {
 			$line .= ' ' . (new ReflectionObject($node->widget))->getShortName();
 		}
 		foreach (self::scalars($subject) as $name => $value) {
+			if ($node instanceof Section && $name === 'title') {
+				continue;
+			}
 			$line .= ($name === 'text' || $name === 'style') ? " {$value}" : " {$name}={$value}";
 		}
 		$lines []= $line;
+		if ($node instanceof Section) {
+			$lines []= str_repeat('  ', $depth + 1) . '.title';
+			self::node($node->title, $depth + 1, $lines);
+		}
 		foreach (self::namedNodeLists($node) as $property => $children) {
 			$lines []= str_repeat('  ', $depth + 1) . ".{$property}";
 			foreach ($children as $child) {
