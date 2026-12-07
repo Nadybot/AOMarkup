@@ -10,7 +10,7 @@ use AO\Markup\Exceptions\NotImplementedException;
 use AO\Markup\Export\{AnsiExporter, AomlExporter, BbmlExporter, DiscordExporter, Exporter, HtmlExporter, LePanelExporter, PlainExporter};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Export\AoXmlSerializer;
-use AO\Markup\Import\{BbmlImporter, Fidelity};
+use AO\Markup\Import\{BbmlImporter, Fidelity, MarkdownImporter};
 use AO\Markup\Tests\Support\{AnsiNotation, TreeDump};
 use Beste\Psr\Log\TestLogger;
 use AO\Markup\Transform\Paginator;
@@ -111,6 +111,27 @@ final class SamplesTest extends TestCase {
 		$expected = file_get_contents("{$dir}/expected-import.aoxml");
 		$logger = TestLogger::create();
 		$document = (new BbmlImporter($logger))->import(file_get_contents("{$dir}/legacy.bbml"));
+		$this->assertSame($expected, (new AoXmlSerializer())->export($document, self::context()));
+		$this->assertSame([], array_map(static fn ($r): string => (string)$r->message, $logger->records->all()));
+		$reparsed = (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse($expected);
+		$this->assertSame(TreeDump::document($document), TreeDump::document($reparsed));
+	}
+
+	/**
+	 * A sample with an input.md (the answer of an AI): MarkdownImporter gives expected-markdown.aoxml
+	 *
+	 * input.aoxml shows that content in a window, as the bot sends it.
+	 */
+	#[DataProvider('provideSampleDirs')]
+	public function testMarkdownImport(string $sample): void {
+		$dir = self::SAMPLE_DIR . "/{$sample}";
+		if (!is_file("{$dir}/input.md")) {
+			$this->assertFileDoesNotExist("{$dir}/expected-markdown.aoxml");
+			return;
+		}
+		$expected = file_get_contents("{$dir}/expected-markdown.aoxml");
+		$logger = TestLogger::create();
+		$document = (new MarkdownImporter($logger, botName: 'Nadybot', symbol: '!', sections: true))->import(file_get_contents("{$dir}/input.md"));
 		$this->assertSame($expected, (new AoXmlSerializer())->export($document, self::context()));
 		$this->assertSame([], array_map(static fn ($r): string => (string)$r->message, $logger->records->all()));
 		$reparsed = (new AoXmlParser(WidgetRegistry::withBuiltins()))->parse($expected);

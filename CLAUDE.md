@@ -32,6 +32,7 @@ Read first: `docs/AoXML.md`, `docs/Architecture.md`, `tests/Samples/README.md`, 
 - Game objects are semantic elements (`<item>`, `<nano>`, `<skill>`, `<char>`, `<waypoint>`,
   `<cmd>`, `<client>`, `<url>`). AoXML has no `<a>`.
 - Emphasis is `<strong>`, not `<highlight>` (the theme colour is still called highlight).
+  `<code>` (Markdown's code) looks exactly like `<strong>` everywhere.
 - `<header>`/`<header2>` are colour styles only (the theme's header colours), like `<neutral>`;
   structure is `<h1>`, `<h2>`, `<section title>`, `<window title>`. An `<h2>` is a heading shown in
   the header2 colour, so a line that is only `<header2>…<end>` imports as `<h2>` (same for h1).
@@ -104,10 +105,11 @@ Read first: `docs/AoXML.md`, `docs/Architecture.md`, `tests/Samples/README.md`, 
   (slider, choice, unavailable, param, datetime/date/time, duration), placeholder resolver,
   widget expander, paginator (also by Discord's limits), exporters for AOML, BBML, ANSI, plain
   text, HTML and Discord, `BbmlImporter` (exact by default with `<pre>`, literal windows for
-  other bots' popups, optional table and list detection), font metric
+  other bots' popups, optional table and list detection), `MarkdownImporter` (AI answers,
+  `docs/AoXML.md` §7, spec: `tests/Import/Markdown`), font metric
   (measured, `docs/FontCalibration.md`).
-- Not built, on purpose for now: `LePanelExporter` (waits for Lost Eden), `MarkdownImporter`;
-  both are stubs that still throw `NotImplementedException`.
+- Not built, on purpose for now: `LePanelExporter` (waits for Lost Eden), a stub that still
+  throws `NotImplementedException`.
 - Next: integrating the library into Nadybot (`docs/Nadybot.md`). README and the first release
   only after that, when the interface has proven itself.
 - Open: a `<cmd>` with its own link text

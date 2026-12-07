@@ -291,6 +291,7 @@ final class HtmlRenderer {
 		$inner = $this->inline($node->children);
 		return match ($node->style) {
 			StyleName::Strong => "<strong class=\"aom-strong\">{$inner}</strong>",
+			StyleName::Code => "<strong class=\"aom-code\">{$inner}</strong>",
 			StyleName::Selected => "<strong class=\"aom-selected\">{$inner}</strong>",
 			StyleName::Match => "<mark class=\"aom-match\">{$inner}</mark>",
 			StyleName::Syntax => '<code class="aom-syntax">'

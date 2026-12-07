@@ -84,8 +84,17 @@ final class TableDetector {
 		return $result;
 	}
 
+	/** Tags that are not closed */
+	private const VOID_TAGS = ['br', 'img', 'tab', 'symbol', 'myname', 'myguild', 'end'];
+
+	/** Styles closed by their own closing tag; all others are closed by <end> */
+	private const HTML_STYLES = ['font', 'u', 'i', 'div', 'center', 'a'];
+
 	/**
 	 * Split a line at its "|" separators; a line without separators is one cell
+	 *
+	 * A style around a separator (<highlight>a | b<end>) is closed at the end of the cell and
+	 * opened again in the next one, so each cell has it.
 	 *
 	 * @param list<BbmlToken> $tokens
 	 *
@@ -93,9 +102,13 @@ final class TableDetector {
 	 */
 	public static function cells(array $tokens): array {
 		$cells = [[]];
+		$open = [];
 		$count = count($tokens);
 		for ($i = 0; $i < $count; $i++) {
 			$token = $tokens[$i];
+			if ($token->type === BbmlToken::TAG) {
+				self::track($open, $token);
+			}
 
 			// A "|" in a colour of its own: <highlight>|<end>, <font color=…>|</font>
 			if (
@@ -114,7 +127,12 @@ final class TableDetector {
 			// A single "|" in text; "||" is not a separator (bars, "||" as text)
 			foreach (preg_split('/(?<!\|)\|(?!\|)/', $token->text) as $k => $part) {
 				if ($k > 0) {
-					$cells []= [];
+					foreach (array_reverse($open) as $style) {
+						$cells[count($cells) - 1] []= in_array($style->name, self::HTML_STYLES, true)
+							? new BbmlToken(BbmlToken::TAG, name: $style->name, closing: true)
+							: new BbmlToken(BbmlToken::TAG, name: 'end');
+					}
+					$cells []= $open;
 				}
 				if ($part !== '') {
 					$cells[count($cells) - 1] []= new BbmlToken(BbmlToken::TEXT, $part);
@@ -122,6 +140,26 @@ final class TableDetector {
 			}
 		}
 		return self::withoutEmptyEdges($cells);
+	}
+
+	/**
+	 * The styles open after $tag
+	 *
+	 * @param list<BbmlToken> $open
+	 */
+	private static function track(array &$open, BbmlToken $tag): void {
+		if ($tag->isTag('end')) {
+			array_pop($open);
+		} elseif ($tag->closing) {
+			for ($j = count($open) - 1; $j >= 0; $j--) {
+				if ($open[$j]->name === $tag->name) {
+					array_splice($open, $j, 1);
+					break;
+				}
+			}
+		} elseif (!in_array($tag->name, self::VOID_TAGS, true)) {
+			$open []= $tag;
+		}
 	}
 
 	private function isRow(BbmlLine $item, int $level): bool {

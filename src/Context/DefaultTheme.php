@@ -10,7 +10,7 @@ class DefaultTheme implements Theme {
 		return match ($style) {
 			StyleName::Header => '#FFFF00',
 			StyleName::Header2 => '#FCA712',
-			StyleName::Strong, StyleName::Syntax, StyleName::Kbd => '#FFFFFF',
+			StyleName::Strong, StyleName::Code, StyleName::Syntax, StyleName::Kbd => '#FFFFFF',
 			StyleName::On => '#00DE42',
 			StyleName::Off => '#FF6666',
 			StyleName::Neutral => '#E6E1A6',

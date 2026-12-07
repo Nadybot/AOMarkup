@@ -567,7 +567,7 @@ final class DiscordRenderer {
 			return '';
 		}
 		return match ($node->style) {
-			StyleName::Strong, StyleName::Selected => "**{$inner}**",
+			StyleName::Strong, StyleName::Code, StyleName::Selected => "**{$inner}**",
 			StyleName::Match, StyleName::Underline => "__{$inner}__",
 			StyleName::Italic => "*{$inner}*",
 			// Black text is invisible and keeps no space in a proportional font

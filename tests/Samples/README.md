@@ -13,12 +13,15 @@ Every directory is one real Nadybot command output:
 | `07-history-pages` | `!history Orana 1` | pagination of a long table: rows split, header repeated, same column widths on every page, footer on the last page |
 | `08-hidden-labels` | `config modules` | unavailable commands (`<cmd unavailable>`): they render nothing but keep their column width |
 | `09-event-calendar` | `!calendar` | sections with links in their titles (`<section><h2>…<cmd></h2>`); plain-titled and rich-titled sections together. The legacy BBML shows the title lines as `<h2>`-styled lines with the links, so nothing visible changes between the two |
+| `10-ai-answer` | `!ai` (an AI's Markdown answer) | `MarkdownImporter` with `sections: true`: sections from `##`, a table with alignment, nested lists, `<code>`, a quote, an emoji, an item link and a bot command in raw HTML. `legacy.bbml` is what Nadybot's Botml formatter makes of it today, in a window like the AI_MODULE sends it |
 
 ## Files
 
 | File | Content |
 |---|---|
 | `legacy.bbml` | What Nadybot's code produces today (BBML, before colours are resolved, with the window colour `Text::makeBlob()` adds) |
+| `input.md` | Only `10-ai-answer`: the Markdown the bot gets (from an AI) |
+| `expected-markdown.aoxml` | `MarkdownImporter` (`botName: 'Nadybot'`, `symbol: '!'`, `sections: true`) on `input.md`: the content of the window in `input.aoxml` |
 | `input.aoxml` | The same output written in AoXML, in canonical form (`AoXmlSerializer` must reproduce it exactly) |
 | `expected-import.aoxml` | `BbmlImporter` on `legacy.bbml`: the literal, clean translation (it guesses nothing, so it is not `input.aoxml`) that loses nothing visible: structure where it looks the same in the game, `<pre>` where not (`docs/AoXML.md` §6) |
 | `expected-structured.aoxml` | `BbmlImporter` with `fidelity: Fidelity::Structured`: always structure, whitespace collapses; only where it differs from `expected-import.aoxml` |

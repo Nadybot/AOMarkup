@@ -65,6 +65,7 @@ use AO\Markup\Build as B;
 | `B::error(…)`, `B::success(…)` | `<error>`, `<success>`: an error message, the confirmation of a change; rendered as their content, the bot styles them with a `Transformer` (docs/AoXML.md §3.1) |
 | `B::formatError($format, …)`, `B::formatSuccess($format, …)` | `B::error(B::format(…))`, `B::success(B::format(…))`: `B::formatError('No theme <kbd>{theme}</kbd> found.', theme: $name)`. `B::error()`/`B::success()` take content, so a string there stays text |
 | `B::emoji($emoji, $alt)` | `<emoji alt>`: the emoji, and the plain text for clients that cannot show it (`B::emoji('❌', 'x')`) |
+| `B::code(…)` | `<code>`: a command, a formula; looks like `B::strong()` |
 | `B::kbd(…)` | `<kbd>`: what the user typed, echoed back (`B::format('No formula {name} found.', name: B::kbd($name))`, or `<kbd>{name}</kbd>` in the format); the exporter adds the quotes |
 | `B::green(…)`, `B::neutral(…)`, `B::header2(…)`, … | colour styles; `B::style('clan', …)` by name (an unknown name gives the content unstyled); `B::black(…)` is the invisible content that keeps its space (docs/AoXML.md §3.2); a command that is not available is `B::cmd(…, unavailable: true)` |
 | `B::color('#RRGGBB', …)` | `<color value>` (an invalid colour gives the content uncoloured) |

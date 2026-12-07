@@ -480,6 +480,11 @@ final class Build {
 		return self::style(StyleName::Strong, ...$content);
 	}
 
+	/** Code: a command, a formula; looks like strong() */
+	public static function code(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
+		return self::style(StyleName::Code, ...$content);
+	}
+
 	/** The colour of the window title */
 	public static function header(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
 		return self::style(StyleName::Header, ...$content);

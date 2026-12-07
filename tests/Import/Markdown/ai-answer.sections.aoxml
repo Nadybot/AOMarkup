@@ -1,0 +1,37 @@
+<h1>Cloaks for melee <emoji alt="">🔥</emoji></h1>
+
+For a QL 300 setup the best choice is <item id="270338/270339" ql="300">Miy's Melee Armor Cloak</item>, and <code>!bestql 1 1 300</code> shows its <i>breakpoints</i>. Ask <symbol/>help with <strong>any</strong> question.
+
+<section title="Requirements">
+	<table border="true">
+		<tr><th align="right">QL</th><th align="center">Skill</th><th>Note</th></tr>
+		<tr><td>200</td><td>1,000</td><td><strong>cheap</strong></td></tr>
+		<tr><td>300</td><td>1,450</td><td>best</td></tr>
+	</table>
+</section>
+
+<section title="Steps">
+	<ol>
+		<li>Get the cloak from a <url href="https://www.anarchy-online.com/shop">shop</url>.</li>
+		<li>
+			Wear it:
+
+			<ul>
+				<li>check your <cmd label="skills">skills</cmd></li>
+				<li>buy borrow some buffs</li>
+			</ul>
+		</li>
+		<li>Done.</li>
+	</ol>
+
+	<quote>
+		Tip: <myname/> can also compare cloaks.
+	</quote>
+
+	<hr/>
+
+	<pre>
+<code>!bestql 1 1 300
+  QL 300 -&gt; 1450</code>
+	</pre>
+</section>

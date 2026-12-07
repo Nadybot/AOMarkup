@@ -19,6 +19,9 @@ enum StyleName: string {
 	/** Emphasis; the theme shows it in its highlight colour */
 	case Strong = 'strong';
 
+	/** Code: a command, a formula, a code block's lines; looks like Strong */
+	case Code = 'code';
+
 	case On = 'on';
 	case Off = 'off';
 	case Neutral = 'neutral';

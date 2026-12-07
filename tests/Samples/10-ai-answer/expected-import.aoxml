@@ -1,0 +1,22 @@
+<popup window="window1">Melee cloaks</popup>
+
+<window id="window1" title="Melee cloaks">
+	<pre>
+For a QL 300 melee setup, the best cloak is
+<item id="270338/270339" ql="300">Miy's Melee Armor Cloak</item> . Use <strong>!bestql</strong>
+to see its <i>breakpoints</i>.
+
+<header2>Requirements</header2>
+  <u><strong>QL</strong> <strong>| Melee Energy</strong> <strong>| Note</strong></u>  
+200 |            1,000 | cheap
+300 |            1,450 | best   
+
+<header2>How to get it</header2>
+    - Buy it in a shop in Borealis.
+    - Check what you need first:
+        * your skills with <client command="/tell Nadybot !skills">skills</client>
+        * the breakpoints with <strong>!bestql 1 1 300</strong>
+    - Wear it.
+    &gt; Tip: <myname/> can also compare cloaks with <strong>any</strong> other item.
+	</pre>
+</window>

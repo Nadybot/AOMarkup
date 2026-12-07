@@ -1,0 +1,18 @@
+[38;2;137;210;232m[38;2;255;255;0mMelee cloaks[38;2;137;210;232m
+
+For a QL 300 melee setup, the best cloak is ]8;;https://auno.org/ao/db.php?id=270338&ql=300\[4m[38;2;33;156;255mMiy's Melee Armor Cloak[38;2;137;210;232m[24m]8;;\ 🛡️. Use [38;2;255;255;255m!bestql[38;2;137;210;232m to see its [3mbreakpoints[23m.
+
+[38;2;252;167;18mRequirements[38;2;137;210;232m
+     [38;2;255;255;255mQL[38;2;137;210;232m │ [38;2;255;255;255mMelee Energy[38;2;137;210;232m │ [38;2;255;255;255mNote[38;2;137;210;232m
+    ────┼──────────────┼──────
+    200 │        1,000 │ [38;2;255;255;255mcheap[38;2;137;210;232m
+    300 │        1,450 │ best
+
+[38;2;252;167;18mHow to get it[38;2;137;210;232m
+    1. Buy it in a shop in Borealis.
+    2. Check what you need first:
+       • your skills with [4m[38;2;33;156;255mskills[38;2;137;210;232m[24m
+       • the breakpoints with [38;2;255;255;255m!bestql 1 1 300[38;2;137;210;232m
+    3. Wear it.
+
+    [38;2;195;195;195m|[38;2;137;210;232m Tip: Nadybot can also compare cloaks with [38;2;255;255;255many[38;2;137;210;232m other item.[0m

@@ -1,0 +1,18 @@
+Melee cloaks
+
+For a QL 300 melee setup, the best cloak is Miy's Melee Armor Cloak 🛡️. Use !bestql to see its breakpoints.
+
+Requirements
+     QL │ Melee Energy │ Note
+    ────┼──────────────┼──────
+    200 │        1,000 │ cheap
+    300 │        1,450 │ best
+
+How to get it
+    1. Buy it in a shop in Borealis.
+    2. Check what you need first:
+       • your skills with skills
+       • the breakpoints with !bestql 1 1 300
+    3. Wear it.
+
+    | Tip: Nadybot can also compare cloaks with any other item.

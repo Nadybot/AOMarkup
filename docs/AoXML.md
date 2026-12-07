@@ -197,6 +197,7 @@ layout tool for new content; use `<table>`, `<dl>`, lists and `<indent>` there.
 | Element | Meaning |
 |---|---|
 | `<strong>` | Emphasis, e.g. a value. Each target decides how to show it: highlight colour in the game, bold in Discord, `<strong>` in HTML. |
+| `<code>` | Code: a command, a formula, the lines of a code block (`<pre><code>…</code></pre>`). Looks exactly like `<strong>` in every target (HTML: `<strong class="aom-code">`); the `MarkdownImporter` gives it for `` `…` `` and code blocks. |
 | `<on>`, `<off>` | Enabled / disabled state |
 | `<neutral>`, `<omni>`, `<clan>`, `<unknown>` | Faction |
 | `<match>` | Part matching a search |
@@ -380,10 +381,12 @@ It is **not** AoXML, and it is not Funcom AOML either: AOML only knows tags like
 Alignment with spaces only works in fonts we know; Lost Eden lets every window have its own
 font size. `new BbmlImporter(detectTables: true)` therefore turns tables in BBML into real
 `<table>`s. This **guesses**, so it is off by default, and only one, unambiguous pattern is
-recognised so far (the samples `02-history` and `07-history-pages`, `expected-detected.aoxml`):
+recognised so far (the samples `02-history`, `07-history-pages` and `10-ai-answer`, `expected-detected.aoxml`):
 
 - Columns are separated by `|`: a single `|`, plain or in a colour of its own
-  (`<highlight>|<end>`); `||` is not a separator (bars, `||` as text).
+  (`<highlight>|<end>`); `||` is not a separator (bars, `||` as text). A style around a
+  separator (`<highlight>QL | Skill<end>`, as Nadybot's Botml writes table headers) applies to
+  both cells.
 - A table is a run of at least two consecutive lines on the same indentation level with
   separators, at least two of them with the most columns, and at least two columns.
   Separators at the start or end of a line are ignored (`| a | b |`).
@@ -411,7 +414,36 @@ that needs real messages to tune and measure against.
   bot applies its own theme, while placeholders are resolved, since the receiver would fill in
   its own name. `AomlExporter` writes Funcom AOML with all colours resolved.
 
-## 7. Canonical form
+## 7. Markdown
+`MarkdownImporter` reads Markdown, e.g. the answer of an AI: CommonMark with GitHub tables
+and strikethrough, parsed by `league/commonmark` (a suggested dependency; without it, a warning
+and the text as paragraphs). Like every importer it guesses nothing, and it gives a `Document`.
+
+| Markdown | AoXML |
+|---|---|
+| `# H` | `<h1>` |
+| `##` … `######` | `<h2>`; with `sections: true`, a `## Title` starts a `<section>` with it as title, up to the next `#` or `##` heading (deeper headings stay `<h2>` in it) |
+| paragraph | paragraph; a soft line break is a space, a hard one (two spaces or `\` at the end of the line) `<br/>` |
+| `*x*`, `**x**`, `~~x~~` | `<i>`, `<strong>`, the text only |
+| `` `x` `` | `<code>` |
+| code block (fenced or indented) | `<pre><code>…</code></pre>`, its lines as they are |
+| bullet and numbered lists, nested | `<ul>`, `<ol start>` |
+| `> …` | `<quote>` |
+| `---` | `<hr/>` |
+| table | `<table border="true">`, the header row as `<th>` with its column alignment |
+| `[t](https://…)`, `<https://…>` | `<url href>` |
+| `[t](itemref://…)`, `[t](<chatcmd:///…>)` | like raw HTML, see below |
+| `![alt](src)` | the alt text: the game cannot show images from elsewhere |
+| an emoji | `<emoji alt="">`: shown where emojis can be shown, nothing in AOML and BBML. Text symbols such as `™` or `✓` stay text |
+
+Raw HTML is read by the `BbmlImporter` (with the importer's `botName` and `symbol`), from an
+opening tag to its closing one, with the Markdown inside it written as BBML: so game links and
+placeholders give the same elements as everywhere (`<a href='itemref://…'>` is an `<item>`, a
+`chatcmd` to this bot a `<cmd>`, `<symbol>` is `<symbol/>`), and other tags keep their text with
+a warning. Code and emojis inside raw HTML stay `<code>` and `<emoji>`; where only text is
+allowed (the command and `label` of a `<cmd>`), code is its text.
+
+## 8. Canonical form
 `AoXmlSerializer` writes every document the same way, and parsing that gives the same tree:
 the message first, then the windows; sibling blocks separated by an empty line; one tab of
 indentation per level, except for the content of `<pre>`, which starts on the line after

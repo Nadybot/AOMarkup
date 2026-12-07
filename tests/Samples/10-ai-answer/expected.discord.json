@@ -1,0 +1,21 @@
+[
+    {
+        "content": "",
+        "embeds": [
+            {
+                "title": "Melee cloaks",
+                "description": "For a QL 300 melee setup, the best cloak is [Miy's Melee Armor Cloak](https://auno.org/ao/db.php?id=270338&ql=300) 🛡️. Use **!bestql** to see its *breakpoints*.",
+                "fields": [
+                    {
+                        "name": "Requirements",
+                        "value": "```\n QL │ Melee Energy │ Note\n────┼──────────────┼──────\n200 │        1,000 │ cheap\n300 │        1,450 │ best\n```"
+                    },
+                    {
+                        "name": "How to get it",
+                        "value": "1. Buy it in a shop in Borealis.\n2. Check what you need first:\n   - your skills with `skills`\n   - the breakpoints with **!bestql 1 1 300**\n3. Wear it.\n\n> Tip: Nadybot can also compare cloaks with **any** other item."
+                    }
+                ]
+            }
+        ]
+    }
+]
