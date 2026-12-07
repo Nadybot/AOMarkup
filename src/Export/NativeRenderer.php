@@ -14,5 +14,6 @@ interface NativeRenderer {
 	/** @return class-string<T> */
 	public function getWidgetClass(): string;
 
-	public function render(WidgetNode $node, RenderContext $context): string;
+	/** @param ContentRenderer $content Renders the widget's children in this exporter's format */
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string;
 }

@@ -3,7 +3,7 @@
 namespace AO\Markup\Export\Discord;
 
 use AO\Markup\Context\RenderContext;
-use AO\Markup\Export\NativeRenderer;
+use AO\Markup\Export\{ContentRenderer, NativeRenderer};
 use AO\Markup\Widget\Builtin\{Date, Datetime, Time};
 use AO\Markup\Widget\WidgetNode;
 
@@ -26,7 +26,7 @@ final class TimestampRenderer implements NativeRenderer {
 		return $this->widgetClass;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		$widget = $node->widget;
 		if (!$widget instanceof Datetime && !$widget instanceof Date && !$widget instanceof Time) {
 			return '';

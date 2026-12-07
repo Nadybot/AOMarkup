@@ -4,7 +4,7 @@ namespace AO\Markup\Export\Html;
 
 use AO\Markup\Context\{PlaceholderProvider, RenderContext};
 use AO\Markup\{Document, Window};
-use AO\Markup\Export\{Blocks, CommandText, NativeRenderer, TextContent, Unavailable};
+use AO\Markup\Export\{Blocks, CallbackContentRenderer, CommandText, NativeRenderer, TextContent, Unavailable};
 use AO\Markup\Node\{
 	Align,
 	Center,
@@ -156,7 +156,10 @@ final class HtmlRenderer {
 		if ($renderer === null) {
 			return $this->unsupported($node);
 		}
-		return $renderer->render($node, $this->context);
+		return $renderer->render($node, $this->context, new CallbackContentRenderer(
+			fn (array $nodes): string => $this->inline($nodes),
+			fn (array $nodes): string => implode("\n", $this->blocks($nodes)),
+		));
 	}
 
 	private function list(ListBlock $list): string {

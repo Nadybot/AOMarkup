@@ -3,7 +3,7 @@
 namespace AO\Markup\Export\Html;
 
 use AO\Markup\Context\RenderContext;
-use AO\Markup\Export\NativeRenderer;
+use AO\Markup\Export\{ContentRenderer, NativeRenderer};
 use AO\Markup\Widget\Builtin\Duration;
 use AO\Markup\Widget\WidgetNode;
 
@@ -17,7 +17,7 @@ final class DurationRenderer implements NativeRenderer {
 		return Duration::class;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		$duration = $node->widget;
 		if (!$duration instanceof Duration) {
 			return '';

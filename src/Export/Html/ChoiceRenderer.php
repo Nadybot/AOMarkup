@@ -3,7 +3,7 @@
 namespace AO\Markup\Export\Html;
 
 use AO\Markup\Context\RenderContext;
-use AO\Markup\Export\{NativeRenderer, TextContent};
+use AO\Markup\Export\{ContentRenderer, NativeRenderer, TextContent};
 use AO\Markup\Node\CommandChannel;
 use AO\Markup\Widget\Builtin\Choice;
 use AO\Markup\Widget\WidgetNode;
@@ -18,7 +18,7 @@ final class ChoiceRenderer implements NativeRenderer {
 		return Choice::class;
 	}
 
-	public function render(WidgetNode $node, RenderContext $context): string {
+	public function render(WidgetNode $node, RenderContext $context, ContentRenderer $content): string {
 		$choice = $node->widget;
 		if (!$choice instanceof Choice) {
 			return '';

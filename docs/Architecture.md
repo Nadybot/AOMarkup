@@ -98,6 +98,8 @@ final class Slider implements Widget {
   fallback can align things (e.g. the slider marker).
 - **Native renderers are optional**: `NativeRenderer` implementations registered on an
   exporter, e.g. HTML `<meter>` for the slider or lepanel `<choice>` + `<button>` for a choice.
+  `render()` gets a `ContentRenderer` that renders the widget's children (`inline()`, `blocks()`)
+  in the exporter's format, so links and styles inside a widget come out as everywhere else.
 - Bots can register their own widgets without a library release.
 
 ## RenderContext
