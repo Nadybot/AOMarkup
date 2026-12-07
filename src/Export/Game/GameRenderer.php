@@ -18,6 +18,7 @@ use AO\Markup\Node\{
 	Container,
 	Emoji,
 	FieldList,
+	FieldValue,
 	Footer,
 	Fragment,
 	Heading,
@@ -250,7 +251,7 @@ final class GameRenderer {
 				continue;
 			}
 			foreach ($field->values as $j => $value) {
-				$text = $this->inline([new Style(StyleName::Strong, ...$value->children)]);
+				$text = $this->value($value);
 				$from = $j === 0 ? $this->width($labels[$i]) : 0;
 				$to = $labelWidth;
 				if ($numeric) {
@@ -268,6 +269,22 @@ final class GameRenderer {
 			}
 		}
 		return $lines;
+	}
+
+	/**
+	 * A field value, emphasised unless one colour already spans all of it
+	 *
+	 * The inner colour would win anyway; the highlight around it is dead markup.
+	 */
+	private function value(FieldValue $value): string {
+		$content = array_values(array_filter(
+			$value->children,
+			static fn (Node $node): bool => !$node instanceof Text || trim($node->text) !== ''
+		));
+		$only = count($content) === 1 ? $content[0] : null;
+		$coloured = $only instanceof Color
+			|| ($only instanceof Style && $only->style !== StyleName::Match && $this->context->theme->colorOf($only->style) !== null);
+		return $this->inline($coloured ? $value->children : [new Style(StyleName::Strong, ...$value->children)]);
 	}
 
 	/**
@@ -298,7 +315,7 @@ final class GameRenderer {
 				continue;
 			}
 			foreach ($field->values as $j => $value) {
-				$text = $this->inline([new Style(StyleName::Strong, ...$value->children)]);
+				$text = $this->value($value);
 				$gap = $valueWidth - $this->width($text);
 				if ($numeric) {
 					[$zeros, $rest] = $this->zeros($gap);

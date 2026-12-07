@@ -127,6 +127,21 @@ final class GameExporterTest extends TestCase {
 		);
 	}
 
+	public function testAValueOfOneColourIsNotEmphasised(): void {
+		$input = '<dl><dt>Status</dt><dd><off>Offline</off></dd><dt>AI</dt><dd> <green>0</green> </dd>'
+			. '<dt>Hex</dt><dd><color value="#123456">x</color></dd><dt>Mixed</dt><dd><off>a</off> b</dd>'
+			. '<dt>Match</dt><dd><match>m</match></dd><dt>U</dt><dd><u>u</u></dd></dl>';
+		$this->assertSame(
+			"Status: <off>Offline<end>\nAI:       <green>0<end>\nHex:    <font color=#123456>x</font>\n"
+			. "Mixed:  <highlight><off>a<end> b<end>\nMatch:  <highlight><red>[<end>m<red>]<end><end>\nU:       <highlight><u>u</u><end>",
+			self::export(new BbmlExporter(), $input)
+		);
+		$this->assertStringStartsWith(
+			'Status: <font color=#FF6666>Offline</font>',
+			self::export(new AomlExporter(), $input)
+		);
+	}
+
 	public function testBbmlIndentsWithTabs(): void {
 		$this->assertSame(
 			"<header2>A<end>\n<tab><header2>B<end>\n<tab><tab>x\n<tab><tab>y",

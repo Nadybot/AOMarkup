@@ -44,7 +44,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<section>` | `title`? | A titled block. The title is its first child if that is an `<h2>`, see below; `title="T"` is the short form if the title is only text. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
 | `<dl>` | `dd-first`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
-| `<dd>` | `unit`? | A value of the key before it. The value is emphasised; `unit` follows it unemphasised. A key may have several values: the first is next to the key, the others below it in the same column. |
+| `<dd>` | `unit`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`); `unit` follows it unemphasised. A key may have several values: the first is next to the key, the others below it in the same column. |
 | `<table>` | `border`? | A table. Without `border` it is a pure layout table. |
 | `<tr>` | | A row. |
 | `<th>`, `<td>` | `align`?, `colspan`? | Header and data cells. `align` is `left`, `right` or `center`, see [2.1](#21-table-alignment). Rows made only of `<th>` are repeated on every page. |
