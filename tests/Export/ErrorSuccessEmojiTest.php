@@ -110,6 +110,20 @@ final class ErrorSuccessEmojiTest extends TestCase {
 		$this->assertSame($serialized, self::export(new AoXmlSerializer(), $serialized));
 	}
 
+	public function testWhitespaceAroundTheEmojiGoesWithIt(): void {
+		$aoxml = '<emoji alt="">🌈 </emoji><red>Hi!</red><emoji alt=""> 🌈</emoji> <strong>R</strong> won, <emoji alt="[x] ">❌ </emoji>lost';
+		$this->assertSame("<font color=#FF0000>Hi!</font> <font color=#FFFFFF>R</font> won, [x] lost", self::export(new AomlExporter(), $aoxml));
+		$this->assertSame('<red>Hi!<end> <highlight>R<end> won, [x] lost', self::export(new BbmlExporter(), $aoxml));
+		$this->assertSame([['content' => '🌈 Hi! 🌈 **R** won, ❌ lost']], (new DiscordExporter())->toMessages(self::parse($aoxml), self::context()));
+		$this->assertSame("🌈 Hi! 🌈 R won, ❌ lost\n", self::export(new PlainExporter(), $aoxml));
+		$this->assertStringStartsWith(
+			'<div class="aom-message"><span class="aom-emoji" role="img" aria-label="">🌈 </span><span class="aom-red">Hi!</span>',
+			self::export(new HtmlExporter(), $aoxml)
+		);
+		$this->assertSame("{$aoxml}\n", self::export(new AoXmlSerializer(), $aoxml));
+		$this->assertSame("<emoji alt=\"\"> 🌈 </emoji>\n", self::export(new AoXmlSerializer(), "<emoji alt=\"\">\n\t🌈\n</emoji>"), 'a run is one space');
+	}
+
 	public function testEmojiInADiscordCodeBlock(): void {
 		$messages = (new DiscordExporter())->toMessages(
 			self::parse('<table><tr><th>A</th></tr><tr><td><emoji alt="x">✅</emoji> ok</td></tr></table>'),
@@ -136,7 +150,8 @@ final class ErrorSuccessEmojiTest extends TestCase {
 		$serialize = static fn (Document $d): string => (new AoXmlSerializer())->export($d, self::context());
 		$this->assertSame("<emoji alt=\"✅\">✅</emoji>\n", $serialize($parse('<emoji>✅</emoji>')), 'no alt: the emoji');
 		$this->assertSame("ok\n", $serialize($parse('<emoji alt="ok"></emoji>')), 'no emoji: the alt text');
-		$this->assertCount(2, $logger->records->all());
+		$this->assertSame("ok\n", $serialize($parse('<emoji alt="ok"> </emoji>')), 'only whitespace: the alt text');
+		$this->assertCount(3, $logger->records->all());
 	}
 
 	private static function parse(string $aoxml): Document {

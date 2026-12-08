@@ -775,7 +775,11 @@ final class AoXmlParser implements Importer {
 		if ($element->hasElementChildren()) {
 			$this->warn($element->line, '<emoji> contains only the emoji, elements in it are ignored');
 		}
-		$emoji = trim($element->textContent());
+		// Whitespace at the edges belongs to the emoji: shown with it, dropped with it where alt is shown
+		$emoji = \Safe\preg_replace('/\s+/', ' ', $element->textContent());
+		if (trim($emoji) === '') {
+			$emoji = '';
+		}
 		if ($alt === null) {
 			$this->warn($element->line, '<emoji> without alt, using the emoji where it cannot be shown');
 			$alt = $emoji;

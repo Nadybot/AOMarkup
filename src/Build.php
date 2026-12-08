@@ -569,7 +569,8 @@ final class Build {
 
 	/**
 	 * An emoji, and the plain text for clients that cannot show it (the game client of the
-	 * classic servers, BBML relays)
+	 * classic servers, BBML relays). Whitespace around the emoji belongs to it:
+	 * `B::emoji('🌈 ', '')` is the emoji and a space, or nothing.
 	 */
 	public static function emoji(string $emoji, string $alt): Emoji {
 		return new Emoji($emoji, $alt);
