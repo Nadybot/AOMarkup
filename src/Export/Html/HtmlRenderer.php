@@ -281,7 +281,9 @@ final class HtmlRenderer {
 				. $this->inline($node->children) . '</a>',
 			$node instanceof Image => '<span class="aom-image" data-src="' . $node->source->value . ':' . Html::escape($node->id) . '"></span>',
 			$node instanceof Placeholder => Html::escape($this->placeholder($node->name)),
-			$node instanceof Emoji => '<span class="aom-emoji" role="img" aria-label="' . Html::escape($node->alt) . '">' . Html::escape($node->emoji) . '</span>',
+			// An empty alt is decoration, like <img alt="">: screen readers skip it
+			$node instanceof Emoji => '<span class="aom-emoji" ' . ($node->alt === '' ? 'aria-hidden="true"' : 'role="img" aria-label="' . Html::escape($node->alt) . '"') . '>'
+				. Html::escape($node->emoji) . '</span>',
 			$node instanceof WidgetNode => $this->widget($node),
 			default => $this->unsupportedInline($node),
 		};

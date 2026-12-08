@@ -117,7 +117,7 @@ final class ErrorSuccessEmojiTest extends TestCase {
 		$this->assertSame([['content' => '🌈 Hi! 🌈 **R** won, ❌ lost']], (new DiscordExporter())->toMessages(self::parse($aoxml), self::context()));
 		$this->assertSame("🌈 Hi! 🌈 R won, ❌ lost\n", self::export(new PlainExporter(), $aoxml));
 		$this->assertStringStartsWith(
-			'<div class="aom-message"><span class="aom-emoji" role="img" aria-label="">🌈 </span><span class="aom-red">Hi!</span>',
+			'<div class="aom-message"><span class="aom-emoji" aria-hidden="true">🌈 </span><span class="aom-red">Hi!</span>',
 			self::export(new HtmlExporter(), $aoxml)
 		);
 		$this->assertSame("{$aoxml}\n", self::export(new AoXmlSerializer(), $aoxml));
