@@ -427,6 +427,7 @@ and the text as paragraphs). Like every importer it guesses nothing, and it give
 | `*x*`, `**x**`, `~~x~~` | `<i>`, `<strong>`, the text only |
 | `` `x` `` | `<code>` |
 | code block (fenced or indented) | `<pre><code>…</code></pre>`, its lines as they are |
+| `<symbol>`, `<myname>`, `<myguild>` in code | placeholders, as everywhere: a command in backticks is where an AI shows a command (`` `<symbol>bestql` `` is `<code><symbol/>bestql</code>`); all other markup in code is text |
 | bullet and numbered lists, nested | `<ul>`, `<ol start>` |
 | `> …` | `<quote>` |
 | `---` | `<hr/>` |

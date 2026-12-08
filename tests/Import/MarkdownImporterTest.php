@@ -68,6 +68,10 @@ final class MarkdownImporterTest extends TestCase {
 			'a 👍🏽 b 👨‍👩‍👧 c 🇩🇪 d ™ © ❤️ ✓',
 			"a <emoji alt=\"\">👍🏽</emoji> b <emoji alt=\"\">👨‍👩‍👧</emoji> c <emoji alt=\"\">🇩🇪</emoji> d ™ © <emoji alt=\"\">❤️</emoji> ✓\n",
 		];
+		yield 'placeholders in code are placeholders' => [
+			"`<symbol>bestql` for <myname>\n\n```\n<SYMBOL/>help <myguild>\n<b>x</b>\n```",
+			"<code><symbol/>bestql</code> for <myname/>\n\n<pre>\n<code><symbol/>help <myguild/>\n&lt;b&gt;x&lt;/b&gt;</code>\n</pre>\n",
+		];
 		yield 'an indented code block' => ["a\n\n    x  y\n    z", "a\n\n<pre>\n<code>x  y\nz</code>\n</pre>\n"];
 		yield 'an HTML block' => ["<a href='itemref://1/2/3'>X</a>\n\nb", "<item id=\"1/2\" ql=\"3\">X</item>\n\nb\n"];
 		yield 'a table without alignment' => [

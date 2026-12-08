@@ -1,7 +1,7 @@
 <popup window="ai">Melee cloaks</popup>
 
 <window id="ai" title="Melee cloaks">
-	For a QL 300 melee setup, the best cloak is <item id="270338/270339" ql="300">Miy's Melee Armor Cloak</item> <emoji alt="">🛡️</emoji>. Use <code>!bestql</code> to see its <i>breakpoints</i>.
+	For a QL 300 melee setup, the best cloak is <item id="270338/270339" ql="300">Miy's Melee Armor Cloak</item> <emoji alt="">🛡️</emoji>. Use <code><symbol/>bestql</code> to see its <i>breakpoints</i>.
 
 	<section title="Requirements">
 		<table border="true">

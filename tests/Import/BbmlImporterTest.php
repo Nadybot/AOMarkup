@@ -205,7 +205,10 @@ final class BbmlImporterTest extends TestCase {
 		yield 'bars are no separators' => ["bar ||||| x\nbar || y", "bar ||||| x\nbar || y\n"];
 		yield 'a style around separators applies to every cell' => [
 			"<highlight>a | <i>b | c</i><end>\nd | e | <font color=#FF0000>f</font>",
-			"<table border=\"true\">\n\t<tr><td><strong>a</strong></td><td><strong><i>b</i></strong></td><td><strong><i>c</i></strong></td></tr>\n\t<tr><td>d</td><td>e</td><td><color value=\"#FF0000\">f</color></td></tr>\n</table>\n",
+			"<table border=\"true\">\n"
+				. "\t<tr><td><strong>a</strong></td><td><strong><i>b</i></strong></td><td><strong><i>c</i></strong></td></tr>\n"
+				. "\t<tr><td>d</td><td>e</td><td><color value=\"#FF0000\">f</color></td></tr>\n"
+				. "</table>\n",
 		];
 		yield 'rows must be consecutive' => ["a | b\nplain line\nc | d", "a | b\nplain line\nc | d\n"];
 	}

@@ -19,6 +19,7 @@ use AO\Markup\Node\{
 	ListItem,
 	Node,
 	Paragraph,
+	Placeholder,
 	Preformatted,
 	Quote,
 	Section,
@@ -147,11 +148,27 @@ final class MarkdownImporter implements Importer {
 			if ($i > 0) {
 				$nodes []= new LineBreak();
 			}
-			if ($line !== '') {
-				$nodes []= new Text($line);
-			}
+			array_push($nodes, ...self::codeText($line));
 		}
 		return new Preformatted(new Style(StyleName::Code, ...$nodes));
+	}
+
+	/**
+	 * The text of code, with <symbol>, <myname> and <myguild> as placeholders
+	 *
+	 * Markdown keeps code as it is, but a command in backticks is where an AI shows a command,
+	 * with the placeholders the bot gave it.
+	 *
+	 * @return list<Node>
+	 */
+	private static function codeText(string $code): array {
+		$nodes = [];
+		foreach (preg_split('/(<(?:symbol|myname|myguild)\s*\/?>)/i', $code, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY) as $part) {
+			$nodes []= preg_match('/^<(symbol|myname|myguild)\s*\/?>$/i', $part, $match) === 1 && isset($match[1])
+				? new Placeholder(strtolower($match[1]))
+				: new Text($part);
+		}
+		return $nodes;
 	}
 
 	private function table(CmTable\Table $table): Table {
@@ -222,7 +239,7 @@ final class MarkdownImporter implements Importer {
 		return match (true) {
 			$node instanceof CmText => $this->text($node->getLiteral()),
 			$node instanceof Newline => [$node->getType() === Newline::HARDBREAK ? new LineBreak() : new Text(' ')],
-			$node instanceof CmInline\Code => [new Style(StyleName::Code, new Text($node->getLiteral()))],
+			$node instanceof CmInline\Code => [new Style(StyleName::Code, ...self::codeText($node->getLiteral()))],
 			$node instanceof CmInline\Emphasis => [new Style(StyleName::Italic, ...$this->inlines($node))],
 			$node instanceof CmInline\Strong => [new Style(StyleName::Strong, ...$this->inlines($node))],
 			// Game links (itemref://, chatcmd://) are read like the raw HTML of one
@@ -254,7 +271,7 @@ final class MarkdownImporter implements Importer {
 		foreach (preg_split("/({$mark}|" . self::EMOJI . ')/u', $text, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY) as $part) {
 			$code = str_starts_with($part, self::MARK) ? ($this->codes[(int)trim($part, self::MARK . self::MARK_END)] ?? null) : null;
 			if ($code !== null) {
-				$nodes []= new Style(StyleName::Code, new Text($code));
+				$nodes []= new Style(StyleName::Code, ...self::codeText($code));
 			} elseif (preg_match('/^' . self::EMOJI . '$/u', $part) === 1) {
 				$nodes []= new Emoji($part, '');
 			} else {

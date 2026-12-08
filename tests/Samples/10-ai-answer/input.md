@@ -1,5 +1,5 @@
 For a QL 300 melee setup, the best cloak is
-<a href='itemref://270338/270339/300'>Miy&#39;s Melee Armor Cloak</a> 🛡️. Use `!bestql`
+<a href='itemref://270338/270339/300'>Miy&#39;s Melee Armor Cloak</a> 🛡️. Use `<symbol>bestql`
 to see its *breakpoints*.
 
 ## Requirements
