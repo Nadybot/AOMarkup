@@ -48,7 +48,7 @@ use AO\Markup\Build as B;
 | `B::td(…, align: null, colspan: 1)`, `B::th(…)` | `<td>`, `<th>` | content: inline or blocks |
 | `B::dl()` | `<dl>` | `->add(B::dt())`, short: `->addField($name, ...$values)`; `->ddFirst()` for `<dl dd-first="true">` |
 | `B::dt(…)` | `<dt>` | the name; `->add(B::dd())` |
-| `B::dd(…, unit: null)` | `<dd>` | |
+| `B::dd(…, unit: null, note: null)` | `<dd>` | `note` is inline content: `B::dd(719, note: '(4.25 × the QL of the target)')` |
 | `B::ul()`, `B::ol(start: 1)` | `<ul>`, `<ol>` | `->add(B::li())`, short: `->addItem(…)` (one item; its inline pieces form one paragraph) |
 | `B::li(…, icon: null)` | `<li>` | block container |
 | `B::choice($command, via: Tell, inline: false)` | `<choice>` | `->add(B::option())`, short: `->addOption($value, $label, selected: false)` |

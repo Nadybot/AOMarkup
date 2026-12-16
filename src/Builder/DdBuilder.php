@@ -2,14 +2,17 @@
 
 namespace AO\Markup\Builder;
 
+use AO\Markup\InlineContent;
 use AO\Markup\Node\FieldValue;
+use Stringable;
 
-/** A value of a field, <dd>; inline content */
+/** A value of a field, <dd>; inline content, with an optional unit and note after it */
 final class DdBuilder implements Builder {
 	use HasInline;
 
 	public function __construct(
 		public readonly ?string $unit=null,
+		private readonly null|string|int|float|Stringable|InlineContent $note=null,
 	) {
 	}
 
@@ -19,6 +22,7 @@ final class DdBuilder implements Builder {
 
 	/** @internal */
 	public function value(BuildContext $context): FieldValue {
-		return new FieldValue($this->unit, ...$this->inline($context));
+		$note = $this->note === null || $this->note === '' ? [] : ContentConverter::inline([$this->note], $context);
+		return new FieldValue($this->unit, $note, ...$this->inline($context));
 	}
 }

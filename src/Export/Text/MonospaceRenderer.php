@@ -16,6 +16,7 @@ use AO\Markup\Node\{
 	Container,
 	Emoji,
 	FieldList,
+	FieldValue,
 	Footer,
 	Fragment,
 	Heading,
@@ -278,6 +279,7 @@ final class MonospaceRenderer {
 				if (isset($value->unit)) {
 					$text .= " {$value->unit}";
 				}
+				$text .= $this->note($value);
 				$head = $j === 0 ? $this->pad($labels[$i], $labelWidth, Align::Left, false) : str_repeat(' ', $labelWidth);
 				$valueLines = explode("\n", $text);
 				$lines []= $head . array_shift($valueLines);
@@ -314,11 +316,16 @@ final class MonospaceRenderer {
 				$text = $this->pad($this->inline([new Style(StyleName::Strong, ...$value->children)]), $valueWidth, Align::Right, false);
 				$unit = isset($value->unit) ? " {$value->unit}" : '';
 				$lines []= $j === 0
-					? $this->pad($text . $unit, $valueWidth + $unitWidth, Align::Left, false) . ' ' . $term
-					: $text . $unit;
+					? $this->pad($text . $unit, $valueWidth + $unitWidth, Align::Left, false) . ' ' . $term . $this->note($value)
+					: $text . $unit . $this->note($value);
 			}
 		}
 		return $lines;
+	}
+
+	/** The note of a value, after a space, in italics; never emphasised like the value */
+	private function note(FieldValue $value): string {
+		return $value->note === [] ? '' : ' ' . $this->inline([new Style(StyleName::Italic, ...$value->note)]);
 	}
 
 	/** @return list<string> */

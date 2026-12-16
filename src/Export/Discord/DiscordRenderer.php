@@ -480,15 +480,23 @@ final class DiscordRenderer {
 		$lines = [];
 		foreach ($list->fields as $field) {
 			$values = [];
+			$notes = [];
 			foreach ($field->values as $value) {
 				$text = $this->inline($value->children);
 				$values []= ($text === '' ? '' : "**{$text}**")
 					. (isset($value->unit) ? ' ' . Markdown::escape($value->unit) : '');
+				$notes []= $value->note === [] ? '' : ' ' . $this->inline([new Style(StyleName::Italic, ...$value->note)]);
 			}
 			if ($list->isDdFirst()) {
-				$lines []= ltrim((array_shift($values) ?? '') . ' ' . $this->inline($field->name));
-				array_push($lines, ...$values);
+				// The note follows the term, which follows the first value
+				$lines []= ltrim((array_shift($values) ?? '') . ' ' . $this->inline($field->name) . (array_shift($notes) ?? ''));
+				foreach ($values as $i => $value) {
+					$lines []= $value . $notes[$i];
+				}
 				continue;
+			}
+			foreach ($values as $i => $value) {
+				$values[$i] = $value . $notes[$i];
 			}
 			$name = $this->inline($field->name) . ':';
 			$lines []= rtrim($name . ' ' . (array_shift($values) ?? ''));

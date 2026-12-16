@@ -89,15 +89,26 @@ final class TreeDump {
 	}
 
 	/**
-	 * Public properties outside CHILD_PROPERTIES that hold nodes, like Field::$name
+	 * Public properties outside CHILD_PROPERTIES that hold nodes, like Field::$name; left out
+	 * if they have their default value, like an empty FieldValue::$note
 	 *
 	 * @return array<string,list<Node>>
 	 */
 	private static function namedNodeLists(Node $node): array {
 		$result = [];
-		foreach ((new ReflectionObject($node))->getProperties(ReflectionProperty::IS_PUBLIC) as $prop) {
+		$ref = new ReflectionObject($node);
+		$defaults = [];
+		foreach ($ref->getConstructor()?->getParameters() ?? [] as $param) {
+			if ($param->isDefaultValueAvailable()) {
+				$defaults[$param->getName()] = $param->getDefaultValue();
+			}
+		}
+		foreach ($ref->getProperties(ReflectionProperty::IS_PUBLIC) as $prop) {
 			$value = $prop->getValue($node);
 			if (in_array($prop->getName(), self::CHILD_PROPERTIES, true) || !is_array($value)) {
+				continue;
+			}
+			if (array_key_exists($prop->getName(), $defaults) && $defaults[$prop->getName()] === $value) {
 				continue;
 			}
 			$result[$prop->getName()] = array_values(array_filter($value, static fn (mixed $v): bool => $v instanceof Node));

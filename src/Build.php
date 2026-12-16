@@ -318,9 +318,16 @@ final class Build {
 		return new DtBuilder(...$name);
 	}
 
-	/** A value of a field */
-	public static function dd(null|string|int|float|Stringable|InlineContent $content=null, ?string $unit=null): DdBuilder {
-		return (new DdBuilder($unit))->add($content);
+	/**
+	 * A value of a field; the unit and the note follow it, the note in italics and never
+	 * emphasised: B::dd(719, note: '(4.25 × the QL of the target)')
+	 */
+	public static function dd(
+		null|string|int|float|Stringable|InlineContent $content=null,
+		?string $unit=null,
+		null|string|int|float|Stringable|InlineContent $note=null,
+	): DdBuilder {
+		return (new DdBuilder($unit, $note))->add($content);
 	}
 
 	/** An unordered list; add() takes only items (B::li()), see also addItem() */

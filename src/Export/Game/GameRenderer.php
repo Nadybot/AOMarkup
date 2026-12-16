@@ -262,6 +262,7 @@ final class GameRenderer {
 				if (isset($value->unit)) {
 					$text .= ' ' . self::escape($value->unit);
 				}
+				$text .= $this->note($value);
 				$head = ($j === 0 ? $labels[$i] : '') . $this->spaces($from, $to, $j === 0 ? 1 : 0);
 				$valueLines = explode("\n", $text);
 				$lines []= $head . array_shift($valueLines);
@@ -330,10 +331,15 @@ final class GameRenderer {
 					$line .= $unit;
 					$x += $this->width($unit);
 				}
-				$lines []= $j === 0 ? $line . $this->spaces($x, $termAt, 1) . $term : rtrim($line);
+				$lines []= $j === 0 ? $line . $this->spaces($x, $termAt, 1) . $term . $this->note($value) : rtrim($line) . $this->note($value);
 			}
 		}
 		return $lines;
+	}
+
+	/** The note of a value, after a space, in italics; never emphasised like the value */
+	private function note(FieldValue $value): string {
+		return $value->note === [] ? '' : ' ' . $this->inline([new Style(StyleName::Italic, ...$value->note)]);
 	}
 
 	/** @return list<string> */

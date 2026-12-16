@@ -44,7 +44,8 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<section>` | `title`? | A titled block. The title is its first child if that is an `<h2>`, see below; `title="T"` is the short form if the title is only text. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
 | `<dl>` | `dd-first`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
-| `<dd>` | `unit`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`); `unit` follows it unemphasised. A key may have several values: the first is next to the key, the others below it in the same column. |
+| `<dd>` | `unit`?, `note`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`); `unit` follows it unemphasised, then the note (see below). A key may have several values: the first is next to the key, the others below it in the same column. |
+| `<note>` | | Inside `<dd>`, at its end: the note of the value, see below. |
 | `<table>` | `border`? | A table. Without `border` it is a pure layout table. |
 | `<tr>` | | A row. |
 | `<th>`, `<td>` | `align`?, `colspan`? | Header and data cells. `align` is `left`, `right` or `center`, see [2.1](#21-table-alignment). Rows made only of `<th>` are repeated on every page. |
@@ -114,6 +115,28 @@ column; a `<td align>` overrides it for that cell.
 
 A `<dd>` before the first `<dt>`, a `<dt>` without `<dd>` and text outside of `<dt>`/`<dd>`
 are reported as warnings.
+
+A **note** explains a value, e.g. the rule it was computed from. It follows the value and its
+unit after a space, always in italics and never emphasised, also where the value is. The
+alignment of numeric values looks at the value only. `note="…"` is the short form of a
+text-only note; `<note>` at the end of the `<dd>` takes inline content:
+
+```xml
+<dl>
+	<dt>Mechanical Engineering</dt><dd note="(4.25 × the QL of the target)">719</dd>
+	<dt>Weaponsmithing</dt><dd>1,200<note>(3 × the QL of <item id="1/2" ql="3">X</item>)</note></dd>
+</dl>
+```
+```
+Mechanical Engineering:   719 (4.25 × the QL of the target)
+Weaponsmithing:         1,200 (3 × the QL of X)
+```
+
+AOML and BBML show it as `<i>…</i>`, Discord as `*…*`, HTML as `<i class="aom-note">`, ANSI in
+italics. With `dd-first` it follows the key, so the keys stay aligned. Warnings: a `<note>`
+elsewhere in the `<dd>` (shown at the end anyway), several `<note>`s (joined with a space),
+`note` together with `<note>` (the attribute is used), `<note>` outside of `<dd>` (its content in
+italics).
 
 `<dl dd-first="true">` has the same content, only the display changes: the value comes first,
 right-aligned to the widest value of the list (numbers with black `0`s in AOML/BBML, so the
@@ -448,6 +471,6 @@ allowed (the command and `label` of a `<cmd>`), code is its text.
 `AoXmlSerializer` writes every document the same way, and parsing that gives the same tree:
 the message first, then the windows; sibling blocks separated by an empty line; one tab of
 indentation per level, except for the content of `<pre>`, which starts on the line after
-`<pre>` and is never indented; literal windows with `literal="true"` and without `title`; list items, table rows and fields on one line each unless their content
+`<pre>` and is never indented; literal windows with `literal="true"` and without `title`; a note as `note="…"` if it is only text, otherwise as `<note>` at the end of the `<dd>`; list items, table rows and fields on one line each unless their content
 has line breaks; boolean attributes as `"true"`; attributes with their default value left out.
 The `input.aoxml` files of the samples are in canonical form.

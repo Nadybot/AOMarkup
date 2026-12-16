@@ -93,7 +93,7 @@ final class Tree {
 	 * Like mapChildren(), but $map gets each list of content children as a whole, with its owner
 	 *
 	 * The owner is the container, or the structural node (table cell, list item, field for
-	 * its name, field value) the list belongs to. $map returns the list unchanged (===) to
+	 * its name and the notes of its values, field value) the list belongs to. $map returns the list unchanged (===) to
 	 * keep the node.
 	 *
 	 * @param Closure(list<Node>,Node):list<Node> $map
@@ -111,6 +111,7 @@ final class Tree {
 			$node instanceof Table => self::table($node, $lists),
 			$node instanceof TableRow => self::row($node, $lists),
 			$node instanceof Section => self::section($node, $lists),
+			$node instanceof FieldValue => self::value($node, $lists, $node),
 			$node instanceof Container => self::container($node, $lists),
 			default => $node,
 		};
@@ -146,7 +147,6 @@ final class Tree {
 			$node instanceof UrlLink => new UrlLink($node->href, ...$c),
 			$node instanceof WaypointLink => new WaypointLink($node->x, $node->y, $node->playfield, ...$c),
 			$node instanceof WidgetNode => new WidgetNode($node->widget, ...$c),
-			$node instanceof FieldValue => new FieldValue($node->unit, ...$c),
 			$node instanceof ListItem => new ListItem($node->icon, ...$c),
 			$node instanceof TableCell => new TableCell($node->header, $node->align, $node->colspan, ...$c),
 			default => $node,
@@ -240,7 +240,7 @@ final class Tree {
 	/** @param Closure(list<Node>,Node):list<Node> $lists */
 	private static function field(Field $field, Closure $lists): Field {
 		$name = $lists($field->name, $field);
-		$values = self::changed($field->values, static fn (FieldValue $v): FieldValue => self::value($v, $lists));
+		$values = self::changed($field->values, static fn (FieldValue $v): FieldValue => self::value($v, $lists, $field));
 		if ($name === $field->name && $values === null) {
 			return $field;
 		}
@@ -258,10 +258,16 @@ final class Tree {
 		return new Section($heading, ...$content);
 	}
 
-	/** @param Closure(list<Node>,Node):list<Node> $lists */
-	private static function value(FieldValue $value, Closure $lists): FieldValue {
+	/**
+	 * The note is content of the field's line, not of the emphasised value: its owner is the field
+	 * (like the name), so tint colours it
+	 *
+	 * @param Closure(list<Node>,Node):list<Node> $lists
+	 */
+	private static function value(FieldValue $value, Closure $lists, Node $noteOwner): FieldValue {
 		$c = $lists($value->children, $value);
-		return $c === $value->children ? $value : new FieldValue($value->unit, ...$c);
+		$note = $value->note === [] ? [] : $lists($value->note, $noteOwner);
+		return $c === $value->children && $note === $value->note ? $value : new FieldValue($value->unit, $note, ...$c);
 	}
 
 	/** @param Closure(list<Node>,Node):list<Node> $lists */

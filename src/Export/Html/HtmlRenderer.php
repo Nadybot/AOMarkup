@@ -190,7 +190,8 @@ final class HtmlRenderer {
 			$line = '<dt>' . $this->inline($field->name) . '</dt>';
 			foreach ($field->values as $value) {
 				$unit = isset($value->unit) ? ' <span class="aom-unit">' . Html::escape($value->unit) . '</span>' : '';
-				$line .= '<dd>' . $this->inline($value->children) . "{$unit}</dd>";
+				$note = $value->note === [] ? '' : ' <i class="aom-note">' . $this->inline($value->note) . '</i>';
+				$line .= '<dd>' . $this->inline($value->children) . "{$unit}{$note}</dd>";
 			}
 			$lines []= $line;
 		}

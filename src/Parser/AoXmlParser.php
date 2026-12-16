@@ -77,7 +77,7 @@ final class AoXmlParser implements Importer {
 	/** Elements that flow within a line, apart from the named styles */
 	private const INLINE = [
 		'color', 'item', 'nano', 'skill', 'char', 'waypoint', 'cmd', 'client', 'url', 'img', 'br',
-		'myname', 'myguild', 'symbol', 'var', 'popup', 'emoji',
+		'myname', 'myguild', 'symbol', 'var', 'popup', 'emoji', 'note',
 	];
 
 	/** Hints for elements people bring along from BBML or HTML */
@@ -438,12 +438,12 @@ final class AoXmlParser implements Importer {
 			}
 			$last = count($values) - 1;
 			if ($child instanceof RawElement && $child->name === 'dd') {
-				$values[$last] []= new FieldValue($this->optionalString($child, 'unit'), ...$this->inline($child->children));
+				$values[$last] []= $this->fieldValue($child);
 				$this->checkAttributes($child);
 				continue;
 			}
 			$this->warn($element->line, 'Content of <dl> outside of <dt> or <dd>, using it as a value');
-			$values[$last] []= new FieldValue(null, ...$this->inline([$child]));
+			$values[$last] []= new FieldValue(null, [], ...$this->inline([$child]));
 		}
 		$fields = [];
 		foreach ($names as $i => $name) {
@@ -453,6 +453,52 @@ final class AoXmlParser implements Importer {
 			$fields []= new Field($name, ...$values[$i]);
 		}
 		return $ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
+	}
+
+	/**
+	 * A <dd>: its value, and the note from the `note` attribute or a <note> at its end
+	 *
+	 * The attribute is the short form of a text-only note. Both together are a semantic
+	 * error: the attribute is used. A <note> anywhere else in the value is still the note.
+	 */
+	private function fieldValue(RawElement $element): FieldValue {
+		$unit = $this->optionalString($element, 'unit');
+		$attribute = $this->optionalString($element, 'note');
+		$value = [];
+		$notes = [];
+		$late = false;
+		foreach ($element->children as $item) {
+			if ($item instanceof RawElement && $item->name === 'note') {
+				$notes []= $item;
+				continue;
+			}
+			$late = $late || (count($notes) > 0 && !(is_string($item) && trim($item) === ''));
+			$value []= $item;
+		}
+		if ($late) {
+			$this->warn($element->line, '<note> belongs at the end of <dd>, showing it after the value');
+		}
+		if (count($notes) > 1) {
+			$this->warn($element->line, '<dd> with more than one <note>, joining them');
+		}
+		$note = [];
+		foreach ($notes as $i => $item) {
+			$this->checkAttributes($item);
+			if ($i > 0) {
+				$note []= new Text(' ');
+			}
+			array_push($note, ...$this->inline($item->children));
+		}
+		if ($attribute !== null && count($notes) > 0) {
+			$this->warn($element->line, 'A <dd> cannot have a note attribute and a <note>; using the note attribute');
+		}
+		if ($attribute !== null) {
+			$note = $attribute === '' ? [] : [new Text($attribute)];
+		}
+		if (count(array_filter($note, static fn (Node $n): bool => !$n instanceof Text || trim($n->text) !== '')) === 0) {
+			$note = [];
+		}
+		return new FieldValue($unit, $note, ...$this->inline($value));
 	}
 
 	private function table(RawElement $element): Table {
@@ -752,6 +798,7 @@ final class AoXmlParser implements Importer {
 			'img' => $this->img($element),
 			'popup' => $this->popup($element, $state),
 			'emoji' => $this->emoji($element),
+			'note' => $this->strayNote($element, $state),
 			default => $this->widget($element, false, $state),
 		};
 	}
@@ -767,6 +814,16 @@ final class AoXmlParser implements Importer {
 			$nodes []= $node instanceof ParagraphBreak ? new LineBreak() : $node;
 		}
 		return $nodes;
+	}
+
+	/**
+	 * A <note> outside of <dd>: its content in italics, as a note looks
+	 *
+	 * @return list<Node>
+	 */
+	private function strayNote(RawElement $element, FlowState $state): array {
+		$this->warn($element->line, '<note> only belongs in <dd>, showing its content in italics');
+		return [new Style(StyleName::Italic, ...$this->content($element, $state))];
 	}
 
 	/** @return list<Node> */

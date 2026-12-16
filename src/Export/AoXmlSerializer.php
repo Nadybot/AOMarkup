@@ -210,7 +210,14 @@ final class AoXmlSerializer extends BaseExporter {
 	private function field(Field $field, int $depth): string {
 		$result = $this->element('dt', [], $this->inline($field->name, $depth));
 		foreach ($field->values as $value) {
-			$result .= $this->element('dd', ['unit' => $value->unit], $this->inline($value->children, $depth));
+			// The note attribute is the short form of a text-only note
+			$textNote = array_filter($value->note, static fn (Node $n): bool => !$n instanceof Text) === [];
+			$note = $value->note === [] || $textNote ? '' : '<note>' . $this->inline($value->note, $depth) . '</note>';
+			$attributes = [
+				'unit' => $value->unit,
+				'note' => $value->note !== [] && $textNote ? TextContent::of(...$value->note) : null,
+			];
+			$result .= $this->element('dd', $attributes, $this->inline($value->children, $depth) . $note);
 		}
 		return $result;
 	}
