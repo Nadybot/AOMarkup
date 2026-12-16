@@ -23,7 +23,9 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
+	Icon,
 	ItemLink,
+	ItemShow,
 	Keep,
 	LineBreak,
 	ListBlock,
@@ -343,6 +345,8 @@ final class AoXmlSerializer extends BaseExporter {
 			$node instanceof ItemLink => $this->element('item', [
 				'id' => $node->lowId === $node->highId ? "{$node->lowId}" : "{$node->lowId}/{$node->highId}",
 				'ql' => (string)$node->ql,
+				'icon' => $node->icon === null ? null : (string)$node->icon,
+				'show' => $node->icon === null || $node->show === ItemShow::Both ? null : $node->show->value,
 			], $content($node)),
 			$node instanceof NanoLink => $this->element('nano', ['id' => (string)$node->id], $content($node)),
 			$node instanceof SkillLink => $this->element('skill', ['id' => (string)$node->id], $content($node)),
@@ -360,6 +364,7 @@ final class AoXmlSerializer extends BaseExporter {
 			], $content($node)),
 			$node instanceof UrlLink => $this->element('url', ['href' => $node->href], $content($node)),
 			$node instanceof PopupLink => $this->element('popup', ['window' => $node->window], $content($node)),
+			$node instanceof Icon => '<icon' . self::attributes(['id' => (string)$node->id]) . '/>',
 			$node instanceof Image => '<img' . self::attributes(['src' => self::imageSource($node)]) . '/>',
 			$node instanceof Emoji => $this->openTag('emoji', ['alt' => $node->alt]) . self::escape($node->emoji) . '</emoji>',
 			$node instanceof Placeholder => in_array($node->name, self::PLACEHOLDERS, true)

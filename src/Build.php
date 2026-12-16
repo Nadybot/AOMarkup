@@ -46,7 +46,9 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
+	Icon,
 	ItemLink,
+	ItemShow,
 	Keep,
 	LineBreak,
 	NanoLink,
@@ -642,14 +644,21 @@ final class Build {
 		);
 	}
 
-	/** An item; the content is the link text */
+	/**
+	 * An item; the content is its name, the link text
+	 *
+	 * With the rdb id of its icon, targets that show images show the icon in the link too,
+	 * or instead of the name with show: ItemShow::Icon; the others always show the name.
+	 */
 	public static function item(
 		int $low,
 		?int $high=null,
 		int $ql=1,
 		null|string|int|float|Stringable|InlineContent $label=null,
+		?int $icon=null,
+		ItemShow $show=ItemShow::Both,
 	): ElementBuilder {
-		return new ElementBuilder(static fn (Node ...$children): array => [new ItemLink($low, $high ?? $low, $ql, ...$children)], $label);
+		return new ElementBuilder(static fn (Node ...$children): array => [new ItemLink($low, $high ?? $low, $ql, $icon, $show, ...$children)], $label);
 	}
 
 	/** A nano program; the content is the link text */
@@ -707,6 +716,11 @@ final class Build {
 	/** An external link */
 	public static function url(string $href, null|string|int|float|Stringable|InlineContent ...$label): ElementBuilder {
 		return new ElementBuilder(static fn (Node ...$children): array => [new UrlLink($href, ...$children)], ...$label);
+	}
+
+	/** An item icon (48×48) by its rdb id; null (nothing) if the id is not positive */
+	public static function icon(int $id): ?Icon {
+		return $id > 0 ? new Icon($id) : null;
 	}
 
 	/** An image, rdb:12345 or tdb:GFX_…; null (nothing) if the reference is invalid */

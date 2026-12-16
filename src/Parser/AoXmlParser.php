@@ -26,7 +26,9 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
+	Icon,
 	ItemLink,
+	ItemShow,
 	Keep,
 	LineBreak,
 	ListBlock,
@@ -66,7 +68,7 @@ use Psr\Log\{LoggerInterface, NullLogger};
  */
 final class AoXmlParser implements Importer {
 	/** Elements that never have content; they may be written without the slash */
-	private const VOID = ['br', 'hr', 'pagebreak', 'myname', 'myguild', 'symbol', 'var', 'img'];
+	private const VOID = ['br', 'hr', 'pagebreak', 'myname', 'myguild', 'symbol', 'var', 'img', 'icon'];
 
 	/** Elements that start on their own line */
 	private const BLOCK = [
@@ -77,7 +79,7 @@ final class AoXmlParser implements Importer {
 	/** Elements that flow within a line, apart from the named styles */
 	private const INLINE = [
 		'color', 'item', 'nano', 'skill', 'char', 'waypoint', 'cmd', 'client', 'url', 'img', 'br',
-		'myname', 'myguild', 'symbol', 'var', 'popup', 'emoji', 'note',
+		'myname', 'myguild', 'symbol', 'var', 'popup', 'emoji', 'note', 'icon',
 	];
 
 	/** Hints for elements people bring along from BBML or HTML */
@@ -796,6 +798,7 @@ final class AoXmlParser implements Importer {
 			'client' => $this->client($element, $state),
 			'url' => $this->url($element, $state),
 			'img' => $this->img($element),
+			'icon' => $this->icon($element),
 			'popup' => $this->popup($element, $state),
 			'emoji' => $this->emoji($element),
 			'note' => $this->strayNote($element, $state),
@@ -882,7 +885,44 @@ final class AoXmlParser implements Importer {
 		}
 		$low = (int)$m[1];
 		$high = isset($m[2]) ? (int)$m[2] : $low;
-		return [new ItemLink($low, $high, $ql, ...$children)];
+		$icon = $this->iconId($element, 'icon');
+		$show = $this->optionalString($element, 'show');
+		$shown = $show === null ? ItemShow::Both : ItemShow::tryFrom($show);
+		if ($shown === null) {
+			$this->warn($element->line, "Invalid show=\"{$show}\" on <item>, use both, icon or text");
+			$shown = ItemShow::Both;
+		}
+		if ($show !== null && $icon === null) {
+			$this->warn($element->line, '<item> with show but without icon, show is ignored');
+			$shown = ItemShow::Both;
+		}
+		return [new ItemLink($low, $high, $ql, $icon, $shown, ...$children)];
+	}
+
+	/**
+	 * An item icon: the rdb id, a positive integer
+	 *
+	 * @return list<Node>
+	 */
+	private function icon(RawElement $element): array {
+		if (!$element->has('id')) {
+			$this->warn($element->line, '<icon> without id, ignored');
+			return [];
+		}
+		$id = $this->iconId($element, 'id');
+		return $id === null ? [] : [new Icon($id)];
+	}
+
+	private function iconId(RawElement $element, string $attribute): ?int {
+		$value = $this->optionalString($element, $attribute);
+		if ($value === null) {
+			return null;
+		}
+		if (preg_match('/^[1-9]\d*$/', $value) !== 1) {
+			$this->warn($element->line, "Attribute \"{$attribute}\" of <{$element->name}> must be the positive number of an rdb icon, not \"{$value}\"; ignored");
+			return null;
+		}
+		return (int)$value;
 	}
 
 	/** @return list<Node> */

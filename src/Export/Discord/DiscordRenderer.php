@@ -22,6 +22,7 @@ use AO\Markup\Node\{
 	Fragment,
 	Heading,
 	HorizontalRule,
+	Icon,
 	Image,
 	Indent,
 	ItemLink,
@@ -561,7 +562,7 @@ final class DiscordRenderer {
 			$node instanceof UrlLink => count($node->children) === 0 || TextContent::of(...$node->children) === $node->href
 				? $node->href
 				: self::link($this->inline($node->children), $node->href),
-			$node instanceof Image => '',
+			$node instanceof Image, $node instanceof Icon => '',
 			$node instanceof Placeholder => Markdown::escape($this->placeholder($node->name)),
 			$node instanceof Emoji => $node->emoji,
 			$node instanceof WidgetNode => $this->widget($node),

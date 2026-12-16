@@ -21,6 +21,7 @@ use AO\Markup\Node\{
 	Fragment,
 	Heading,
 	HorizontalRule,
+	Icon,
 	Image,
 	Indent,
 	ItemLink,
@@ -489,7 +490,7 @@ final class MonospaceRenderer {
 			),
 			$node instanceof Placeholder => $this->placeholder($node->name),
 			$node instanceof Emoji => $node->emoji,
-			$node instanceof Image => '',
+			$node instanceof Image, $node instanceof Icon => '',
 			default => $this->unsupportedInline($node),
 		};
 	}

@@ -26,7 +26,9 @@ use AO\Markup\Node\{
 	Image,
 	ImageSource,
 	Indent,
+	Icon,
 	ItemLink,
+	ItemShow,
 	LineBreak,
 	ListBlock,
 	NanoLink,
@@ -502,10 +504,16 @@ final class GameRenderer {
 		return str_repeat(' ', max($min, $this->metric->spacesBetween($from, $to)));
 	}
 
-	/** Width of rendered markup in pixels */
+	/**
+	 * Width of rendered markup in pixels
+	 *
+	 * An rdb image is as wide as an item icon: icons are what rdb images are used for, and
+	 * an <icon> is rendered exactly like an <img src="rdb:…">.
+	 */
 	private function width(string $markup): int {
+		$images = \Safe\preg_match_all('/<img src=rdb:\/\/\d+>/', $markup);
 		$text = preg_replace(['/<tab>/', '/<[^>]*>/'], ['    ', ''], $markup);
-		return $this->metric->width(html_entity_decode($text, \ENT_QUOTES | \ENT_HTML5, 'UTF-8'));
+		return $this->metric->width(html_entity_decode($text, \ENT_QUOTES | \ENT_HTML5, 'UTF-8')) + $images * Icon::SIZE;
 	}
 
 	/** @param list<Node> $nodes */
@@ -529,7 +537,7 @@ final class GameRenderer {
 			$node instanceof Color => "<font color={$node->hex}>" . $this->inline($node->children) . '</font>',
 			$node instanceof ItemLink => self::link(
 				"itemref://{$node->lowId}/{$node->highId}/{$node->ql}",
-				$children($node, "QL {$node->ql}")
+				self::itemContent($node, $children($node, "QL {$node->ql}"))
 			),
 			$node instanceof NanoLink => self::link("itemid://53019/{$node->id}", $children($node)),
 			$node instanceof SkillLink => self::link("skillid://{$node->id}", $children($node)),
@@ -543,6 +551,7 @@ final class GameRenderer {
 			),
 			$node instanceof UrlLink => self::link("chatcmd:///start {$node->href}", $children($node, $node->href)),
 			$node instanceof PopupLink => $this->popup($node),
+			$node instanceof Icon => "<img src=rdb://{$node->id}>",
 			$node instanceof Image => $node->source === ImageSource::Rdb
 				? "<img src=rdb://{$node->id}>"
 				: "<img src=tdb://id:{$node->id}>",
@@ -606,6 +615,15 @@ final class GameRenderer {
 	/** The link text of a command, not escaped */
 	private function commandLabel(CommandLink $node): string {
 		return CommandText::label($node, $this->placeholder(...));
+	}
+
+	/** The content of an item link: its name, its icon, or the icon and the name */
+	private static function itemContent(ItemLink $node, string $name): string {
+		return match (true) {
+			$node->icon === null || $node->show === ItemShow::Text => $name,
+			$node->show === ItemShow::Icon => "<img src=rdb://{$node->icon}>",
+			default => "<img src=rdb://{$node->icon}> {$name}",
+		};
 	}
 
 	private static function link(string $href, string $text): string {

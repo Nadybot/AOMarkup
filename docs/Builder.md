@@ -29,7 +29,7 @@ use AO\Markup\Build as B;
   implemented by every node and builder, `AO\Markup\InlineContent` by inline nodes, fragments,
   widget nodes and inline builders.
 - Builders are mutable; the tree is not. `->build()` makes the nodes; elements without content
-  (`B::hr()`, `B::br()`, `B::img()`, `B::slider()`, `B::unavailable()`, placeholders) are nodes
+  (`B::hr()`, `B::br()`, `B::img()`, `B::icon()`, `B::slider()`, `B::unavailable()`, placeholders) are nodes
   right away. Methods that take content (and `reply()` in a bot) build automatically.
 
 ## Blocks
@@ -69,11 +69,12 @@ use AO\Markup\Build as B;
 | `B::kbd(…)` | `<kbd>`: what the user typed, echoed back (`B::format('No formula {name} found.', name: B::kbd($name))`, or `<kbd>{name}</kbd>` in the format); the exporter adds the quotes |
 | `B::green(…)`, `B::neutral(…)`, `B::header2(…)`, … | colour styles; `B::style('clan', …)` by name (an unknown name gives the content unstyled); `B::black(…)` is the invisible content that keeps its space (docs/AoXML.md §3.2); a command that is not available is `B::cmd(…, unavailable: true)` |
 | `B::color('#RRGGBB', …)` | `<color value>` (an invalid colour gives the content uncoloured) |
-| `B::item(low: …, high: …, ql: …, …)`, `B::nano($id, …)`, `B::skill($id, …)` | game objects; content is the link text |
+| `B::item(low: …, high: …, ql: …, …, icon: null, show: ItemShow::Both)`, `B::nano($id, …)`, `B::skill($id, …)` | game objects; content is the link text. `icon` is the rdb id of the item's icon: `B::item(150922, 150922, 10, 'Screwdriver', icon: 41157, show: ItemShow::Icon)` |
 | `B::char($name, …)`, `B::waypoint(x: …, y: …, pf: …, …)` | |
 | `B::cmd($command, $label=null, via: Tell, unavailable: false)` | a bot command; `$command` is a string or content with items (`B::cmd(B::text('wish from ', $name, ' ', B::item(…), ' from Bag'), 'ask')`), other content keeps only its text. `$label` is the link text as plain text, or `CommandDisplay::Tell` for `/tell Bot !…`; without it the link text is `!command` |
 | `B::client($command, …)`, `B::url($href, …)` | links; without content the link text is generated |
 | `B::img('rdb:123')` | `<img/>` (`null`, i.e. nothing, for an invalid reference) |
+| `B::icon(41157)` | `<icon/>`, an item icon (`null` for an id that is not positive) |
 | `B::myname()`, `B::myguild()`, `B::symbol()`, `B::var($name)` | placeholders |
 | `B::unavailable()`, `B::param(…)`, `B::optional(…)` | the widgets; `B::syntax('alts ', B::optional(B::param('name')))` |
 | `B::datetime($when, $else = null)`, `B::date(…)`, `B::time(…)` | `<datetime/>`, `<date/>`, `<time/>`; `$when` is a Unix time or a `DateTimeInterface`. If it is `null` or `0`, `$else` is used instead (e.g. `'Never'`) and no element is made |

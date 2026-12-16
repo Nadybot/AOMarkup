@@ -109,7 +109,7 @@ Everything bot-specific:
 |---|---|
 | `Theme` | Maps style names (`strong`, `header`, `clan`, …) to colours |
 | `PlaceholderProvider` | Values for `myname`, `symbol`, `myguild`, `var` |
-| `LinkResolver` | URLs for items, nanos etc. outside the game |
+| `LinkResolver` | URLs for items, nanos and item icons (`iconUrl()`, null: no icons) outside the game; `TemplateLinkResolver` has a template for each, the icon one (`{icon}`) is null by default |
 | `LoggerInterface` | Warnings |
 | `TimeFormatter` | Time zone and formats for `<datetime>`, `<date>`, `<time>`, `<duration>` (`DefaultTimeFormatter`: UTC, durations like Nadybot) |
 

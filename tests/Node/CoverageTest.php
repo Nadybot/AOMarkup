@@ -23,11 +23,13 @@ use AO\Markup\Node\{
 	Fragment,
 	Heading,
 	HorizontalRule,
+	Icon,
 	Image,
 	ImageSource,
 	Indent,
 	Quote,
 	ItemLink,
+	ItemShow,
 	Keep,
 	LineBreak,
 	ListBlock,
@@ -81,16 +83,17 @@ final class CoverageTest extends TestCase {
 			Paragraph::class => new Paragraph($text()),
 			Style::class => new Style(StyleName::Strong, $text()),
 			Color::class => new Color('#123456', $text()),
-			ItemLink::class => new ItemLink(1, 2, 3, $text()),
+			ItemLink::class => new ItemLink(1, 2, 3, 4, ItemShow::Both, $text()),
 			NanoLink::class => new NanoLink(1, $text()),
 			SkillLink::class => new SkillLink(1, $text()),
 			CharLink::class => new CharLink('Nady', $text()),
-			CommandLink::class => new CommandLink([new Text('help '), new ItemLink(1, 2, 3, $text())], 'x'),
+			CommandLink::class => new CommandLink([new Text('help '), new ItemLink(1, 2, 3, 4, ItemShow::Both, $text())], 'x'),
 			ClientCommandLink::class => new ClientCommandLink('/assist Nady', $text()),
 			WaypointLink::class => new WaypointLink(1, 2, 3, $text()),
 			UrlLink::class => new UrlLink('https://x.org', $text()),
 			PopupLink::class => new PopupLink('other', $text()),
 			Image::class => new Image(ImageSource::Rdb, '1'),
+			Icon::class => new Icon(41157),
 			Placeholder::class => new Placeholder('myname'),
 			Emoji::class => new Emoji('✗', 'x'),
 			Section::class => new Section(new Heading(2, new Text('S')), new Paragraph($text())),
@@ -182,7 +185,7 @@ final class CoverageTest extends TestCase {
 				return Tree::mapChildren($n, $map);
 			};
 			$mapped = Tree::mapChildren($node, $map);
-			$hasText = !in_array($class, [Text::class, LineBreak::class, Image::class, Placeholder::class, Emoji::class, CommandLink::class, HorizontalRule::class, PageBreak::class], true);
+			$hasText = !in_array($class, [Text::class, LineBreak::class, Image::class, Icon::class, Placeholder::class, Emoji::class, CommandLink::class, HorizontalRule::class, PageBreak::class], true);
 			if ($hasText && (!$found || $mapped === $node)) {
 				$unreached []= $class;
 			}

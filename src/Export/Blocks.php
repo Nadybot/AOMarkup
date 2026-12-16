@@ -2,7 +2,7 @@
 
 namespace AO\Markup\Export;
 
-use AO\Markup\Node\{BlockNode, Color, Container, Fragment, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, Text};
+use AO\Markup\Node\{BlockNode, Color, Container, Fragment, Icon, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, Text};
 use AO\Markup\Widget\WidgetNode;
 
 /** Block layout rules shared by the line based exporters */
@@ -126,7 +126,7 @@ final class Blocks {
 		$images = 0;
 		$check = static function (array $nodes) use (&$check, &$images): bool {
 			foreach ($nodes as $node) {
-				if ($node instanceof Image) {
+				if ($node instanceof Image || $node instanceof Icon) {
 					$images++;
 				} elseif ($node instanceof Style || $node instanceof Color) {
 					if (!$check($node->children)) {

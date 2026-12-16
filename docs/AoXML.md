@@ -12,7 +12,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 - Elements must be closed: `<green>…</green>`, `<tr>…</tr>`, `<li>…</li>`.
   Nothing is closed implicitly.
 - Void elements are written as `<slider … />`. Known void elements
-  (`<br>`, `<hr>`, `<pagebreak>`, `<img>`, `<myname>`, `<myguild>`, `<symbol>`, `<var>`)
+  (`<br>`, `<hr>`, `<pagebreak>`, `<img>`, `<icon>`, `<myname>`, `<myguild>`, `<symbol>`, `<var>`)
   may omit the slash. Any other element may be written self-closing when it is empty.
 - Comments (`<!-- … -->`) are dropped.
 - Attribute values are quoted with `"` or `'`. Boolean attributes may be written without a
@@ -245,7 +245,7 @@ is not available in the current state is `<cmd unavailable="true">` (§3.3), not
 ### 3.3 Game objects and links
 | Element | Attributes | Meaning |
 |---|---|---|
-| `<item>` | `id`, `ql` | An item. `id` is `lowid/highid`, or just `id` if both are the same. `ql` is required; if it is missing or invalid, a warning is logged and QL 1 is used. Content = link text. |
+| `<item>` | `id`, `ql`, `icon`?, `show`? | An item. `id` is `lowid/highid`, or just `id` if both are the same. `ql` is required; if it is missing or invalid, a warning is logged and QL 1 is used. Content = link text, the item's name. `icon` is the rdb id of the item's icon (a positive number, as `icon` in the item database; otherwise a warning and no icon). Where the target can show images, the icon is part of the link: `show="both"` (default) shows the icon, then the name, `show="icon"` only the icon, `show="text"` only the name. AOML and BBML: `<a href=itemref://…><img src=rdb://41157> Screwdriver</a>`; HTML: `<img class="aom-icon" alt="">` before the name, or with the name as `alt` and `title` instead of it, if `LinkResolver::iconUrl()` gives a URL, otherwise the name; Discord, ANSI and plain text always show the name. `show` without `icon` gives a warning and is ignored. |
 | `<nano>` | `id` | A nano program. |
 | `<skill>` | `id` | A skill. |
 | `<char>` | `name`? | A character. Without `name`, the content is the name; with `name`, the content is the link text. |
@@ -254,6 +254,7 @@ is not available in the current state is `<cmd unavailable="true">` (§3.3), not
 | `<waypoint>` | `x`, `y`, `pf` | A waypoint at the given coordinates of playfield `pf` (numeric id). Content = link text. |
 | `<url>` | `href` | An external link. AoXML has no `<a>`: links are always one of the elements above. |
 | `<img>` | `src` = `rdb:ID` or `tdb:NAME` | An inline image. Targets without images (plain text, ANSI, Discord) drop it; a line of only images is dropped with its line break. |
+| `<icon>` | `id` | An item icon, the rdb image with this id (a positive number), always 48×48 pixels, so the game exporters can align by it (an `<img src="rdb:…">` is measured as 48 pixels wide too). Not a link: `<item icon show="icon">` is the clickable icon. AOML and BBML: `<img src=rdb://ID>`; HTML: `<img class="aom-icon" alt="">` if `LinkResolver::iconUrl()` gives a URL, otherwise nothing; Discord, ANSI and plain text drop it like `<img>`. |
 | `<emoji>` | `alt` | A symbol some clients cannot show: `<emoji alt="x">❌</emoji>`. The content is the emoji (any Unicode sequence: variation selectors, ZWJ sequences, skin tones, flags; no elements), `alt` the plain text where it cannot be shown. AOML shows `alt` unless `new AomlExporter(emoji: true)` (the client of the classic servers shows most of Unicode but no emojis, Lost Eden's shows them); BBML always shows `alt` (the receiving bot is unknown); Discord, HTML (`<span class="aom-emoji" role="img" aria-label="alt">`, with an empty `alt` `aria-hidden="true"`: decoration screen readers skip), ANSI and plain text show the emoji, also in code blocks. Whitespace at the edges of the content belongs to the emoji (each run is one space): it is shown with the emoji and dropped with it where `alt` is shown, so `<emoji alt="">🌈 </emoji>Text` is `🌈 Text` in Discord and `Text` in the game, without a stray space; `alt` is shown exactly as written. Styles around it apply as to text. Without `alt` the emoji is used (warning), without content the `alt` text. |
 
 ### 3.4 Placeholders
@@ -390,7 +391,7 @@ It is **not** AoXML, and it is not Funcom AOML either: AOML only knows tags like
   | `<font color=#…>` | `<color value="#…">` |
   | `<black>…<end>`, `<font color=#000000>` | invisible padding: `<black>` in a `<pre>` (dropped by `Structured`); a run that is exactly one bracketed, non-empty label (`<black>[ON]<end>`) becomes `<cmd unavailable="true" label="[ON]"/>`, the command that is not available (§3.3) |
   | `<u>`, `<i>`, `<img src=rdb://…>`, `<img src=tdb://id:…>` | `<u>`, `<i>`, `<img>` |
-  | `itemref://`, `itemid://53019/`, `skillid://`, `user://` | `<item>`, `<nano>`, `<skill>`, `<char>` |
+  | `itemref://`, `itemid://53019/`, `skillid://`, `user://` | `<item>`, `<nano>`, `<skill>`, `<char>`; an rdb image at the start of an item link is the item's icon: `<a href=itemref://1/2/3><img src=rdb://41157> Name</a>` is `<item id="1/2" ql="3" icon="41157">Name</item>`, with only the image `show="icon"` and no name |
   | `chatcmd:///tell <myname> …`, `/g <myname> …`, `/o <symbol>…` | `<cmd>`, `via="priv"`, `via="org"`; no `label` if the link text is what `<cmd>` shows anyway, otherwise the text of the link as `label`. An item link in the command (`<a href="itemref://…">`, also with `'`, `&#39;` or no quotes) becomes an `<item>` in it |
   | `chatcmd:///start URL`, `chatcmd:///waypoint x y pf`, other `chatcmd://`, `http(s)://` | `<url>`, `<waypoint>`, `<client>`, `<url>` |
   | `<myname>`, `<myguild>`, `<symbol>` | the placeholders |

@@ -22,7 +22,9 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Image,
 	Indent,
+	Icon,
 	ItemLink,
+	ItemShow,
 	LineBreak,
 	ListBlock,
 	ListItem,
@@ -265,7 +267,7 @@ final class HtmlRenderer {
 			$node instanceof ItemLink => self::link(
 				'aom-item',
 				$links->itemUrl($node->lowId, $node->highId, $node->ql),
-				$children($node, "QL {$node->ql}")
+				$this->itemContent($node, $children($node, "QL {$node->ql}"))
 			),
 			$node instanceof NanoLink => self::link('aom-nano', $links->nanoUrl($node->id), $children($node)),
 			$node instanceof SkillLink => '<span class="aom-skill" data-skill="' . $node->id . '">' . $children($node) . '</span>',
@@ -280,6 +282,7 @@ final class HtmlRenderer {
 			$node instanceof UrlLink => self::link('aom-url', $node->href, $children($node, $node->href)),
 			$node instanceof PopupLink => '<a class="aom-popup" href="#aom-' . Html::escape($node->window) . '">'
 				. $this->inline($node->children) . '</a>',
+			$node instanceof Icon => $this->itemIcon($node->id, ''),
 			$node instanceof Image => '<span class="aom-image" data-src="' . $node->source->value . ':' . Html::escape($node->id) . '"></span>',
 			$node instanceof Placeholder => Html::escape($this->placeholder($node->name)),
 			// An empty alt is decoration, like <img alt="">: screen readers skip it
@@ -288,6 +291,32 @@ final class HtmlRenderer {
 			$node instanceof WidgetNode => $this->widget($node),
 			default => $this->unsupportedInline($node),
 		};
+	}
+
+	/**
+	 * The content of an item link: its icon (if there is an icon URL), the name, or both
+	 *
+	 * Without the name, the icon has the name as alt text and tooltip.
+	 */
+	private function itemContent(ItemLink $node, string $name): string {
+		if ($node->icon === null || $node->show === ItemShow::Text || $this->context->links->iconUrl($node->icon) === null) {
+			return $name;
+		}
+		if ($node->show === ItemShow::Icon) {
+			$text = count($node->children) > 0 ? TextContent::of(...$node->children) : "QL {$node->ql}";
+			return $this->itemIcon($node->icon, $text);
+		}
+		return $this->itemIcon($node->icon, '') . " {$name}";
+	}
+
+	/** An item icon as <img>; nothing if there is no URL for it */
+	private function itemIcon(int $id, string $text): string {
+		$url = $this->context->links->iconUrl($id);
+		if ($url === null) {
+			return '';
+		}
+		$title = $text === '' ? '' : ' title="' . Html::escape($text) . '"';
+		return '<img class="aom-icon" src="' . Html::escape($url) . '" alt="' . Html::escape($text) . "\"{$title}>";
 	}
 
 	private function style(Style $node): string {

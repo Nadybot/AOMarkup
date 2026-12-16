@@ -22,6 +22,7 @@ use AO\Markup\Node\{
 	ImageSource,
 	Indent,
 	ItemLink,
+	ItemShow,
 	LineBreak,
 	ListBlock,
 	NanoLink,
@@ -683,6 +684,24 @@ final class BbmlImporter implements Importer {
 	}
 
 	/**
+	 * An item link; an rdb image at its start is the item's icon, and the rest is its name
+	 *
+	 * @param list<Node> $children
+	 */
+	private static function itemLink(int $low, int $high, int $ql, array $children): ItemLink {
+		$first = $children[0] ?? null;
+		if (!$first instanceof Image || $first->source !== ImageSource::Rdb || !ctype_digit($first->id) || (int)$first->id < 1) {
+			return new ItemLink($low, $high, $ql, null, ItemShow::Both, ...$children);
+		}
+		$name = array_slice($children, 1);
+		if (($name[0] ?? null) instanceof Text) {
+			$rest = ltrim($name[0]->text);
+			$name = $rest === '' ? array_slice($name, 1) : [new Text($rest), ...array_slice($name, 1)];
+		}
+		return new ItemLink($low, $high, $ql, (int)$first->id, $name === [] ? ItemShow::Icon : ItemShow::Both, ...$name);
+	}
+
+	/**
 	 * The node for <a href>, by its target
 	 *
 	 * @param list<Node> $children
@@ -699,7 +718,7 @@ final class BbmlImporter implements Importer {
 		$label = self::signature($children);
 		$text = trim(TextContent::of(...$children));
 		return match (true) {
-			($m = self::matches('#^itemref://(\d+)/(\d+)/(\d+)$#', $href)) !== null => new ItemLink((int)$m[1], (int)$m[2], (int)$m[3], ...$children),
+			($m = self::matches('#^itemref://(\d+)/(\d+)/(\d+)$#', $href)) !== null => self::itemLink((int)$m[1], (int)$m[2], (int)$m[3], $children),
 			($m = self::matches('#^itemid://53019/(\d+)$#', $href)) !== null => new NanoLink((int)$m[1], ...$children),
 			($m = self::matches('#^skillid://(\d+)$#', $href)) !== null => new SkillLink((int)$m[1], ...$children),
 			($m = self::matches('#^user://(.+)$#', $href)) !== null => new CharLink($m[1], ...($text === $m[1] ? [] : $children)),
@@ -800,7 +819,7 @@ final class BbmlImporter implements Importer {
 				$parts []= new Text(substr($command, $offset, $start - $offset));
 			}
 			$name = $match[5][0];
-			$parts []= new ItemLink((int)$match[2][0], (int)$match[3][0], (int)$match[4][0], ...($name === '' ? [] : [new Text($name)]));
+			$parts []= new ItemLink((int)$match[2][0], (int)$match[3][0], (int)$match[4][0], null, ItemShow::Both, ...($name === '' ? [] : [new Text($name)]));
 			$offset = $start + strlen($whole);
 		}
 		if ($offset < strlen($command)) {
@@ -952,7 +971,7 @@ final class BbmlImporter implements Importer {
 		return match (true) {
 			$node instanceof Style => new Style($node->style, ...$children),
 			$node instanceof Color => new Color($node->hex, ...$children),
-			$node instanceof ItemLink => new ItemLink($node->lowId, $node->highId, $node->ql, ...$children),
+			$node instanceof ItemLink => new ItemLink($node->lowId, $node->highId, $node->ql, $node->icon, $node->show, ...$children),
 			$node instanceof NanoLink => new NanoLink($node->id, ...$children),
 			$node instanceof SkillLink => new SkillLink($node->id, ...$children),
 			$node instanceof CharLink => new CharLink($node->name, ...$children),
