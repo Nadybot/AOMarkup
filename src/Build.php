@@ -528,6 +528,16 @@ final class Build {
 		return self::style(StyleName::Unknown, ...$content);
 	}
 
+	/** Content of an AI (Alien Invasion) perk or item */
+	public static function aicolor(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
+		return self::style(StyleName::AiColor, ...$content);
+	}
+
+	/** Content of a Shadowlands perk or item */
+	public static function slcolor(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
+		return self::style(StyleName::SlColor, ...$content);
+	}
+
 	/** A part matching a search */
 	public static function match(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
 		return self::style(StyleName::Match, ...$content);

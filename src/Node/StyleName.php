@@ -28,6 +28,13 @@ enum StyleName: string {
 	case Omni = 'omni';
 	case Clan = 'clan';
 	case Unknown = 'unknown';
+
+	/** Content of an Alien Invasion perk or item; the theme shows it in its green */
+	case AiColor = 'aicolor';
+
+	/** Content of a Shadowlands perk or item (and base-game content that used this convention); the theme shows it in its Light Red */
+	case SlColor = 'slcolor';
+
 	case Match = 'match';
 	case Selected = 'selected';
 	case Syntax = 'syntax';

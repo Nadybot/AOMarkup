@@ -67,6 +67,8 @@ final class BbmlImporter implements Importer {
 		'omni' => StyleName::Omni,
 		'clan' => StyleName::Clan,
 		'unknown' => StyleName::Unknown,
+		'aicolor' => StyleName::AiColor,
+		'slcolor' => StyleName::SlColor,
 		'white' => StyleName::White,
 		'yellow' => StyleName::Yellow,
 		'blue' => StyleName::Blue,

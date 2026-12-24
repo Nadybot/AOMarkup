@@ -132,7 +132,8 @@ final class BuildTest extends TestCase {
 	public function testStyles(): void {
 		$this->assertSame(
 			'<header>a</header><header2>b</header2><on>c</on><off>d</off><neutral>e</neutral><omni>f</omni>'
-			. '<clan>g</clan><unknown>h</unknown><match>i</match><selected>j</selected><syntax>k</syntax>'
+			. '<clan>g</clan><unknown>h</unknown><aicolor>x</aicolor><slcolor>y</slcolor>'
+			. '<match>i</match><selected>j</selected><syntax>k</syntax>'
 			. '<u>l</u><i>m</i><black>n</black><white>o</white><yellow>p</yellow><blue>q</blue>'
 			. '<green>r</green><red>s</red><orange>t</orange><grey>u</grey><cyan>v</cyan><violet>w</violet>',
 			self::inline(B::text(
@@ -144,6 +145,8 @@ final class BuildTest extends TestCase {
 				B::omni('f'),
 				B::clan('g'),
 				B::unknown('h'),
+				B::aicolor('x'),
+				B::slcolor('y'),
 				B::match('i'),
 				B::selected('j'),
 				B::syntax('k'),

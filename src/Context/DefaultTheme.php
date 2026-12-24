@@ -17,6 +17,8 @@ class DefaultTheme implements Theme {
 			StyleName::Omni => '#00FFFF',
 			StyleName::Clan => '#F79410',
 			StyleName::Unknown => '#FF0000',
+			StyleName::AiColor => '#00DE42',
+			StyleName::SlColor => '#FF6666',
 			StyleName::Match => '#FF0000',
 			StyleName::Selected => '#FFFF00',
 			StyleName::Black => '#000000',

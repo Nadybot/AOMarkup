@@ -223,6 +223,7 @@ layout tool for new content; use `<table>`, `<dl>`, lists and `<indent>` there.
 | `<code>` | Code: a command, a formula, the lines of a code block (`<pre><code>…</code></pre>`). Looks exactly like `<strong>` in every target (HTML: `<strong class="aom-code">`); the `MarkdownImporter` gives it for `` `…` `` and code blocks. |
 | `<on>`, `<off>` | Enabled / disabled state |
 | `<neutral>`, `<omni>`, `<clan>`, `<unknown>` | Faction |
+| `<aicolor>`, `<slcolor>` | Expansion of a perk or item: AI (Alien Invasion) content / SL (Shadowlands) content, including base-game content that used this convention. Colours come from the theme (`#00DE42`, the green / `#FF6666`, Light Red in the default theme); AOML resolves them, BBML keeps the tag names (`<aicolor>…<end>`), HTML: `<span class="aom-aicolor">`/`aom-slcolor`; Discord and plain text show just the text. `<font color=…>` is never read back into them. |
 | `<match>` | Part matching a search |
 | `<selected>` | The currently selected choice |
 | `<syntax>` | Command syntax; the content is a bot command without prefix |
