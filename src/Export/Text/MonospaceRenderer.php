@@ -273,7 +273,8 @@ final class MonospaceRenderer {
 				continue;
 			}
 			foreach ($field->values as $j => $value) {
-				$text = $this->inline([new Style(StyleName::Strong, ...$value->children)]);
+				// The strong wrap of a plain value would be dead text here
+				$text = $this->inline($value->emphasised ? [new Style(StyleName::Strong, ...$value->children)] : $value->children);
 				if ($numeric) {
 					$text = $this->pad($text, $valueWidth, Align::Right, false);
 				}
@@ -314,7 +315,9 @@ final class MonospaceRenderer {
 				continue;
 			}
 			foreach ($field->values as $j => $value) {
-				$text = $this->pad($this->inline([new Style(StyleName::Strong, ...$value->children)]), $valueWidth, Align::Right, false);
+				// The strong wrap of a plain value would be dead text here
+				$text = $this->inline($value->emphasised ? [new Style(StyleName::Strong, ...$value->children)] : $value->children);
+				$text = $this->pad($text, $valueWidth, Align::Right, false);
 				$unit = isset($value->unit) ? " {$value->unit}" : '';
 				$lines []= $j === 0
 					? $this->pad($text . $unit, $valueWidth + $unitWidth, Align::Left, false) . ' ' . $term . $this->note($value)

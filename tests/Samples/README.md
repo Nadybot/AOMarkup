@@ -15,6 +15,7 @@ Every directory is one real Nadybot command output:
 | `09-event-calendar` | `!calendar` | sections with links in their titles (`<section><h2>…<cmd></h2>`); plain-titled and rich-titled sections together. The legacy BBML shows the title lines as `<h2>`-styled lines with the links, so nothing visible changes between the two |
 | `10-ai-answer` | `!ai` (an AI's Markdown answer) | `MarkdownImporter` with `sections: true`: sections from `##`, a table with alignment, nested lists, `<code>`, a quote, an emoji, an item link and a bot command in raw HTML. `legacy.bbml` is what Nadybot's Botml formatter makes of it today, in a window like the AI_MODULE sends it |
 | `11-number` | `!implant` (the grades of one cluster) | `<number>`: numbers in the note of a field value, each padded to its own `width`, so the QL ranges line up without a shared table. `legacy.bbml` shows the same popup aligned the old way, with the black zeros of `Text::alignNumber()` |
+| `12-plain-values` | `npreq shiny 300` | plain field values (`<dd emphasised="false">`): the old BBML wraps the whole mixed value in `<highlight>`, the new input keeps only the `<strong>`s around the numbers, with their `<number>` widths |
 
 ## Files
 
@@ -81,7 +82,9 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
 - `<right>`: `<div align=right>` in the game, `aom-right` in HTML, not aligned elsewhere.
 - Literal windows (`<window literal="true">`, docs/AoXML.md §4): no title and no window colour
   anywhere, never split into pages.
-- Fields (`<dl>`): the value is emphasised, `unit` follows unemphasised. A group whose values are
+- Fields (`<dl>`): the value is emphasised, `unit` follows unemphasised. A value with
+  `emphasised="false"` gets no emphasis of its own (no extra wrap in any target); HTML marks
+  its `<dd>` with the class `aom-plain`, so the CSS can skip it. A group whose values are
   all numeric is right-aligned.
 - A field with several values shows the first next to the key and the others below it, in the
   value column.

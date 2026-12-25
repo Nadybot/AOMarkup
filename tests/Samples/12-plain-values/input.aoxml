@@ -1,0 +1,12 @@
+<popup window="npreq">NP needed to insert each cluster</popup>
+
+<window id="npreq" title="NP needed to insert each cluster into a QL 300 implant">
+	<dl dd-first="true">
+		<dt><cmd label="Shiny">npreq shiny 300</cmd></dt><dd emphasised="false"><strong><number width="4">600</number></strong>-<strong><number width="4">1350</number></strong> NP</dd>
+		<dt><cmd label="Bright">npreq bright 300</cmd></dt><dd emphasised="false"><strong><number width="4">450</number></strong>-<strong><number width="4">1010</number></strong> NP</dd>
+		<dt><cmd label="Faded">npreq faded 300</cmd></dt><dd emphasised="false"><strong><number width="4">300</number></strong>-<strong><number width="4">670</number></strong> NP</dd>
+	</dl>
+
+	Only the numbers are emphasised; the NP after them is plain, because the whole value is
+	&lt;dd emphasised="false"&gt;.
+</window>

@@ -445,7 +445,7 @@ final class AoXmlParser implements Importer {
 				continue;
 			}
 			$this->warn($element->line, 'Content of <dl> outside of <dt> or <dd>, using it as a value');
-			$values[$last] []= new FieldValue(null, [], ...$this->inline([$child]));
+			$values[$last] []= new FieldValue(null, [], true, ...$this->inline([$child]));
 		}
 		$fields = [];
 		foreach ($names as $i => $name) {
@@ -466,6 +466,7 @@ final class AoXmlParser implements Importer {
 	private function fieldValue(RawElement $element): FieldValue {
 		$unit = $this->optionalString($element, 'unit');
 		$attribute = $this->optionalString($element, 'note');
+		$emphasised = $this->boolDefaultTrue($element, 'emphasised');
 		$value = [];
 		$notes = [];
 		$late = false;
@@ -500,7 +501,7 @@ final class AoXmlParser implements Importer {
 		if (count(array_filter($note, static fn (Node $n): bool => !$n instanceof Text || trim($n->text) !== '')) === 0) {
 			$note = [];
 		}
-		return new FieldValue($unit, $note, ...$this->inline($value));
+		return new FieldValue($unit, $note, $emphasised, ...$this->inline($value));
 	}
 
 	private function table(RawElement $element): Table {
@@ -1204,6 +1205,14 @@ final class AoXmlParser implements Importer {
 			'true' => true,
 			default => $this->invalidBool($element, $attribute, $value),
 		};
+	}
+
+	/** Like bool(), for an attribute that means true where it is left out */
+	private function boolDefaultTrue(RawElement $element, string $attribute): bool {
+		if (!$element->has($attribute)) {
+			return true;
+		}
+		return $this->bool($element, $attribute);
 	}
 
 	private function invalidBool(RawElement $element, string $attribute, string $value): bool {

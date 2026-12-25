@@ -1,0 +1,8 @@
+<a href="text://<font color=#89D2E8><font color=#FFFF00>NP needed to insert each cluster into a QL 300 implant</font>
+
+<font color=#FFFFFF><font color=#000000>0</font>600</font>-<font color=#FFFFFF>1350</font> NP <a href='chatcmd:///tell Nadybot !npreq shiny 300'>Shiny</a>
+<font color=#FFFFFF><font color=#000000>0</font>450</font>-<font color=#FFFFFF>1010</font> NP <a href='chatcmd:///tell Nadybot !npreq bright 300'>Bright</a>
+<font color=#FFFFFF><font color=#000000>0</font>300</font>-<font color=#FFFFFF><font color=#000000>0</font>670</font> NP <a href='chatcmd:///tell Nadybot !npreq faded 300'>Faded</a>
+
+Only the numbers are emphasised; the NP after them is plain, because the whole value is
+&lt;dd emphasised=&quot;false&quot;&gt;.">NP needed to insert each cluster</a>

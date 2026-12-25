@@ -44,7 +44,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<section>` | `title`? | A titled block. The title is its first child if that is an `<h2>`, see below; `title="T"` is the short form if the title is only text. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
 | `<dl>` | `dd-first`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
-| `<dd>` | `unit`?, `note`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`); `unit` follows it unemphasised, then the note (see below). A key may have several values: the first is next to the key, the others below it in the same column. |
+| `<dd>` | `unit`?, `note`?, `emphasised`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`) or `emphasised="false"` makes it plain; `unit` follows it unemphasised, then the note (see below). A key may have several values: the first is next to the key, the others below it in the same column. |
 | `<note>` | | Inside `<dd>`, at its end: the note of the value, see below. |
 | `<table>` | `border`? | A table. Without `border` it is a pure layout table. |
 | `<tr>` | | A row. |
@@ -137,6 +137,21 @@ italics. With `dd-first` it follows the key, so the keys stay aligned. Warnings:
 elsewhere in the `<dd>` (shown at the end anyway), several `<note>`s (joined with a space),
 `note` together with `<note>` (the attribute is used), `<note>` outside of `<dd>` (its content in
 italics).
+
+A value that is `emphasised="false"` is shown plain, like its key, instead of wrapped in the
+exporters' emphasis. That is for a **mixed** value whose emphasis should not cover all of it,
+e.g. a range where only the numbers are emphasised. There is no value default on the `<dl>`,
+because every value is built on its own. Alignment, `unit` and `note` are unaffected. The
+boolean attribute has no effect on a plain-text target, which does not emphasise values; there
+it only says what would be emphasised where emphasis exists. HTML marks such a `<dd>` with the
+class `aom-plain`, so its CSS can skip the emphasis.
+
+```xml
+<dl dd-first="true">
+	<dt><cmd label="Shiny">npreq shiny 300</cmd></dt>
+	<dd emphasised="false"><strong><number width="4">1200</number></strong>-<strong><number width="4">1800</number></strong> NP</dd>
+</dl>
+```
 
 `<dl dd-first="true">` has the same content, only the display changes: the value comes first,
 right-aligned to the widest value of the list (numbers with black `0`s in AOML/BBML, so the

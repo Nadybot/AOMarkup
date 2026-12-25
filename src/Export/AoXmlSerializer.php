@@ -218,6 +218,8 @@ final class AoXmlSerializer extends BaseExporter {
 			$attributes = [
 				'unit' => $value->unit,
 				'note' => $value->note !== [] && $textNote ? TextContent::of(...$value->note) : null,
+				// false is the only value that differs from the default, so it is the only one serialized
+				'emphasised' => $value->emphasised ? null : 'false',
 			];
 			$result .= $this->element('dd', $attributes, $this->inline($value->children, $depth) . $note);
 		}

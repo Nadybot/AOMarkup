@@ -484,7 +484,7 @@ final class DiscordRenderer {
 			$notes = [];
 			foreach ($field->values as $value) {
 				$text = $this->inline($value->children);
-				$values []= ($text === '' ? '' : "**{$text}**")
+				$values []= ($text === '' ? '' : ($value->emphasised ? "**{$text}**" : $text))
 					. (isset($value->unit) ? ' ' . Markdown::escape($value->unit) : '');
 				$notes []= $value->note === [] ? '' : ' ' . $this->inline([new Style(StyleName::Italic, ...$value->note)]);
 			}

@@ -193,7 +193,7 @@ final class HtmlRenderer {
 			foreach ($field->values as $value) {
 				$unit = isset($value->unit) ? ' <span class="aom-unit">' . Html::escape($value->unit) . '</span>' : '';
 				$note = $value->note === [] ? '' : ' <i class="aom-note">' . $this->inline($value->note) . '</i>';
-				$line .= '<dd>' . $this->inline($value->children) . "{$unit}{$note}</dd>";
+				$line .= '<dd' . ($value->emphasised ? '' : ' class="aom-plain"') . '>' . $this->inline($value->children) . "{$unit}{$note}</dd>";
 			}
 			$lines []= $line;
 		}

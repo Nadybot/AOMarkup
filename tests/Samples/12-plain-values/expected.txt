@@ -1,0 +1,8 @@
+NP needed to insert each cluster into a QL 300 implant
+
+ 600-1350 NP Shiny
+ 450-1010 NP Bright
+ 300- 670 NP Faded
+
+Only the numbers are emphasised; the NP after them is plain, because the whole value is
+<dd emphasised="false">.

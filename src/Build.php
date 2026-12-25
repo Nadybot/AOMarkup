@@ -323,13 +323,18 @@ final class Build {
 	/**
 	 * A value of a field; the unit and the note follow it, the note in italics and never
 	 * emphasised: B::dd(719, note: '(4.25 × the QL of the target)')
+	 *
+	 * With `emphasised: false`, the value is shown plain, not wrapped in the exporters'
+	 * emphasis, for a mixed value whose own <strong>s around the numbers should stay the
+	 * only emphasis: B::dd(B::strong(B::number(10, width: 4)), '-', B::strong(B::number(20, width: 4)), ' ', 'NP', emphasised: false)
 	 */
 	public static function dd(
 		null|string|int|float|Stringable|InlineContent $content=null,
 		?string $unit=null,
 		null|string|int|float|Stringable|InlineContent $note=null,
+		bool $emphasised=true,
 	): DdBuilder {
-		return (new DdBuilder($unit, $note))->add($content);
+		return (new DdBuilder($unit, $note, $emphasised))->add($content);
 	}
 
 	/** An unordered list; add() takes only items (B::li()), see also addItem() */

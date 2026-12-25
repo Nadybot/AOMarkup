@@ -34,7 +34,9 @@ final class Tint {
 	 * @return list<Node>
 	 */
 	private static function content(string $hex, array $children, Node $owner): array {
-		if ($owner instanceof Heading || $owner instanceof FieldValue || ($owner instanceof TableCell && $owner->header)) {
+		if ($owner instanceof Heading
+			|| ($owner instanceof FieldValue && $owner->emphasised)
+			|| ($owner instanceof TableCell && $owner->header)) {
 			return $children;
 		}
 		return self::children($hex, $children);

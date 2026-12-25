@@ -267,7 +267,9 @@ final class Tree {
 	private static function value(FieldValue $value, Closure $lists, Node $noteOwner): FieldValue {
 		$c = $lists($value->children, $value);
 		$note = $value->note === [] ? [] : $lists($value->note, $noteOwner);
-		return $c === $value->children && $note === $value->note ? $value : new FieldValue($value->unit, $note, ...$c);
+		return $c === $value->children && $note === $value->note
+			? $value
+			: new FieldValue($value->unit, $note, $value->emphasised, ...$c);
 	}
 
 	/** @param Closure(list<Node>,Node):list<Node> $lists */

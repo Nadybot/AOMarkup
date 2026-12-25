@@ -1,0 +1,8 @@
+<a href="text://<font color=#89D2E8><header>NP needed to insert each cluster into a QL 300 implant<end>
+
+<highlight><black>0<end>600<end>-<highlight>1350<end> NP <a href='chatcmd:///tell Nadybot !npreq shiny 300'>Shiny</a>
+<highlight><black>0<end>450<end>-<highlight>1010<end> NP <a href='chatcmd:///tell Nadybot !npreq bright 300'>Bright</a>
+<highlight><black>0<end>300<end>-<highlight><black>0<end>670<end> NP <a href='chatcmd:///tell Nadybot !npreq faded 300'>Faded</a>
+
+A mixed value (numbers and plain NP) is emphasised as a whole, because the renderer
+wraps the whole field value in the highlight colour today.">NP needed to insert each cluster</a>

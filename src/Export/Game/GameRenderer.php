@@ -277,13 +277,18 @@ final class GameRenderer {
 	/**
 	 * A field value, emphasised unless one colour already spans all of it
 	 *
-	 * The inner colour would win anyway; the highlight around it is dead markup.
+	 * The inner colour would win anyway; the highlight around it is dead markup. A value
+	 * that is not emphasised (`<dd emphasised="false">`) is shown like the term before it:
+	 * only its children's own styles show.
 	 */
 	private function value(FieldValue $value): string {
 		$content = array_values(array_filter(
 			$value->children,
 			static fn (Node $node): bool => !$node instanceof Text || trim($node->text) !== ''
 		));
+		if (!$value->emphasised) {
+			return $this->inline($value->children);
+		}
 		$only = count($content) === 1 ? $content[0] : null;
 		$coloured = $only instanceof Color
 			|| ($only instanceof Style && $only->style !== StyleName::Match && $this->context->theme->colorOf($only->style) !== null);

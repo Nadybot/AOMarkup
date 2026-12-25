@@ -1,0 +1,10 @@
+<popup window="window1">NP needed to insert each cluster</popup>
+
+<window id="window1" title="NP needed to insert each cluster into a QL 300 implant">
+	<strong>600</strong>-<strong>1350</strong> NP <client command="/tell Nadybot !npreq shiny 300">Shiny</client>
+	<strong>450</strong>-<strong>1010</strong> NP <client command="/tell Nadybot !npreq bright 300">Bright</client>
+	<strong>300</strong>-<strong>670</strong> NP <client command="/tell Nadybot !npreq faded 300">Faded</client>
+
+	A mixed value (numbers and plain NP) is emphasised as a whole, because the renderer
+	wraps the whole field value in the highlight colour today.
+</window>

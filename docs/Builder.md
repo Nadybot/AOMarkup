@@ -48,7 +48,7 @@ use AO\Markup\Build as B;
 | `B::td(…, align: null, colspan: 1)`, `B::th(…)` | `<td>`, `<th>` | content: inline or blocks |
 | `B::dl()` | `<dl>` | `->add(B::dt())`, short: `->addField($name, ...$values)`; `->ddFirst()` for `<dl dd-first="true">` |
 | `B::dt(…)` | `<dt>` | the name; `->add(B::dd())` |
-| `B::dd(…, unit: null, note: null)` | `<dd>` | `note` is inline content: `B::dd(719, note: '(4.25 × the QL of the target)')` |
+| `B::dd(…, unit: null, note: null, emphasised: true)` | `<dd>` | `note` is inline content: `B::dd(719, note: '(4.25 × the QL of the target)')`; `emphasised: false` shows the value plain (only its own `<strong>`s show), for a mixed value: `B::dd(B::strong(B::number(10, width: 4)), '-', B::strong(B::number(20, width: 4)), ' ', 'NP', emphasised: false)` |
 | `B::ul()`, `B::ol(start: 1)` | `<ul>`, `<ol>` | `->add(B::li())`, short: `->addItem(…)` (one item; its inline pieces form one paragraph) |
 | `B::li(…, icon: null)` | `<li>` | block container |
 | `B::choice($command, via: Tell, inline: false)` | `<choice>` | `->add(B::option())`, short: `->addOption($value, $label, selected: false)` |
@@ -125,7 +125,9 @@ Translations (gettext, ICU plural rules) are the bot's business, not the markup'
   into a `<color>` of its own (paragraphs, `<pre>` with its whitespace, cells, list items, field
   names, also inside `<center>`, `<section>`, …), so a page split between lines keeps it.
   Explicit colours and styles inside a line win, because they are nested in it; headings,
-  header cells and field values keep their colour; windows are not tinted, and neither is a
+  header cells and field values keep their colour — a field value is only tinted itself when
+  it is not emphasised (`emphasised: false`): it is then plain content of the field's line
+  like the name. Windows are not tinted, and neither is a
   widget that stands as a block of its own. An invalid colour changes nothing. Tint first, then
   prepend: the prefix then stands in front of the coloured line and is not coloured itself.
 
