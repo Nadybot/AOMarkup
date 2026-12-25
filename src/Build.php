@@ -67,7 +67,7 @@ use AO\Markup\Node\{
 	UrlLink,
 	WaypointLink,
 };
-use AO\Markup\Widget\Builtin\{Date, Datetime, Duration, Optional, Param, Slider, Time, Unavailable};
+use AO\Markup\Widget\Builtin\{Date, Datetime, Duration, Number, Optional, Param, Slider, Time, Unavailable};
 use AO\Markup\Widget\{Widget, WidgetNode};
 use DateTimeInterface;
 use Psr\Log\{LoggerInterface, NullLogger};
@@ -429,6 +429,21 @@ final class Build {
 	/** An optional part inside B::syntax(): a B::param(), a literal or a choice, shown as [ ] */
 	public static function optional(null|string|int|float|Stringable|InlineContent ...$content): WidgetBuilder {
 		return new WidgetBuilder(new Optional(), ...$content);
+	}
+
+	/**
+	 * An inline number padded to $width character widths, so numbers in running text align
+	 *
+	 * Numeric content pads with black zeros (padding on the left for Align::Right, the
+	 * default), anything else with spaces; content that already fills the width is kept
+	 * as it is. Without $width, the content is kept as it is, too.
+	 */
+	public static function number(
+		null|string|int|float|Stringable|InlineContent $content=null,
+		?int $width=null,
+		Align $align=Align::Right,
+	): WidgetBuilder {
+		return new WidgetBuilder(new Number($width, $align), $content);
 	}
 
 	/** Any widget with its content */

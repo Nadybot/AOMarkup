@@ -1,0 +1,9 @@
+<popup window="window1">Implant cluster: Eye</popup>
+
+<window id="window1" title="Implant cluster: Eye">
+	Shiny: <strong>29</strong> (QL 98 - QL 103) -&gt; 202 / 474
+	Bright: <strong>28</strong> (QL 190 - QL 203) -&gt; 202 / 474
+	Faded: <strong>27</strong> (QL 400 - QL 730) -&gt; 202 / 474
+
+	The black zero is the invisible padding of <strong>Text::alignNumber()</strong>; today the width lives on every <strong>&lt;number&gt;</strong>
+</window>

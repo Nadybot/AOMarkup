@@ -322,6 +322,7 @@ Widgets are registered elements with a mandatory fallback to core elements, see
 | `<option>` | `value`, `selected`? | An option of a `<choice>`. The content is the label and may contain markup. `selected` marks the current value. |
 | `<datetime/>`, `<date/>`, `<time/>` | `value` | A point in time, ISO 8601 with time zone (`2026-11-20T14:02:00Z`). Shown in the bot's time zone and format (`RenderContext`); Discord (`<t:…:f>`, `:d`, `:t`) and the web UI (`<time datetime>`) show it in the reader's own time zone. |
 | `<duration/>` | `seconds` | A length of time, e.g. until a ban ends: `6 days 3 hrs` in the bot's format. Rendered as it is: no target updates it live. |
+| `<number>` | `width`?, `align`?=right | An inline number padded to at least `width` character widths, so numbers in running text align across rows without a shared layout: it carries its own width, as Nadybot's old `Text::alignNumber()` did. Numbers (`98`, `1,200`) pad with black zeros, like table cells and field values; anything else (`98-103`) with spaces; content that already fills the width is kept as it is. `align="right"` (the default) pads on the left, `left` on the right, `center` on both. HTML aligns it in a `min-width` box (ch); in a proportional font the padding is dropped. |
 
 ```xml
 <choice command="settings save online_show_relay">
@@ -330,6 +331,9 @@ Widgets are registered elements with a mandatory fallback to core elements, see
 </choice>
 
 Banned until <datetime value="2026-11-26T17:02:00Z"/>, that is in <duration seconds="529200"/>.
+
+Shiny: 29 (QL <number width="3">98</number> - QL <number width="3">103</number>) -> 202 / 474
+Bright: 28 (QL <number width="3">190</number> - QL <number width="3">203</number>) -> 202 / 474
 ```
 
 How dates, times and durations look in the fallback is up to the bot: the `RenderContext` gets

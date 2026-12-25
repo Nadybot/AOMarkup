@@ -4,7 +4,7 @@ namespace AO\Markup\Export;
 
 use AO\Markup\Context\RenderContext;
 use AO\Markup\Document;
-use AO\Markup\Export\Html\{ChoiceRenderer, DurationRenderer, HtmlRenderer, SliderRenderer, TimeRenderer};
+use AO\Markup\Export\Html\{ChoiceRenderer, DurationRenderer, HtmlRenderer, NumberRenderer, SliderRenderer, TimeRenderer};
 use AO\Markup\Metric\{MonospaceMetric, TextMetric};
 use AO\Markup\Transform\{PlaceholderResolver, WidgetExpander};
 use AO\Markup\Widget\Builtin\{Date, Datetime, Time};
@@ -20,6 +20,7 @@ use AO\Markup\Widget\Widget;
 final class HtmlExporter extends BaseExporter {
 	public function __construct() {
 		$this->addNativeRenderer(new SliderRenderer());
+		$this->addNativeRenderer(new NumberRenderer());
 		$this->addNativeRenderer(new ChoiceRenderer());
 		$this->addNativeRenderer(new TimeRenderer(Datetime::class));
 		$this->addNativeRenderer(new TimeRenderer(Date::class));

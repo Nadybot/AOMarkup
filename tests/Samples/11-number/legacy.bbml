@@ -1,0 +1,7 @@
+<a href="text://<font color=#89D2E8><header>Implant cluster: Eye<end>
+
+Shiny:   <highlight>29 <end>(QL <black>0<end>98 - QL 103) -> 202 / 474
+Bright:  <highlight>28 <end>(QL 190 - QL 203) -> 202 / 474
+Faded:   <highlight>27 <end>(QL 400 - QL 730) -> 202 / 474
+
+The black zero is the invisible padding of <highlight>Text::alignNumber()<end>; today the width lives on every <highlight>&lt;number&gt;<end>">Implant cluster: Eye</a>

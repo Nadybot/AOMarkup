@@ -1,0 +1,11 @@
+[
+    {
+        "content": "",
+        "embeds": [
+            {
+                "title": "Implant cluster: Eye",
+                "description": "Shiny: **29** *(QL 98 - QL 103) -> 202 / 474*\nBright: **28** *(QL 190 - QL 203) -> 202 / 474*\nFaded: **27** *(QL 400 - QL 730) -> 202 / 474*\n\nEach <number> carries its own width, so the QL ranges line up without a shared table."
+            }
+        ]
+    }
+]

@@ -1,0 +1,11 @@
+<popup window="implant">Implant cluster: Eye</popup>
+
+<window id="implant" title="Implant cluster: Eye">
+	<dl>
+		<dt>Shiny</dt><dd>29<note>(QL <number width="3">98</number> - QL <number width="3">103</number>) -&gt; 202 / 474</note></dd>
+		<dt>Bright</dt><dd>28<note>(QL <number width="3">190</number> - QL <number width="3">203</number>) -&gt; 202 / 474</note></dd>
+		<dt>Faded</dt><dd>27<note>(QL <number width="3">400</number> - QL <number width="3">730</number>) -&gt; 202 / 474</note></dd>
+	</dl>
+
+	Each &lt;number&gt; carries its own width, so the QL ranges line up without a shared table.
+</window>

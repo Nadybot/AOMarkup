@@ -35,6 +35,7 @@ final class WidgetRegistry {
 		$registry->register(Builtin\Date::class);
 		$registry->register(Builtin\Time::class);
 		$registry->register(Builtin\Duration::class);
+		$registry->register(Builtin\Number::class);
 		return $registry;
 	}
 

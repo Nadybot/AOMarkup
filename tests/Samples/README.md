@@ -14,6 +14,7 @@ Every directory is one real Nadybot command output:
 | `08-hidden-labels` | `config modules` | unavailable commands (`<cmd unavailable>`): they render nothing but keep their column width |
 | `09-event-calendar` | `!calendar` | sections with links in their titles (`<section><h2>…<cmd></h2>`); plain-titled and rich-titled sections together. The legacy BBML shows the title lines as `<h2>`-styled lines with the links, so nothing visible changes between the two |
 | `10-ai-answer` | `!ai` (an AI's Markdown answer) | `MarkdownImporter` with `sections: true`: sections from `##`, a table with alignment, nested lists, `<code>`, a quote, an emoji, an item link and a bot command in raw HTML. `legacy.bbml` is what Nadybot's Botml formatter makes of it today, in a window like the AI_MODULE sends it |
+| `11-number` | `!implant` (the grades of one cluster) | `<number>`: numbers in the note of a field value, each padded to its own `width`, so the QL ranges line up without a shared table. `legacy.bbml` shows the same popup aligned the old way, with the black zeros of `Text::alignNumber()` |
 
 ## Files
 
@@ -94,6 +95,10 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
   the `RenderContext`'s `TimeFormatter`, e.g. `2026-11-26 17:02`, `2026-11-26`, `17:02`,
   `6 days 3 hrs`) in AOML, BBML, ANSI and plain text, and wherever a target has no native form
   for them (see HTML and Discord).
+- `<number>`: an inline number padded to at least its `width` character widths (numbers with
+  black zeros like cells, the rest with spaces), wherever its target has the metric for it. In
+  HTML it is a native renderer (`min-width` box in ch); a proportional font cannot pad, so
+  Discord keeps just the content.
 
 ### AOML (official client)
 - Popup: `<a href="text://…">label</a>`, starting with the window colour and the title in
