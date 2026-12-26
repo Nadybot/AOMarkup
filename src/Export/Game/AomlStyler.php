@@ -12,8 +12,8 @@ final class AomlStyler implements GameStyler {
 	) {
 	}
 
-	public function style(StyleName $style, string $inner): string {
-		$color = $this->theme->colorOf($style);
+	public function style(StyleName $style, string $inner, ?string $color=null): string {
+		$color ??= $this->theme->colorOf($style);
 		return isset($color) ? "<font color={$color}>{$inner}</font>" : $inner;
 	}
 

@@ -568,20 +568,21 @@ final class MonospaceRenderer {
 	private function style(Style $node): string {
 		$theme = $this->context->theme;
 		$inner = fn (): string => $this->inline($node->children);
+		$color = fn (): ?string => $node->color ?? $theme->colorOf($node->style);
 		return match ($node->style) {
 			StyleName::Underline => $this->styler->underline($inner),
 			// Black text is invisible; what it occupies stays as spaces
 			StyleName::Black => $this->invisible($inner()),
 			StyleName::Italic => $this->styler->italic($inner),
-			StyleName::Match, StyleName::Selected => $this->color($theme->colorOf($node->style), static fn (): string => '[')
+			StyleName::Match, StyleName::Selected => $this->color($color(), static fn (): string => '[')
 				. $inner()
-				. $this->color($theme->colorOf($node->style), static fn (): string => ']'),
-			StyleName::Kbd => "'" . $this->color($theme->colorOf($node->style), $inner) . "'",
+				. $this->color($color(), static fn (): string => ']'),
+			StyleName::Kbd => "'" . $this->color($color(), $inner) . "'",
 			StyleName::Syntax => $this->color(
-				$theme->colorOf($node->style),
+				$color(),
 				fn (): string => $this->placeholder(PlaceholderProvider::SYMBOL) . $inner()
 			),
-			default => $this->color($theme->colorOf($node->style), $inner),
+			default => $this->color($color(), $inner),
 		};
 	}
 

@@ -53,6 +53,11 @@ Pure `Document → Document` steps, combined per exporter:
 | `WidgetExpander` | Replaces widgets without a native renderer by their `fallback()` |
 | `Paginator` | Splits a document into several complete messages, measured by rendering in the target format; ends pages only where needed, and only at `<pagebreak/>`s if there are any (`docs/AoXML.md` §2.2). Parts of a split table or field list (`Table::part()`, `FieldList::part()`) are measured on the whole, so columns line up on every page. |
 
+A transformer can give a `Style` node its own per-instance colour by setting
+`Style::$color` (`#RRGGBB`, e.g. a tint of the enclosing colour, built with
+`Color::mix()`): the colour-resolving exporters (game/ANSI/text) use it instead
+of the theme colour, while AoXML serialization drops it again.
+
 ## Exporters (`AO\Markup\Export`)
 `Exporter::export(Document, RenderContext): string`.
 

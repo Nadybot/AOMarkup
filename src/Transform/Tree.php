@@ -64,6 +64,42 @@ final class Tree {
 	}
 
 	/**
+	 * A copy of $document whose nodes are replaced by $map($node, $ancestors)
+	 *
+	 * Like mapDocument(), but $map also gets the chain of nodes from the body
+	 * (or window) down to $node's parent. $map sees a node before its children,
+	 * and the children of $map's return value are mapped with that node as their
+	 * ancestor, so a mapping that replaces a node is what the descendants see.
+	 * $map must not change the kind of a node; if nothing changes anywhere, the
+	 * document itself is returned.
+	 *
+	 * @param Closure(Node, list<Node>):Node $map
+	 */
+	public static function walkDocument(Document $document, Closure $map): Document {
+		$stack = [];
+		$visit = static fn (Node $node): Node => self::walk($map, $node, $stack);
+		$changed = false;
+		$windows = [];
+		foreach ($document->windows as $id => $window) {
+			$children = self::map($visit, $window->children);
+			$windows[$id] = $children === $window->children ? $window : new Window($window->id, $window->title, $window->literal, ...$children);
+			$changed = $changed || $windows[$id] !== $window;
+		}
+		$children = self::map($visit, $document->body->children);
+		if (!$changed && $children === $document->body->children) {
+			return $document;
+		}
+		$body = $children === $document->body->children ? $document->body : new Fragment(...$children);
+		return new Document($body, $windows);
+	}
+
+	/** @param list<Node> $stack */
+	private static function walk(Closure $map, Node $node, array $stack): Node {
+		$result = $map($node, $stack);
+		return self::mapChildren($result, static fn (Node $child): Node => self::walk($map, $child, [...$stack, $result]));
+	}
+
+	/**
 	 * A copy of $node whose content children are replaced by $map($child)
 	 *
 	 * Structural nodes (fields, field values, table rows and cells, list items)
@@ -136,7 +172,7 @@ final class Tree {
 			$node instanceof Repeat => new Repeat(...$c),
 			$node instanceof Heading => new Heading($node->level, ...$c),
 			$node instanceof Window => new Window($node->id, $node->title, $node->literal, ...$c),
-			$node instanceof Style => new Style($node->style, ...$c),
+			$node instanceof Style => new Style($node->style, $node->color, ...$c),
 			$node instanceof Color => new Color($node->hex, ...$c),
 			$node instanceof CharLink => new CharLink($node->name, ...$c),
 			$node instanceof ClientCommandLink => new ClientCommandLink($node->command, ...$c),

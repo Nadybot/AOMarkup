@@ -298,7 +298,8 @@ final class GameRenderer {
 		}
 		$only = count($content) === 1 ? $content[0] : null;
 		$coloured = $only instanceof Color
-			|| ($only instanceof Style && $only->style !== StyleName::Match && $this->context->theme->colorOf($only->style) !== null);
+			|| ($only instanceof Style && $only->style !== StyleName::Match
+				&& (isset($only->color) || $this->context->theme->colorOf($only->style) !== null));
 		return $this->inline($coloured ? $value->children : [new Style(StyleName::Strong, ...$value->children)]);
 	}
 
@@ -643,19 +644,21 @@ final class GameRenderer {
 
 	private function style(Style $node): string {
 		$inner = $this->inline($node->children);
+		$color = $node->color;
 		return match ($node->style) {
 			StyleName::Underline => "<u>{$inner}</u>",
 			StyleName::Italic => "<i>{$inner}</i>",
-			StyleName::Match, StyleName::Selected => $this->styler->style($node->style, '[')
+			StyleName::Match, StyleName::Selected => $this->styler->style($node->style, '[', $color)
 				. $inner
-				. $this->styler->style($node->style, ']'),
-			StyleName::Kbd => "'" . $this->styler->style($node->style, $inner) . "'",
+				. $this->styler->style($node->style, ']', $color),
+			StyleName::Kbd => "'" . $this->styler->style($node->style, $inner, $color) . "'",
 			StyleName::Error, StyleName::Success => $inner,
 			StyleName::Syntax => $this->styler->style(
 				$node->style,
-				self::escape($this->placeholder(PlaceholderProvider::SYMBOL)) . $inner
+				self::escape($this->placeholder(PlaceholderProvider::SYMBOL)) . $inner,
+				$color
 			),
-			default => $this->styler->style($node->style, $inner),
+			default => $this->styler->style($node->style, $inner, $color),
 		};
 	}
 

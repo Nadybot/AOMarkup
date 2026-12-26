@@ -6,7 +6,7 @@ use AO\Markup\Node\StyleName;
 
 /** Budabot markup: named colours closed with <end>, so the receiving bot applies its theme */
 final class BbmlStyler implements GameStyler {
-	public function style(StyleName $style, string $inner): string {
+	public function style(StyleName $style, string $inner, ?string $color=null): string {
 		$tag = match ($style) {
 			StyleName::Strong, StyleName::Code, StyleName::Syntax, StyleName::Kbd => 'highlight',
 			StyleName::Match => 'red',

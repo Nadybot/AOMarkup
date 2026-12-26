@@ -6,7 +6,7 @@ use AO\Markup\Build as B;
 use AO\Markup\Context\{ArrayPlaceholderProvider, DefaultTheme, RenderContext};
 use AO\Markup\Document;
 use AO\Markup\Export\{AnsiExporter, AomlExporter, AoXmlSerializer, BbmlExporter, DiscordExporter, Exporter, HtmlExporter, PlainExporter};
-use AO\Markup\Node\StyleName;
+use AO\Markup\Node\{Style, StyleName, Text};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
 use Beste\Psr\Log\TestLogger;
@@ -73,6 +73,39 @@ final class KbdTest extends TestCase {
 	public function testTheThemeColourFallsBackToHighlight(): void {
 		$theme = new DefaultTheme();
 		$this->assertSame($theme->colorOf(StyleName::Strong), $theme->colorOf(StyleName::Kbd));
+	}
+
+	/** A kbd whose colour a transformer set per instance, not through the theme */
+	private static function lightRed(): Document {
+		return B::document(
+			B::p(B::text('Unknown command '), new Style(StyleName::Kbd, '#FF8080', new Text('test')))
+		);
+	}
+
+	public function testTheColourOverrideIsUsedByTheColourResolvingExports(): void {
+		$styled = self::lightRed();
+		$this->assertSame(
+			"Unknown command '<font color=#FF8080>test</font>'",
+			(new AomlExporter())->export($styled, self::context())
+		);
+		$this->assertStringContainsString("'\e[38;2;255;128;128mtest", (new AnsiExporter())->export($styled, self::context()));
+		$this->assertSame("Unknown command 'test'\n", (new PlainExporter())->export($styled, self::context()));
+	}
+
+	public function testTheColourOverrideIsIgnoredWhereTheTargetColoursItself(): void {
+		$styled = self::lightRed();
+		// BBML keeps the named style so the receiving bot applies its theme
+		$this->assertSame("Unknown command '<highlight>test<end>'", (new BbmlExporter())->export($styled, self::context()));
+		// HTML has the .aom-kbd CSS, the stylesheet decides
+		$this->assertSame(
+			'<div class="aom-message">Unknown command <kbd class="aom-kbd">test</kbd></div>',
+			(new HtmlExporter())->export($styled, self::context())
+		);
+	}
+
+	public function testTheColourOverrideIsDroppedByTheSerializer(): void {
+		$aoxml = (new AoXmlSerializer())->export(self::lightRed(), self::context());
+		$this->assertSame("Unknown command <kbd>test</kbd>\n", $aoxml);
 	}
 
 	private static function parse(string $aoxml): Document {
