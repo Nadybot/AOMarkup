@@ -478,6 +478,7 @@ final class DiscordRenderer {
 	}
 
 	private function fieldList(FieldList $list): string {
+		// flow="horizontal" renders vertically: chat text flows anyway, a measured gap would not
 		$lines = [];
 		foreach ($list->fields as $field) {
 			$values = [];

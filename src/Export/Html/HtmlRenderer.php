@@ -20,9 +20,9 @@ use AO\Markup\Node\{
 	Fragment,
 	Heading,
 	HorizontalRule,
+	Icon,
 	Image,
 	Indent,
-	Icon,
 	ItemLink,
 	ItemShow,
 	LineBreak,
@@ -181,13 +181,14 @@ final class HtmlRenderer {
 	}
 
 	private function fieldList(FieldList $list): string {
-		$numeric = count($list->fields) > 0;
+		// A horizontal list has no column layout, so its values are never numeric-aligned
+		$numeric = count($list->fields) > 0 && !$list->isHorizontal();
 		foreach ($list->fields as $field) {
 			foreach ($field->values as $value) {
 				$numeric = $numeric && TextContent::isNumeric(...$value->children);
 			}
 		}
-		$lines = ['<dl class="aom-fields' . ($numeric ? ' aom-numeric' : '') . ($list->isDdFirst() ? ' aom-dd-first' : '') . '">'];
+		$lines = ['<dl class="aom-fields' . ($numeric ? ' aom-numeric' : '') . ($list->isDdFirst() ? ' aom-dd-first' : '') . ($list->isHorizontal() ? ' aom-flow' : '') . '">'];
 		foreach ($list->fields as $field) {
 			$line = '<dt>' . $this->inline($field->name) . '</dt>';
 			foreach ($field->values as $value) {

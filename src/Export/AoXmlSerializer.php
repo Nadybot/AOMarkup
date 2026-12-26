@@ -21,9 +21,9 @@ use AO\Markup\Node\{
 	Fragment,
 	Heading,
 	HorizontalRule,
+	Icon,
 	Image,
 	Indent,
-	Icon,
 	ItemLink,
 	ItemShow,
 	Keep,
@@ -205,7 +205,10 @@ final class AoXmlSerializer extends BaseExporter {
 		foreach ($list->fields as $field) {
 			$lines []= $indent . "\t" . $this->field($field, $depth + 1);
 		}
-		$open = $this->openTag('dl', ['dd-first' => $list->isDdFirst() ? 'true' : null]);
+		$open = $this->openTag('dl', [
+			'dd-first' => $list->isDdFirst() ? 'true' : null,
+			'flow' => $list->isHorizontal() ? 'horizontal' : null,
+		]);
 		return "{$indent}{$open}\n" . implode("\n", $lines) . "\n{$indent}</dl>";
 	}
 

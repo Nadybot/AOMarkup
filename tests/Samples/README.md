@@ -16,6 +16,7 @@ Every directory is one real Nadybot command output:
 | `10-ai-answer` | `!ai` (an AI's Markdown answer) | `MarkdownImporter` with `sections: true`: sections from `##`, a table with alignment, nested lists, `<code>`, a quote, an emoji, an item link and a bot command in raw HTML. `legacy.bbml` is what Nadybot's Botml formatter makes of it today, in a window like the AI_MODULE sends it |
 | `11-number` | `!implant` (the grades of one cluster) | `<number>`: numbers in the note of a field value, each padded to its own `width`, so the QL ranges line up without a shared table. `legacy.bbml` shows the same popup aligned the old way, with the black zeros of `Text::alignNumber()` |
 | `12-plain-values` | `npreq shiny 300` | plain field values (`<dd emphasised="false">`): the old BBML wraps the whole mixed value in `<highlight>`, the new input keeps only the `<strong>`s around the numbers, with their `<number>` widths |
+| `13-implant-slots` | implant slots of Duck Explosives | `<dl flow="horizontal">`: field pairs next to each other (`Shiny: Thigh [add]    Bright: …`); Discord keeps the vertical layout, the BBML import is one `<pre>` line |
 
 ## Files
 

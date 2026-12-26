@@ -1,0 +1,7 @@
+<popup window="window1">Implant slots of Duck Explosives</popup>
+
+<window id="window1" title="Implant slots of Duck Explosives">
+	<pre>
+Shiny: <item id="266754" ql="300">Thigh</item> <cmd label="[add]">add shiny 300</cmd>    Bright: <item id="266755" ql="300">Waist</item> <cmd label="[add]">add bright 300</cmd>    Faded: <item id="266756" ql="300">Feet</item> <cmd label="[add]">add faded 300</cmd>
+	</pre>
+</window>

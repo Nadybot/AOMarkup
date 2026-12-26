@@ -42,7 +42,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | Element | Attributes | Meaning |
 |---|---|---|
 | `<section>` | `title`? | A titled block. The title is its first child if that is an `<h2>`, see below; `title="T"` is the short form if the title is only text. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
-| `<dl>` | `dd-first`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). |
+| `<dl>` | `dd-first`?, `flow`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). `flow="horizontal"` shows the key/value pairs next to each other (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
 | `<dd>` | `unit`?, `note`?, `emphasised`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`) or `emphasised="false"` makes it plain; `unit` follows it unemphasised, then the note (see below). A key may have several values: the first is next to the key, the others below it in the same column. |
 | `<note>` | | Inside `<dd>`, at its end: the note of the value, see below. |
@@ -170,6 +170,32 @@ lines; HTML keeps `<dt><dd>` and adds the class `aom-dd-first`, whose order is u
 ```
  1.63 1h Blunt
 12.50 1h Edged
+```
+
+`<dl flow="horizontal">` has the same content, only the display changes: the key/value pairs
+stand next to each other instead of below each other, separated by four spaces (spaces of the
+font that renders them), e.g. `Shiny: Thigh [add]    Bright: Waist [add]    Faded: Feet [add]`.
+The display of a pair is exactly like the first value of the vertical list: key, colon, value,
+unit, note — but without any padding or alignment: the column layout and the black-`0` padding
+of numeric values are vertical-list rules and do not apply. Nothing wraps: a flow that is too
+wide for the window simply runs over, like any too-long line. The unit of the flow is one pair;
+further values of a key are stacked on their own lines after their pair, and the next pair starts
+on a new line. `dd-first="true"` combines with it and only flips the order within a pair
+(`1h Blunt: …` becomes `… 1h Blunt`, without the colon). Discord renders `flow="horizontal"` like
+`vertical`; HTML keeps `<dt><dd>` and adds the class `aom-flow`, layout is up to the CSS, e.g.
+`.aom-flow { display: inline }`, `.aom-flow dt, .aom-flow dd { display: inline-block;
+margin-right: 4ch }`. Any other value of `flow` is reported as a warning and rendered like
+`vertical`.
+
+```xml
+<dl flow="horizontal">
+	<dt>Shiny</dt><dd><item id="266754" ql="300">Thigh</item> <cmd label="[add]">add shiny 300</cmd></dd>
+	<dt>Bright</dt><dd><item id="266755" ql="300">Waist</item> <cmd label="[add]">add bright 300</cmd></dd>
+	<dt>Faded</dt><dd><item id="266756" ql="300">Feet</item> <cmd label="[add]">add faded 300</cmd></dd>
+</dl>
+```
+```
+Shiny: Thigh [add]    Bright: Waist [add]    Faded: Feet [add]
 ```
 
 ### 2.2 Pagination

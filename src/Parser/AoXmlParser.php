@@ -23,10 +23,10 @@ use AO\Markup\Node\{
 	Fragment,
 	Heading,
 	HorizontalRule,
+	Icon,
 	Image,
 	ImageSource,
 	Indent,
-	Icon,
 	ItemLink,
 	ItemShow,
 	Keep,
@@ -415,6 +415,7 @@ final class AoXmlParser implements Importer {
 	/** A <dl>: every <dt> starts a field, the following <dd>s are its values */
 	private function fieldList(RawElement $element): FieldList {
 		$ddFirst = $this->bool($element, 'dd-first');
+		$horizontal = $this->dlFlow($element);
 
 		/** @var list<list<Node>> */
 		$names = [];
@@ -454,7 +455,8 @@ final class AoXmlParser implements Importer {
 			}
 			$fields []= new Field($name, ...$values[$i]);
 		}
-		return $ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
+		$list = $ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
+		return $horizontal ? $list->withFlow() : $list;
 	}
 
 	/**
@@ -1173,6 +1175,23 @@ final class AoXmlParser implements Importer {
 			return null;
 		}
 		return $value;
+	}
+
+	/** The flow attribute of a <dl>: "horizontal" shows the pairs next to each other, anything else is vertical */
+	private function dlFlow(RawElement $element): bool {
+		$value = $element->get('flow');
+		if ($value === null || $value === 'vertical') {
+			return false;
+		}
+		if ($value === 'horizontal') {
+			return true;
+		}
+		if ($value === true) {
+			$this->warn($element->line, "Attribute \"flow\" of <{$element->name}> needs a value, using the default \"vertical\"");
+		} else {
+			$this->warn($element->line, "Attribute \"flow\" of <{$element->name}> must be \"horizontal\" or \"vertical\", not \"{$value}\", using the default \"vertical\"");
+		}
+		return false;
 	}
 
 	private function string(RawElement $element, string $attribute, string $default): string {

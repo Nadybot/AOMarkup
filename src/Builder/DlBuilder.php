@@ -13,9 +13,17 @@ final class DlBuilder extends BlockBuilder {
 
 	private bool $ddFirst = false;
 
+	private bool $horizontal = false;
+
 	/** Show the values first, right-aligned, then their terms: "1.63 1h Blunt" (<dl dd-first>) */
 	public function ddFirst(bool $ddFirst=true): static {
 		$this->ddFirst = $ddFirst;
+		return $this;
+	}
+
+	/** Show the pairs next to each other: "Shiny: Thigh    Bright: Waist" (<dl flow="horizontal">) */
+	public function horizontal(bool $horizontal=true): static {
+		$this->horizontal = $horizontal;
 		return $this;
 	}
 
@@ -49,7 +57,8 @@ final class DlBuilder extends BlockBuilder {
 			static fn (DtBuilder|Field $field): Field => $field instanceof DtBuilder ? $field->field($context) : $field,
 			$this->fields
 		);
-		return $this->ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
+		$list = $this->ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
+		return $this->horizontal ? $list->withFlow() : $list;
 	}
 
 	public function build(): FieldList {

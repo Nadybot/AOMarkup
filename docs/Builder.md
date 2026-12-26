@@ -46,7 +46,7 @@ use AO\Markup\Build as B;
 | `B::table(border: false)` | `<table>` | `->add(B::tr())`, short: `->addRow(…)`, `->addHeaderRow(…)` |
 | `B::tr()` | `<tr>` | `->add(B::td(), B::th())` |
 | `B::td(…, align: null, colspan: 1)`, `B::th(…)` | `<td>`, `<th>` | content: inline or blocks |
-| `B::dl()` | `<dl>` | `->add(B::dt())`, short: `->addField($name, ...$values)`; `->ddFirst()` for `<dl dd-first="true">` |
+| `B::dl()` | `<dl>` | `->add(B::dt())`, short: `->addField($name, ...$values)`; `->ddFirst()` for `<dl dd-first="true">`, `->horizontal()` for `<dl flow="horizontal">` |
 | `B::dt(…)` | `<dt>` | the name; `->add(B::dd())` |
 | `B::dd(…, unit: null, note: null, emphasised: true)` | `<dd>` | `note` is inline content: `B::dd(719, note: '(4.25 × the QL of the target)')`; `emphasised: false` shows the value plain (only its own `<strong>`s show), for a mixed value: `B::dd(B::strong(B::number(10, width: 4)), '-', B::strong(B::number(20, width: 4)), ' ', 'NP', emphasised: false)` |
 | `B::ul()`, `B::ol(start: 1)` | `<ul>`, `<ol>` | `->add(B::li())`, short: `->addItem(…)` (one item; its inline pieces form one paragraph) |
