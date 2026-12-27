@@ -70,10 +70,14 @@ final class AoXmlParser implements Importer {
 	/** Elements that never have content; they may be written without the slash */
 	private const VOID = ['br', 'hr', 'pagebreak', 'myname', 'myguild', 'symbol', 'var', 'img', 'icon'];
 
+	/** The deepest heading: a `<section>` nests at most 2 levels deep */
+	private const MAX_HEADER_LEVEL = 3;
+
 	/** Elements that start on their own line */
 	private const BLOCK = [
 		'section', 'dl', 'dt', 'dd', 'table', 'tr', 'th', 'td', 'ul', 'ol', 'li', 'indent', 'quote',
-		'h1', 'h2', 'center', 'right', 'pre', 'hr', 'pagebreak', 'keep', 'repeat', 'footer', 'window',
+		'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'center', 'right', 'pre', 'hr', 'pagebreak', 'keep',
+		'repeat', 'footer', 'window',
 	];
 
 	/** Elements that flow within a line, apart from the named styles */
@@ -100,6 +104,9 @@ final class AoXmlParser implements Importer {
 
 	/** Currently parsing the content of a window */
 	private bool $inWindow = false;
+
+	/** The number of `<section>`s the content being parsed is nested in */
+	private int $sectionDepth = 0;
 
 	/** @var list<Node> Content of the <footer>s of the window being parsed */
 	private array $footer = [];
@@ -269,7 +276,10 @@ final class AoXmlParser implements Importer {
 		$nodes = match ($element->name) {
 			'section' => $this->sectionElement($element),
 			'dl' => [$this->fieldList($element)],
-			'h1', 'h2' => [new Heading($element->name === 'h1' ? 1 : 2, ...$this->inline($element->children))],
+			'h1' => [new Heading(1, ...$this->inline($element->children))],
+			'h2' => [new Heading(2, ...$this->inline($element->children))],
+			'h3' => [new Heading(3, ...$this->inline($element->children))],
+			'h4', 'h5', 'h6' => $this->deepHeading($element),
 			'table' => [$this->table($element)],
 			'ul', 'ol' => [$this->list($element)],
 			'indent' => [new Indent(...$this->blocks($element->children))],
@@ -291,34 +301,59 @@ final class AoXmlParser implements Importer {
 	}
 
 	/**
-	 * A section: its title is its first child if that is an `<h2>`, or the `title` attribute
+	 * A section: its title is its first child if that is a heading of its own level, or the
+	 * `title` attribute
 	 *
-	 * The attribute form is the short form of a text-only title: `<section title="T">` is
-	 * the same as `<section><h2>T</h2>`. Both together are a semantic error (they cannot
-	 * both be the title): the attribute is used, the `<h2>` is a normal heading inside.
+	 * The attribute form is the short form of a text-only title: at the top level,
+	 * `<section title="T">` is the same as `<section><h2>T</h2>`; in a section in a section,
+	 * `title="T"` is the same as `<section><h3>T</h3>` (§2 of docs/AoXML.md: the title of a
+	 * section is a heading of its nesting level, one above that of the section around it).
+	 * Both together are a semantic error (they cannot both be the title): the attribute is
+	 * used, the heading is a normal heading inside.
 	 *
 	 * @return list<Node>
 	 */
 	private function sectionElement(RawElement $element): array {
+		// indent="false" opts the section out of its own indent level; an absent indent is true
+		$indent = $this->boolDefaultTrue($element, 'indent');
+		$level = 2 + $this->sectionDepth;
+		if ($level > self::MAX_HEADER_LEVEL) {
+			$this->warn($element->line, '<section>s nest at most 2 levels deep, this title shown as <h3>');
+			$level = self::MAX_HEADER_LEVEL;
+		}
 		$title = null;
 		if ($element->has('title')) {
-			$title = new Heading(2, new Text($this->optionalString($element, 'title') ?? ''));
+			$title = new Heading($level, new Text($this->optionalString($element, 'title') ?? ''));
 		}
+		[$this->sectionDepth, $outer] = [$this->sectionDepth + 1, $this->sectionDepth];
 		$children = $this->blocks($element->children);
+		$this->sectionDepth = $outer;
 		$leading = $children[0] ?? null;
-		if ($leading instanceof Heading && $leading->level === 2) {
+		if ($leading instanceof Heading && $leading->level === $level) {
 			if ($title === null) {
 				$title = $leading;
 				array_shift($children);
 			} else {
-				$this->warn($element->line, 'A <section> cannot have a title attribute and an <h2> as title; using the title attribute');
+				$this->warn($element->line, "A <section> cannot have a title attribute and an <h{$level}> as title; using the title attribute");
 			}
 		}
 		if ($title === null) {
-			$this->warn($element->line, '<section> needs a title: the attribute "title" or an <h2> as its first child');
-			$title = new Heading(2);
+			$this->warn($element->line, "<section> needs a title: the attribute \"title\" or an <h{$level}> as its first child");
+			$title = new Heading($level);
 		}
-		return [new Section($title, ...$children)];
+		$section = new Section($title, ...$children);
+		return $indent ? [$section] : [$section->withIndent(false)];
+	}
+
+	/**
+	 * An `<h4>`, `<h5>` or `<h6>`: `<section>`s nest at most 2 levels deep, so `<h3>` is the
+	 * deepest heading; anything below is shown as one
+	 *
+	 * @return list<Node>
+	 */
+	private function deepHeading(RawElement $element): array {
+		$this->warn($element->line, "A heading must not be deeper than <h3>, <{$element->name}> shown as <h3>");
+		return [new Heading(3, ...$this->inline($element->children))];
 	}
 
 	/** @return list<Node> */
@@ -355,11 +390,12 @@ final class AoXmlParser implements Importer {
 			$this->warn($element->line, "Duplicate window id \"{$id}\", ignoring this window");
 			return [];
 		}
-		[$inWindow, $footer] = [$this->inWindow, $this->footer];
-		[$this->inWindow, $this->footer] = [true, []];
+		[$inWindow, $footer, $sectionDepth] = [$this->inWindow, $this->footer, $this->sectionDepth];
+		// A window is top-level content: its sections are not nested in any around it
+		[$this->inWindow, $this->footer, $this->sectionDepth] = [true, [], 0];
 		$children = $this->blocks($element->children);
 		array_push($children, ...$this->collectedFooter());
-		[$this->inWindow, $this->footer] = [$inWindow, $footer];
+		[$this->inWindow, $this->footer, $this->sectionDepth] = [$inWindow, $footer, $sectionDepth];
 		$this->windows[$id] = new Window($id, $title, $literal, ...$children);
 		return [];
 	}

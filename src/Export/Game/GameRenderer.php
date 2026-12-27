@@ -135,11 +135,12 @@ final class GameRenderer {
 		return match (true) {
 			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph($node->children),
 			$node instanceof Section => [
-				...$this->paragraph([new Style(StyleName::Header2, ...$node->title->children)]),
-				...$this->indent($this->blocks($node->children)),
+				...$this->paragraph([new Style(StyleName::headerOf($node->title->level), ...$node->title->children)]),
+				// indent="false": the content stays at the section's own level
+				...(!$node->isIndented() ? $this->blocks($node->children) : $this->indent($this->blocks($node->children))),
 			],
 			$node instanceof Heading => $this->paragraph([
-				new Style($node->level === 1 ? StyleName::Header : StyleName::Header2, ...$node->children),
+				new Style(StyleName::headerOf($node->level), ...$node->children),
 			]),
 			$node instanceof Indent => $this->indent($this->blocks($node->children)),
 			$node instanceof Quote => $this->quote($this->blocks($node->children)),

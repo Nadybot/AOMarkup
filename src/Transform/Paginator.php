@@ -281,7 +281,9 @@ final class Paginator {
 			$block instanceof Preformatted => self::splitLines($block, $fits, static fn (Node ...$c): Node => new Preformatted(...$c)),
 			$block instanceof Section => $this->splitContainer(
 				self::unwrap($block->children),
-				static fn (Node ...$c): Node => new Section($block->title, ...$c),
+				static fn (Node ...$c): Node => (new Section($block->title, ...$c))->withIndent($block->isIndented()),
+				/** The Indent is the continuation of the section on the next page, marked
+				 * whether the split section had its own indent level or not */
 				static fn (Node ...$c): Node => new Indent(...$c),
 				$fits
 			),

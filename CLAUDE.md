@@ -33,13 +33,20 @@ Read first: `docs/AoXML.md`, `docs/Architecture.md`, `tests/Samples/README.md`, 
   `<cmd>`, `<client>`, `<url>`). AoXML has no `<a>`.
 - Emphasis is `<strong>`, not `<highlight>` (the theme colour is still called highlight).
   `<code>` (Markdown's code) looks exactly like `<strong>` everywhere.
-- `<header>`/`<header2>` are colour styles only (the theme's header colours), like `<neutral>`;
-  structure is `<h1>`, `<h2>`, `<section title>`, `<window title>`. An `<h2>` is a heading shown in
-  the header2 colour, so a line that is only `<header2>…<end>` imports as `<h2>` (same for h1).
-- A `<section>`'s title is its leading `<h2>`; `title="T"` is the equivalent if the title is only
-  text. Both together are a semantic error (attribute wins, warning). The tree keeps the title as
-  a level-2 `Heading` node. `B::section(title: $inline)` is the title line's *content*, never an
-  `<h2>` builder; an `<h2>` among the content is a heading of its own.
+- `<header>`/`<header2>`/`<header3>` are colour styles only (the theme's header colours, or for
+  `header3` the Strong colour from a theme that gives it none), like `<neutral>`;
+  structure is `<h1>`, `<h2>`, `<h3>`, `<section title>`, `<window title>`. An `<h2>` is a heading
+  shown in the header2 colour, so a line that is only `<header2>…<end>` imports as `<h2>`
+  (same for h1).
+- A `<section>`'s title is a heading of its nesting level: an `<h2>` at the top, an `<h3>` in a
+  section in a section — the deepest; a section in that (and `<h4>`+ headings) warns and shows
+  as `<h3>`. The leading heading is the title if it is a heading of exactly the section's own
+  level; `title="T"` is the equivalent if the title is only text. Both together are a semantic
+  error (attribute wins, warning). `B::section(title: $inline)` is the title line's *content*,
+  never an `<h3>` builder; a heading among the content is a heading of its own. `B::document()`
+  re-derives every section title's level from its nesting (`AO\Markup\Transform\Sections`).
+  `indent="false"` / `B::section()->indent(false)` opts the section out of its own indent
+  level; a section in it still indents its own one.
 - Attribute values are always plain text; placeholders only exist as elements in content.
   Bot commands through a channel use `<cmd via="priv|org">`.
 - `<cmd>`: the content is the command, text and `<item>`s (an item is dragged into the chat,

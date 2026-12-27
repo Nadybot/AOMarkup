@@ -1,0 +1,40 @@
+<popup window="raids">Raids (2)</popup>
+
+<window id="raids" title="Raids (2)">
+	<section title="APF raid">
+		<dl>
+			<dt>Time</dt><dd>2026-12-26 20:30</dd>
+			<dt>Meeting</dt><dd>Old Athens</dd>
+			<dt>Level</dt><dd unit="+">150</dd>
+		</dl>
+
+		<section title="Sign-ups">
+			<ul>
+				<li>Foobar</li>
+				<li>Bazman</li>
+			</ul>
+		</section>
+
+		<section>
+			<h3>Loot rules <cmd label="show">loot rules apf</cmd></h3>
+
+			<ul>
+				<li>Loot rights to the winner</li>
+				<li>The rest is rolled</li>
+			</ul>
+		</section>
+	</section>
+
+	<section title="Tower raid">
+		<dl>
+			<dt>Time</dt><dd>2026-12-27 19:00</dd>
+			<dt>Meeting</dt><dd>Newland City</dd>
+		</dl>
+
+		<section title="Sign-ups">
+			<ul>
+				<li>Nadyita</li>
+			</ul>
+		</section>
+	</section>
+</window>

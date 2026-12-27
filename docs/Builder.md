@@ -36,8 +36,8 @@ use AO\Markup\Build as B;
 | Builder | Creates | Notes |
 |---|---|---|
 | `B::window($title, id: null)` | `<window>` | `id` is generated if left out |
-| `B::section($title)` | `<section title>` | `$title` is optional and may be rich inline content: it is the content of the section's implicit `<h2>`, e.g. `B::section(title: B::text('Upcoming ', B::cmd('raid signup', 'Sign up')))`. Text (or `null`) is the plain `title` attribute; see docs/AoXML.md for the AoXML rule around a leading `<h2>` |
-| `B::h1(…)`, `B::h2(…)` | `<h1>`, `<h2>` | inline content |
+| `B::section($title)` | `<section title>` | `$title` is optional and may be rich inline content: it is the content of the section's implicit title heading, e.g. `B::section(title: B::text('Upcoming ', B::cmd('raid signup', 'Sign up')))`. Text (or `null`) is the plain `title` attribute; see docs/AoXML.md for the AoXML rule around a leading heading. The title is level 2 at the top; a section added to another one's content is level 3 there, because `B::document()` re-derives every title's level from its nesting (`AO\Markup\Transform\Sections`). `->indent(false)` leaves out the section's own indent level (`indent="false"`, docs/AoXML.md §2) |
+| `B::h1(…)`, `B::h2(…)`, `B::h3(…)` | `<h1>`, `<h2>`, `<h3>` | inline content; deeper levels clamp to `<h3>` |
 | `B::indent(…)`, `B::quote(…)`, `B::center(…)`, `B::keep(…)`, `B::repeat(…)` | the element | block containers; `B::quote()` is a set-off quote or sample, every line gets a bar (docs/AoXML.md) |
 | `B::footer(…)` | `<footer>` | inline content |
 | `B::hr()`, `B::pagebreak()` | `<hr/>`, `<pagebreak/>` | |
@@ -69,7 +69,7 @@ use AO\Markup\Build as B;
 | `B::code(…)` | `<code>`: a command, a formula; looks like `B::strong()` |
 | `B::kbd(…)` | `<kbd>`: what the user typed, echoed back (`B::format('No formula {name} found.', name: B::kbd($name))`, or `<kbd>{name}</kbd>` in the format); the exporter adds the quotes |
 | `B::on(…)`, `B::off(…)`, `B::neutral(…)`, `B::omni(…)`, `B::clan(…)`, `B::unknown(…)`, `B::aicolor(…)`, `B::slcolor(…)` | the semantic colour styles; `B::aicolor()` is content of an AI (Alien Invasion) perk or item, `B::slcolor()` of a Shadowlands one (docs/AoXML.md §3.1) |
-| `B::green(…)`, `B::neutral(…)`, `B::header2(…)`, … | colour styles; `B::style('clan', …)` by name (an unknown name gives the content unstyled); `B::black(…)` is the invisible content that keeps its space (docs/AoXML.md §3.2); a command that is not available is `B::cmd(…, unavailable: true)` |
+| `B::green(…)`, `B::neutral(…)`, `B::header2(…)`, `B::header3(…)`, … | colour styles; `B::style('clan', …)` by name (an unknown name gives the content unstyled); `B::black(…)` is the invisible content that keeps its space (docs/AoXML.md §3.2); a command that is not available is `B::cmd(…, unavailable: true)` |
 | `B::color('#RRGGBB', …)` | `<color value>` (an invalid colour gives the content uncoloured) |
 | `B::item(low: …, high: …, ql: …, …, icon: null, show: ItemShow::Both)`, `B::nano($id, …)`, `B::skill($id, …)` | game objects; content is the link text. `icon` is the rdb id of the item's icon: `B::item(150922, 150922, 10, 'Screwdriver', icon: 41157, show: ItemShow::Icon)` |
 | `B::char($name, …)`, `B::waypoint(x: …, y: …, pf: …, …)` | |

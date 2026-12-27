@@ -31,7 +31,9 @@ class DefaultTheme implements Theme {
 			StyleName::Grey => '#C3C3C3',
 			StyleName::Cyan => '#00FFFF',
 			StyleName::Violet => '#8F00FF',
-			StyleName::Underline, StyleName::Italic, StyleName::Error, StyleName::Success => null,
+			StyleName::Underline, StyleName::Italic, StyleName::Error, StyleName::Success,
+			// A level-3 heading has the Strong colour instead (StyleName::colorOf())
+			StyleName::Header3 => null,
 		};
 	}
 

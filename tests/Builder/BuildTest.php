@@ -122,6 +122,60 @@ final class BuildTest extends TestCase {
 		);
 	}
 
+	public function testSectionWithoutItsOwnIndentInCode(): void {
+		$this->assertSame(
+			"<section title=\"T\" indent=\"false\">\n\tx\n</section>\n",
+			self::aoxml(B::document(B::section('T')->indent(false)->add('x')))
+		);
+		// The flag survives nesting and its re-levelling, and it is only this one level
+		$this->assertSame(
+			"<section title=\"Outer\" indent=\"false\">\n\touter\n\n\t<section title=\"Inner\">\n\t\tinner\n\t</section>\n</section>\n",
+			self::aoxml(B::document(B::section('Outer')->indent(false)->add('outer', B::section('Inner')->add('inner'))))
+		);
+	}
+
+	public function testNestedSectionsInCodeGetTheTitleLevelOfTheirNesting(): void {
+		$document = B::document(B::section('Outer')->add('outer', B::section('Inner')->add('inner')));
+		$this->assertSame(
+			"Section\n"
+			. "  .title\n"
+			. "  Heading level=2\n"
+			. "    Text \"Outer\"\n"
+			. "  Paragraph\n"
+			. "    Text \"outer\"\n"
+			. "  Section\n"
+			. "    .title\n"
+			. "    Heading level=3\n"
+			. "      Text \"Inner\"\n"
+			. "    Paragraph\n"
+			. "      Text \"inner\"",
+			TreeDump::document($document)
+		);
+		// More than 2 levels of nesting is not allowed, the deepest title is an <h3>
+		$this->assertSame(
+			'Section'
+			. "\n  .title"
+			. "\n  Heading level=2"
+			. "\n    Text \"A\""
+			. "\n  Section"
+			. "\n    .title"
+			. "\n    Heading level=3"
+			. "\n      Text \"B\""
+			. "\n    Section"
+			. "\n      .title"
+			. "\n      Heading level=3"
+			. "\n        Text \"C\""
+			. "\n      Paragraph"
+			. "\n        Text \"x\"",
+			TreeDump::document(B::document(B::section('A')->add(B::section('B')->add(B::section('C')->add('x')))))
+		);
+		// The explicit heading level of content is kept
+		$this->assertStringContainsString(
+			"Heading level=3\n    Text \"keep\"",
+			TreeDump::document(B::document(B::section('A')->add(B::h3('keep'))))
+		);
+	}
+
 	public function testInlineWidgetIsInAParagraph(): void {
 		$this->assertSame(
 			"<indent>\n\t<syntax>ban <param>name</param></syntax> <unavailable/>\n</indent>\n",

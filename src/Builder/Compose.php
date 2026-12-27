@@ -72,8 +72,8 @@ final class Compose {
 		return [...$first, ...$second];
 	}
 
-	/** A heading as the line it is in the game: its text in the heading colour */
+	/** A heading as the line it is in the game: its text in the colour of its level */
 	private static function headingLine(Heading $heading): Style {
-		return new Style($heading->level === 1 ? StyleName::Header : StyleName::Header2, ...$heading->children);
+		return new Style(StyleName::headerOf($heading->level), ...$heading->children);
 	}
 }

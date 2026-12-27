@@ -2,6 +2,8 @@
 
 namespace AO\Markup\Node;
 
+use AO\Markup\Context\Theme;
+
 /** All named styles of AoXML, semantic ones first */
 enum StyleName: string {
 	/** Is this a semantic style, or just a raw colour? */
@@ -13,8 +15,37 @@ enum StyleName: string {
 		};
 	}
 
+	/** The style of a heading: `<h1>`, `<h2>`, `<h3>` */
+	public static function headerOf(int $level): self {
+		return match (true) {
+			$level <= 1 => self::Header,
+			$level === 2 => self::Header2,
+			default => self::Header3,
+		};
+	}
+
+	/**
+	 * The colour of this style in a theme, like Theme::colorOf()
+	 *
+	 * A heading level the theme has no colour for falls back to the Strong colour: the
+	 * heading keeps an emphasis look everywhere, even from a theme that only knows levels 1 and 2.
+	 */
+	public function colorOf(Theme $theme): ?string {
+		return $theme->colorOf($this) ?? match ($this) {
+			self::Header3 => $theme->colorOf(self::Strong),
+			default => null,
+		};
+	}
+
 	case Header = 'header';
 	case Header2 = 'header2';
+
+	/**
+	 * The colour of the deepest heading: a section in a section. A theme may give it its own
+	 * colour; without one it looks like Strong (`headerOf()` gives it for every level without
+	 * the theme colour of a `header` style of its own)
+	 */
+	case Header3 = 'header3';
 
 	/** Emphasis; the theme shows it in its highlight colour */
 	case Strong = 'strong';

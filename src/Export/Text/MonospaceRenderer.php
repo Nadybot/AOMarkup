@@ -164,11 +164,12 @@ final class MonospaceRenderer {
 		return match (true) {
 			$node instanceof Paragraph, $node instanceof Preformatted => $this->paragraph(Blocks::withoutImageLines($node->children)),
 			$node instanceof Section => [
-				...$this->title($node->title->children),
-				...self::indent($this->blocks($node->children)),
+				...$this->title($node->title),
+				// indent="false": the content stays at the section's own level
+				...(!$node->isIndented() ? $this->blocks($node->children) : self::indent($this->blocks($node->children))),
 			],
 			$node instanceof Heading => $this->paragraph([
-				new Style($node->level === 1 ? StyleName::Header : StyleName::Header2, ...$node->children),
+				new Style(StyleName::headerOf($node->level), ...$node->children),
 			]),
 			$node instanceof Indent => self::indent($this->blocks($node->children)),
 			$node instanceof Quote => $this->quote($this->blocks($node->children)),
@@ -192,15 +193,14 @@ final class MonospaceRenderer {
 	}
 
 	/**
-	 * The title of a section: its content in the theme's header2 colour
-	 *
-	 * @param list<Node> $children
+	 * The title of a section: its content in the theme's colour for the title's heading level
 	 *
 	 * @return list<string>
 	 */
-	private function title(array $children): array {
+	private function title(Heading $title): array {
 		$theme = $this->context->theme;
-		$text = $this->color($theme->colorOf(StyleName::Header2), fn (): string => $this->inline($children));
+		$color = StyleName::headerOf($title->level)->colorOf($theme);
+		$text = $this->color($color, fn (): string => $this->inline($title->children));
 		return $text === '' ? [] : explode("\n", $text);
 	}
 
@@ -568,7 +568,7 @@ final class MonospaceRenderer {
 	private function style(Style $node): string {
 		$theme = $this->context->theme;
 		$inner = fn (): string => $this->inline($node->children);
-		$color = fn (): ?string => $node->color ?? $theme->colorOf($node->style);
+		$color = static fn (): ?string => $node->color ?? $node->style->colorOf($theme);
 		return match ($node->style) {
 			StyleName::Underline => $this->styler->underline($inner),
 			// Black text is invisible; what it occupies stays as spaces

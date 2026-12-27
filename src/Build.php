@@ -43,10 +43,10 @@ use AO\Markup\Node\{
 	Fragment,
 	Heading,
 	HorizontalRule,
+	Icon,
 	Image,
 	ImageSource,
 	Indent,
-	Icon,
 	ItemLink,
 	ItemShow,
 	Keep,
@@ -59,7 +59,6 @@ use AO\Markup\Node\{
 	Preformatted,
 	Quote,
 	Repeat,
-	Section,
 	SkillLink,
 	Style,
 	StyleName,
@@ -67,6 +66,7 @@ use AO\Markup\Node\{
 	UrlLink,
 	WaypointLink,
 };
+use AO\Markup\Transform\Sections;
 use AO\Markup\Widget\Builtin\{Date, Datetime, Duration, Number, Optional, Param, Slider, Time, Unavailable};
 use AO\Markup\Widget\{Widget, WidgetNode};
 use DateTimeInterface;
@@ -147,7 +147,7 @@ final class Build {
 				? new Window($id, $window->window->title, $window->window->literal, ...ContentConverter::relink($window->document, $window->window->children, $context))
 				: $window->window($id, $context);
 		}
-		return new Document(new Fragment(...$body), $windows);
+		return Sections::relevel(new Document(new Fragment(...$body), $windows));
 	}
 
 	/**
@@ -271,6 +271,11 @@ final class Build {
 
 	public static function h2(null|string|int|float|Stringable|InlineContent ...$content): InlineBlockBuilder {
 		return (new InlineBlockBuilder(static fn (Node ...$children): Node => new Heading(2, ...$children)))->add(...$content);
+	}
+
+	/** The title of a section in a section, or a heading in one; deeper levels clamp to it */
+	public static function h3(null|string|int|float|Stringable|InlineContent ...$content): InlineBlockBuilder {
+		return (new InlineBlockBuilder(static fn (Node ...$children): Node => new Heading(3, ...$children)))->add(...$content);
 	}
 
 	public static function hr(): HorizontalRule {
@@ -522,6 +527,11 @@ final class Build {
 	/** The colour of section titles */
 	public static function header2(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
 		return self::style(StyleName::Header2, ...$content);
+	}
+
+	/** The colour of the title of a section in a section; without a theme colour it is like strong() */
+	public static function header3(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {
+		return self::style(StyleName::Header3, ...$content);
 	}
 
 	public static function on(null|string|int|float|Stringable|InlineContent ...$content): ElementBuilder {

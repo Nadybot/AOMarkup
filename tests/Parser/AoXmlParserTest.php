@@ -303,14 +303,121 @@ final class AoXmlParserTest extends TestCase {
 				    Text "outer"
 				  Section
 				    .title
-				    Heading level=2
+				    Heading level=3
 				      Text "B"
 				    Paragraph
 				      Text "inner"
 				TREE,
-			'<section><h2>A</h2>outer<section><h2>B</h2>inner</section></section>'
+			'<section><h2>A</h2>outer<section><h3>B</h3>inner</section></section>'
 		);
 		$this->assertNoWarnings();
+	}
+
+	public function testSectionWithoutItsOwnIndent(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "A"
+				  .indent false
+				  Section
+				    .title
+				    Heading level=3
+				      Text "B"
+				    Paragraph
+				      Text "x"
+				TREE,
+			'<section title="A" indent="false"><section title="B">x</section></section>'
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testSectionIndentWithoutValueIsTrue(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "A"
+				  Paragraph
+				    Text "x"
+				TREE,
+			'<section title="A" indent>x</section>'
+		);
+		$this->assertNoWarnings();
+	}
+
+	public function testSectionIndentWithAnInvalidValueWarns(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "A"
+				  Paragraph
+				    Text "x"
+				TREE,
+			'<section title="A" indent="maybe">x</section>'
+		);
+		$this->assertWarning('Attribute "indent" of <section> must be true or false, not "maybe"');
+	}
+
+	public function testSectionInSectionInSectionClampsItsTitle(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "A"
+				  Section
+				    .title
+				    Heading level=3
+				      Text "B"
+				    Section
+				      .title
+				      Heading level=3
+				        Text "C"
+				      Paragraph
+				        Text "deep"
+				TREE,
+			'<section title="A"><section title="B"><section title="C">deep</section></section></section>'
+		);
+		$this->assertWarning('<section>s nest at most 2 levels deep, this title shown as <h3>');
+	}
+
+	public function testNestedSectionWithLeadingH2Warns(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Section
+				  .title
+				  Heading level=2
+				    Text "A"
+				  Section
+				    .title
+				    Heading level=3
+				    Heading level=2
+				      Text "B"
+				    Paragraph
+				      Text "x"
+				TREE,
+			'<section title="A"><section><h2>B</h2>x</section></section>'
+		);
+		$this->assertWarning('<section> needs a title: the attribute "title" or an <h3> as its first child');
+	}
+
+	public function testDeeperHeadingsClampToH3(): void {
+		$this->assertTree(
+			<<<'TREE'
+				Heading level=3
+				  Text "four"
+				Heading level=3
+				  Text "five"
+				TREE,
+			'<h4>four</h4><h5>five</h5>'
+		);
+		$this->assertWarning('A heading must not be deeper than <h3>, <h4> shown as <h3>');
+		$this->assertWarning('A heading must not be deeper than <h3>, <h5> shown as <h3>');
 	}
 
 	public function testStrayClosingTagIsIgnored(): void {

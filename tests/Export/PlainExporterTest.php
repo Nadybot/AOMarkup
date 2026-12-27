@@ -26,6 +26,10 @@ final class PlainExporterTest extends TestCase {
 			"<popup window=\"w\">pop</popup><window id=\"w\" literal=\"true\"><pre>\n<color value=\"#FFFF00\">T</color>\n\n  x</pre></window>",
 			"T\n\n  x\n",
 		];
+		yield 'a section without its own indent: the section in it still has its one' => [
+			'<section title="A" indent="false"><section title="B">x<br>y</section></section>',
+			"A\nB\n    x\n    y\n",
+		];
 		yield 'layout table with multi-line cell' => [
 			'<table><tr><td>a</td><td>bb<br>c</td><td>d</td></tr><tr><td>long cell</td><td align="right">x</td><td>y</td></tr></table>',
 			"a          bb  d\n           c\nlong cell   x  y\n",

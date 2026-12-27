@@ -9,6 +9,8 @@ final class BbmlStyler implements GameStyler {
 	public function style(StyleName $style, string $inner, ?string $color=null): string {
 		$tag = match ($style) {
 			StyleName::Strong, StyleName::Code, StyleName::Syntax, StyleName::Kbd => 'highlight',
+			// BBML has no tag for the deepest heading level; it looks like Strong
+			StyleName::Header3 => 'highlight',
 			StyleName::Match => 'red',
 			StyleName::Selected => 'yellow',
 			default => $style->value,

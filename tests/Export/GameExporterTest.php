@@ -143,9 +143,25 @@ final class GameExporterTest extends TestCase {
 	}
 
 	public function testBbmlIndentsWithTabs(): void {
+		// A section in a section has no header2-tagged title: BBML has no level-3 style, it gets highlight
 		$this->assertSame(
-			"<header2>A<end>\n<tab><header2>B<end>\n<tab><tab>x\n<tab><tab>y",
+			"<header2>A<end>\n<tab><highlight>B<end>\n<tab><tab>x\n<tab><tab>y",
 			self::export(new BbmlExporter(), '<section title="A"><section title="B">x<br>y</section></section>')
+		);
+	}
+
+	public function testSectionWithoutItsOwnIndent(): void {
+		// indent="false" leaves out only this section's own level: the content of the section
+		// in it still gets the one level of it
+		$this->assertSame(
+			'<font color=#FCA712>A</font>'
+			. "\n<font color=#FFFFFF>B</font>"
+			. "\n    x\n    y",
+			self::export(new AomlExporter(), '<section title="A" indent="false"><section title="B">x<br>y</section></section>')
+		);
+		$this->assertSame(
+			"<header2>A<end>\n<highlight>B<end>\n<tab>x\n<tab>y",
+			self::export(new BbmlExporter(), '<section title="A" indent="false"><section title="B">x<br>y</section></section>')
 		);
 	}
 

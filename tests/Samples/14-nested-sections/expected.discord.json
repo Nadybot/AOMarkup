@@ -1,0 +1,20 @@
+[
+    {
+        "content": "",
+        "embeds": [
+            {
+                "title": "Raids (2)",
+                "fields": [
+                    {
+                        "name": "APF raid",
+                        "value": "Time: **2026-12-26 20:30**\nMeeting: **Old Athens**\nLevel: **150** +\n\n#### Sign-ups\n- Foobar\n- Bazman\n\n#### Loot rules `show`\n- Loot rights to the winner\n- The rest is rolled"
+                    },
+                    {
+                        "name": "Tower raid",
+                        "value": "Time: **2026-12-27 19:00**\nMeeting: **Newland City**\n\n#### Sign-ups\n- Nadyita"
+                    }
+                ]
+            }
+        ]
+    }
+]

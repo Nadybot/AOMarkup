@@ -143,13 +143,15 @@ final class AoXmlSerializer extends BaseExporter {
 			. "{$indent}</{$name}>";
 	}
 
-	/** <section>: the title is the attribute if it is only text, otherwise its leading `<h2>` */
+	/** <section>: the title is the attribute if it is only text, otherwise its leading heading */
 	private function section(Section $node, int $depth): string {
 		$title = $node->title->children;
+		// indent=false is the only value that differs from the default, so it is the only one serialized
+		$attributes = ['indent' => $node->isIndented() ? null : 'false'];
 		if (count($title) === 1 && $title[0] instanceof Text) {
-			return $this->container('section', ['title' => $title[0]->text], $node->children, $depth);
+			return $this->container('section', ['title' => $title[0]->text, ...$attributes], $node->children, $depth);
 		}
-		return $this->container('section', [], [$node->title, ...$node->children], $depth);
+		return $this->container('section', $attributes, [$node->title, ...$node->children], $depth);
 	}
 
 	/**

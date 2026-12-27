@@ -268,7 +268,7 @@ final class DiscordRenderer {
 	private function block(Node $node): string {
 		return match (true) {
 			$node instanceof Paragraph => $this->lines(Blocks::withoutImageLines($node->children), false),
-			$node instanceof Section => $this->heading(2, $this->inline($node->title->children)) . "\n" . $this->blocks($node->children),
+			$node instanceof Section => $this->heading($node->title->level, $this->inline($node->title->children)) . "\n" . $this->blocks($node->children),
 			$node instanceof Heading => $this->heading($node->level, $this->inline($node->children)),
 			$node instanceof Indent, $node instanceof Quote => self::quote($this->blocks($node->children)),
 			$node instanceof Preformatted => $this->lines(Blocks::withoutImageLines($node->children), true),
@@ -283,7 +283,7 @@ final class DiscordRenderer {
 	}
 
 	/**
-	 * A heading line: h1 is ##, h2 is ###, because the embed title is the top level
+	 * A heading line: h1 is ##, h2 is ###, h3 is ####, because the embed title is the top level
 	 *
 	 * Discord shows # headings only at the start of a line. With $headings off, a bold line.
 	 */
@@ -294,7 +294,7 @@ final class DiscordRenderer {
 		if (!$this->headings) {
 			return "**{$markdown}**";
 		}
-		return str_repeat('#', min($level, 2) + 1) . ' ' . $markdown;
+		return str_repeat('#', min($level, 3) + 1) . ' ' . $markdown;
 	}
 
 	/**

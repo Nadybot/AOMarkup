@@ -120,13 +120,14 @@ final class HtmlRenderer {
 			$node instanceof Paragraph => $this->paragraph($node),
 			$node instanceof Section => implode("\n", [
 				'<section class="aom-section">',
-				'<h2>' . $this->inline($node->title->children) . '</h2>',
+				// The title of a section in a section is an <h3> (the window title is <h1>)
+				'<h' . $node->title->level . '>' . $this->inline($node->title->children) . '</h' . $node->title->level . '>',
 				...$this->blocks($node->children),
 				'</section>',
 			]),
-			$node instanceof Heading => ($node->level === 1 ? '<h3>' : '<h4>')
+			$node instanceof Heading => ($node->level === 1 ? '<h3>' : '<h' . ($node->level + 2) . '>')
 				. $this->inline($node->children)
-				. ($node->level === 1 ? '</h3>' : '</h4>'),
+				. ($node->level === 1 ? '</h3>' : '</h' . ($node->level + 2) . '>'),
 			$node instanceof Indent => '<div class="aom-indent">' . $this->content($node->children) . '</div>',
 			$node instanceof Quote => '<blockquote class="aom-quote">' . $this->content($node->children) . '</blockquote>',
 			$node instanceof Center => '<div class="aom-center">' . $this->content($node->children) . '</div>',

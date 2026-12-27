@@ -1,0 +1,39 @@
+<popup window="window1">Raids (2)</popup>
+
+<window id="window1" title="Raids (2)">
+	<h2>APF raid</h2>
+
+	<indent>
+		Time: <strong>2026-12-26 20:30</strong>
+		Meeting: <strong>Old Athens</strong>
+		Level: <strong>150+</strong>
+
+		<h2>Sign-ups</h2>
+
+		<indent>
+			- Foobar
+			- Bazman
+		</indent>
+
+		<h2>Loot rules</h2>
+
+		<indent>
+			<client command="/tell Nadybot !loot rules apf">show</client>
+			- Loot rights to the winner
+			- The rest is rolled
+		</indent>
+	</indent>
+
+	<h2>Tower raid</h2>
+
+	<indent>
+		Time: <strong>2026-12-27 19:00</strong>
+		Meeting: <strong>Newland City</strong>
+
+		<h2>Sign-ups</h2>
+
+		<indent>
+			- Nadyita
+		</indent>
+	</indent>
+</window>

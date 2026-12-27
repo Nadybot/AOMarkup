@@ -17,6 +17,7 @@ Every directory is one real Nadybot command output:
 | `11-number` | `!implant` (the grades of one cluster) | `<number>`: numbers in the note of a field value, each padded to its own `width`, so the QL ranges line up without a shared table. `legacy.bbml` shows the same popup aligned the old way, with the black zeros of `Text::alignNumber()` |
 | `12-plain-values` | `npreq shiny 300` | plain field values (`<dd emphasised="false">`): the old BBML wraps the whole mixed value in `<highlight>`, the new input keeps only the `<strong>`s around the numbers, with their `<number>` widths |
 | `13-implant-slots` | implant slots of Duck Explosives | `<dl flow="horizontal">`: field pairs next to each other (`Shiny: Thigh [add]    Bright: …`); Discord keeps the vertical layout, the BBML import is one `<pre>` line |
+| `14-nested-sections` | `!raids` | a section in a section: the inner title is an `<h3>` in the Strong colour (`header3` has no colour in the default theme), its content is indented by two levels; one inner title is a leading `<h3>` with a `<cmd>` in it. The legacy BBML has no levels and no nested sections: it imports as `<header2>` lines in an `<indent>`, not as sections |
 
 ## Files
 
@@ -90,8 +91,9 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
 - A field with several values shows the first next to the key and the others below it, in the
   value column.
 - `<footer>`: at the end of the window, after an empty line, unstyled.
-- Sections: title in `header2`, content indented by one level (4 spaces) where indentation is
-  done with spaces.
+- Sections: the title in the colour of its level (`header2` at the top, the Strong colour for a
+  section in a section, since the default theme has no `header3` colour), content indented by one
+  level (4 spaces) per nesting — a section in a section is indented by two.
 - Blocks are separated by an empty line, except an `<indent>` directly after a paragraph: it
   continues the paragraph and follows it on the next line (`If you are lazy, just use` in 05).
 - Blocks inside a list item or a table cell are not separated by empty lines.

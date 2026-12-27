@@ -93,12 +93,6 @@ final class Tree {
 		return new Document($body, $windows);
 	}
 
-	/** @param list<Node> $stack */
-	private static function walk(Closure $map, Node $node, array $stack): Node {
-		$result = $map($node, $stack);
-		return self::mapChildren($result, static fn (Node $child): Node => self::walk($map, $child, [...$stack, $result]));
-	}
-
 	/**
 	 * A copy of $node whose content children are replaced by $map($child)
 	 *
@@ -136,6 +130,12 @@ final class Tree {
 	 */
 	public static function mapContent(Node $node, Closure $map): Node {
 		return self::children($node, $map);
+	}
+
+	/** @param list<Node> $stack */
+	private static function walk(Closure $map, Node $node, array $stack): Node {
+		$result = $map($node, $stack);
+		return self::mapChildren($result, static fn (Node $child): Node => self::walk($map, $child, [...$stack, $result]));
 	}
 
 	/** @param Closure(list<Node>,Node):list<Node> $lists */
@@ -283,15 +283,15 @@ final class Tree {
 		return new Field($name, ...$values ?? $field->values);
 	}
 
-	/** The title content is mapped like a field's name: it is content, not structure. Its owner is the heading, so tint keeps it in header2 like every heading's line */
+	/** The title content is mapped like a field's name: it is content, not structure. Its owner is the heading, so tint keeps it in the colour of its level like every heading's line */
 	private static function section(Section $section, Closure $lists): Section {
 		$title = $lists($section->title->children, $section->title);
 		$content = $lists($section->children, $section);
 		if ($title === $section->title->children && $content === $section->children) {
 			return $section;
 		}
-		$heading = $title === $section->title->children ? $section->title : new Heading(2, ...$title);
-		return new Section($heading, ...$content);
+		$heading = $title === $section->title->children ? $section->title : new Heading($section->title->level, ...$title);
+		return (new Section($heading, ...$content))->withIndent($section->isIndented());
 	}
 
 	/**

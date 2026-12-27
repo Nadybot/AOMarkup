@@ -41,7 +41,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 
 | Element | Attributes | Meaning |
 |---|---|---|
-| `<section>` | `title`? | A titled block. The title is its first child if that is an `<h2>`, see below; `title="T"` is the short form if the title is only text. Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
+| `<section>` | `title`?, `indent`? | A titled block. The title is a heading of the section's nesting level: an `<h2>` at the top level, an `<h3>` in a section in a section (see below); `title="T"` is the short form if the title is only text. `indent="false"` leaves out the section's own indent level (see below). Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
 | `<dl>` | `dd-first`?, `flow`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). `flow="horizontal"` shows the key/value pairs next to each other (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
 | `<dd>` | `unit`?, `note`?, `emphasised`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`) or `emphasised="false"` makes it plain; `unit` follows it unemphasised, then the note (see below). A key may have several values: the first is next to the key, the others below it in the same column. |
@@ -53,7 +53,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<li>` | `icon`? | A list item. `icon` is an image reference (`rdb:12345`, `tdb:GFX_…`). |
 | `<indent>` | | Indent its content by one level. |
 | `<quote>` | | A set-off quote or sample (e.g. a preview of a window), not just layout: every target marks each line of it. Game (AOML/BBML): a bar `\|` and a space in front of every rendered line, empty lines included (just the bar); nested content keeps its indentation after the bar. The bar has the theme's `quoteColor()` in AOML (default grey `#C3C3C3`) and `<grey>` in BBML. Plain text: `\| `, ANSI the same in `quoteColor()`. Discord: `> ` in front of every line (Discord does not nest quotes, so a quote in a quote is one level there; elsewhere it gets two bars). HTML: `<blockquote class="aom-quote">`. The `Paginator` splits it between its lines like `<indent>`; every part keeps its bars. |
-| `<h1>`, `<h2>` | | Headings. |
+| `<h1>`, `<h2>`, `<h3>` | | Headings. An `<h3>` is the heading of a section title's deepest level or an explicit heading for it; deeper levels do not exist (a `<h4>`–`<h6>` warns and shows as `<h3>`). |
 | `<center>` | | Centered content. |
 | `<right>` | | Right-aligned content. |
 | `<pre>` | | Text whose whitespace is kept exactly, see [2.3](#23-preformatted-text). Inline content. |
@@ -63,10 +63,14 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<repeat>` | | Repeat this content at the top of every page of the current popup. |
 | `<footer>` | | A closing note of a window: credits ("History provided by …"), legends, sources. Only inside a `<window>`; always shown at the end of the window, wherever it is in the source. Several footers are joined in order. Inline content. |
 
-The title of a `<section>` is its **first child if that is an `<h2>`**; the `<h2>` is then not
-part of the content, it is the title. A title that is only text can (and canonically is) written
-as the attribute: `<section title="T">…` is equivalent to `<section><h2>T</h2>…`. A rich title
-shows the title line like everywhere else, links included:
+The title of a `<section>` is a heading of its nesting level, one above that of the section
+around it: at the top level it is an **`<h2>`**, in a section in a section an `<h3>`; that is
+the deepest title. The title is the section's first child *if that is a heading of exactly
+this level*; then the heading is not part of the content, it is the title. A title that is
+only text can (and canonically is) written as the attribute, which always has this level:
+`<section title="T">…` is equivalent to `<section><h2>T</h2>…` at the top level and to
+`<section><h3>T</h3>…` in a section in a section. A rich title shows the title line like
+everywhere else, links included:
 
 ```xml
 <section>
@@ -74,19 +78,35 @@ shows the title line like everywhere else, links included:
 	<dl>
 		<dt>Date</dt><dd>2026-12-20 20:30</dd>
 	</dl>
+	<section>
+		<h3>Sign-ups</h3>
+		- Foobar
+	</section>
 </section>
 ```
 
-- The `title` attribute is the *content* of the implicit `<h2>`, so `<section title="T">` needs
-  the plain text and nothing else.
-- A `<section>` with **both** a `title` attribute and a leading `<h2>` is a semantic error (they
-  cannot both be the title): warning, the attribute is the title, and the `<h2>` is a normal
-  heading inside.
-- An `<h2>` later in a section is a normal heading; only the leading one is the title. A leading
-  `<h1>` is never a title. Nested sections each absorb their own leading `<h2>`.
-- A section without a title (`title=""`, no `<h2>`) shows no title line, just its content.
+- The `title` attribute is the *content* of the implicit heading of the section's own level, so
+  `<section title="T">` needs the plain text and nothing else.
+- A `<section>` with **both** a `title` attribute and a leading heading of its level is a
+  semantic error (they cannot both be the title): warning, the attribute is the title, and the
+  heading is a normal heading inside.
+- A heading later in a section is a normal heading; only the leading one of the section's own
+  level is the title. A leading `<h1>` is never a title; so is a leading `<h2>` in a nested
+  section — it warns (no title), stays where it is and the section keeps an empty title.
+- `<section>`s nest at most 2 levels deep: a section in a section in a section is a semantic
+  error — warning, and its title is shown as the deepest one, an `<h3>`.
+- `<h4>`, `<h5>` and `<h6>` do not exist: warning, the heading shows as `<h3>`.
+- A section without a title (`title=""`, no heading of its level) shows no title line, just its
+  content.
+- `indent="false"`: the section does not indent its content on its own level; a section in it
+  still counts its own one. So an `indent="false"` section with a section in it indents the
+  content inside once, not twice. The flag says nothing about the levels around it.
 - Where the title line cannot show inline content (e.g. the field name of a Discord embed), the
   plain text of the title stands in for it; nothing extra is kept in the tree for that.
+- In the game, the title of the outer section is in the theme's `header2` colour and the one
+  of a nested section in `header3`: the theme's colour for it, or, from a theme without one,
+  the Strong colour (§3.1). BBML has no tag for it, so relays get `<highlight>`. Nested content
+  is indented as usual, additively: a section in a section is indented by two levels.
 
 ### 2.1 Table alignment
 The `align` of a `<th>` is the default alignment of the cells below it in the same
@@ -271,7 +291,7 @@ layout tool for new content; use `<table>`, `<dl>`, lists and `<indent>` there.
 | `<kbd>` | What the user typed, echoed back: a search term, a character or formula name, an unknown parameter (`No formula <kbd>{name}</kbd> found.`). The exporter decides how it looks, so never write quotes around it: `'…'` in the highlight colour in the game (AOML/BBML) and in ANSI, `'…'` in plain text, inline code in Discord (mentions and Markdown in it stay text; in a code block `'…'`), `<kbd class="aom-kbd">` in HTML. Quotes in the content stay as they are. The theme colour is its own style (`kbd`), the default theme uses the highlight colour; BBML has no tag for it and gets `<highlight>`. |
 | `<error>`, `<success>` | What a message is: an error message (or part of one), or the confirmation that something was changed (not the result of a query): `<error>No theme <kbd>{t}</kbd> found.</error>`. Every exporter shows just their content, with no colour and no prefix (HTML: `<span class="aom-error">`/`aom-success`); a bot styles them itself with a `Transformer` that replaces `Style(StyleName::Error/Success)` by its own content (e.g. `<red>✗ …</red>`). The theme gives them no colour (`null`). |
 | `<u>`, `<i>` | Underline, italic |
-| `<header>`, `<header2>` | Only the colour of the window title / of section titles (the theme's header colours). No structure: headings are `<h1>`, `<h2>` and `<section title>`, the window title is `<window title>`. In the game, `<h1>`/`<h2>` are a line in these colours; so `BbmlImporter` turns a line that is only `<header>…<end>`/`<header2>…<end>` back into `<h1>`/`<h2>`. The title of a `<section>` is structurally the same level-2 heading, attribute if plain text (§2 above), its leading `<h2>` if not. |
+| `<header>`, `<header2>`, `<header3>` | Only the colour of the window title / of section titles / of the title of a section in a section (the deepest heading level, §2; the theme's header colours, or, from a theme that gives `<header3>` none, the Strong colour). No structure: headings are `<h1>`, `<h2>`, `<h3>` and `<section title>`, the window title is `<window title>`. In the game, `<h1>`/`<h2>` are a line in these colours; so `BbmlImporter` turns a line that is only `<header>…<end>`/`<header2>…<end>` back into `<h1>`/`<h2>`. BBML has no tag for `<header3>`; the exporter writes `<highlight>` (the Strong look). The title of a `<section>` is structurally the same heading of its level, attribute if plain text (§2 above), its leading heading of that level if not. |
 
 ### 3.2 Raw colours
 `<black>`, `<white>`, `<yellow>`, `<blue>`, `<green>`, `<red>`, `<orange>`, `<grey>`,

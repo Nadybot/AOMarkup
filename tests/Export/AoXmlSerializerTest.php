@@ -54,9 +54,12 @@ final class AoXmlSerializerTest extends TestCase {
 		yield 'images' => ['<img src="rdb:123"/> <img src="tdb:GFX_X"/>'];
 		yield 'placeholders' => ['<myname/> <myguild/> <symbol/> <var name="x"/>'];
 		yield 'section' => ["<section title=\"A &quot;B&quot;\">\n\tx\n\n\t<section title=\"C\">y</section>\n</section>"];
+		yield 'section without its own indent' => [
+			"<section title=\"A\" indent=\"false\">\n\tx\n\n\t<section title=\"C\">y</section>\n</section>",
+		];
 		yield 'rich section titles' => [
 			"<section>\n\t<h2>Overview <cmd>time</cmd> [R]</h2>\n\n\tx"
-			. "\n\n\t<section title=\"plain\">y\n\n\t\t<section><h2><strong>Nested</strong></h2>z</section>\n\t</section>\n</section>",
+			. "\n\n\t<section><h3><strong>Nested</strong></h3>y</section>\n</section>",
 		];
 		yield 'field list' => ['<dl><dt>A</dt><dd unit="s">1</dd><dt><strong>B</strong></dt><dd>2</dd><dd>3</dd></dl>'];
 		yield 'table' => ['<table border><tr><th align="right">H</th><th>I</th></tr><tr><td colspan="2">x<br>y</td></tr></table>'];
