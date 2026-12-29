@@ -2,11 +2,39 @@
 
 namespace AO\Markup\Export;
 
-use AO\Markup\Node\{BlockNode, Color, Container, Fragment, Icon, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, Text};
+use AO\Markup\Node\{BlockNode, Color, Container, Fragment, Icon, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, StyleName, Text};
+use AO\Markup\Transform\Tree;
 use AO\Markup\Widget\WidgetNode;
 
 /** Block layout rules shared by the line based exporters */
 final class Blocks {
+	/**
+	 * $nodes with every run of inline content in italics, also inside blocks (a footer)
+	 *
+	 * @param list<Node> $nodes
+	 *
+	 * @return list<Node>
+	 */
+	public static function italic(array $nodes): array {
+		$result = [];
+		$run = [];
+		foreach ($nodes as $node) {
+			if (!$node instanceof BlockNode && !($node instanceof Fragment && self::hasBlock(self::flatten($node->children)))) {
+				$run []= $node;
+				continue;
+			}
+			if (count($run) > 0) {
+				$result []= new Style(StyleName::Italic, ...$run);
+				$run = [];
+			}
+			$result []= Tree::mapContent($node, static fn (array $children): array => self::italic($children));
+		}
+		if (count($run) > 0) {
+			$result []= new Style(StyleName::Italic, ...$run);
+		}
+		return $result;
+	}
+
 	/**
 	 * Unwrap fragments and pagination hints, and collect inline runs into paragraphs
 	 *

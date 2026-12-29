@@ -61,7 +61,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<pagebreak/>` | | A *possible* page break, never a forced one. See [2.2](#22-pagination). |
 | `<keep>` | | Never split this content across pages. |
 | `<repeat>` | | Repeat this content at the top of every page of the current popup. |
-| `<footer>` | | A closing note of a window: credits ("History provided by …"), legends, sources. Only inside a `<window>`; always shown at the end of the window, wherever it is in the source. Several footers are joined in order. Inline content. |
+| `<footer>` | | A closing note of a window: credits ("History provided by …"), legends, sources. Only inside a `<window>`; always shown at the end of the window, wherever it is in the source. Several footers are joined in order. Inline content. Shown in italics: `<i>…</i>` in AOML and BBML, italics in ANSI, `*…*` in Discord outside the embed footer (which shows no Markdown); plain text has none; HTML writes `<footer class="aom-footer">` and leaves the italics to the CSS. |
 
 The title of a `<section>` is a heading of its nesting level, one above that of the section
 around it: at the top level it is an **`<h2>`**, in a section in a section an `<h3>`; that is

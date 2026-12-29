@@ -146,7 +146,7 @@ final class GameRenderer {
 			$node instanceof Quote => $this->quote($this->blocks($node->children)),
 			$node instanceof Center => self::wrap('<center>', $this->blocks($node->children), '</center>'),
 			$node instanceof Right => self::wrap('<div align=right>', $this->blocks($node->children), '</div>'),
-			$node instanceof Footer => $this->blocks($node->children),
+			$node instanceof Footer => $this->blocks(Blocks::italic($node->children)),
 			$node instanceof HorizontalRule => [self::RULE],
 			$node instanceof ListBlock => $this->list($node),
 			$node instanceof FieldList => $this->fieldList($node),

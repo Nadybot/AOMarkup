@@ -3,9 +3,11 @@
 namespace AO\Markup\Tests\Export;
 
 use AO\Markup\Context\{ArrayPlaceholderProvider, RenderContext};
+use AO\Markup\{Document, Window};
 use AO\Markup\Export\{AomlExporter, AoXmlSerializer, BbmlExporter, Exporter};
 use AO\Markup\Import\BbmlImporter;
 use AO\Markup\Metric\MonospaceMetric;
+use AO\Markup\Node\{Footer, Fragment, Paragraph, PopupLink, Text};
 use AO\Markup\Parser\AoXmlParser;
 use AO\Markup\Widget\WidgetRegistry;
 use Beste\Psr\Log\TestLogger;
@@ -219,6 +221,17 @@ final class GameExporterTest extends TestCase {
 			"A:   <font color=#FFFFFF>1</font>\nBcd: <font color=#FFFFFF>2</font>",
 			self::export(new AomlExporter(metric: new MonospaceMetric()), '<dl><dt>A</dt><dd>1</dd><dt>Bcd</dt><dd>2</dd></dl>')
 		);
+	}
+
+	public function testFooterParagraphsAreItalic(): void {
+		// A footer built in code may hold paragraphs instead of inline content: every line of it
+		// is in italics, without wrapping a block in an inline style
+		$document = new Document(
+			new Fragment(new PopupLink('w', new Text('open'))),
+			['w' => new Window('w', 'T', false, new Paragraph(new Text('x')), new Footer(new Paragraph(new Text('a')), new Paragraph(new Text('b'))))],
+		);
+		$output = (new AomlExporter())->export($document, new RenderContext(new ArrayPlaceholderProvider([])));
+		$this->assertStringContainsString("x\n\n<i>a</i>\n\n<i>b</i>", $output);
 	}
 
 	private static function export(Exporter $exporter, string $input): string {

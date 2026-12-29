@@ -90,7 +90,7 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
   all numeric is right-aligned.
 - A field with several values shows the first next to the key and the others below it, in the
   value column.
-- `<footer>`: at the end of the window, after an empty line, unstyled.
+- `<footer>`: at the end of the window, after an empty line, in italics (`<i>…</i>`).
 - Sections: the title in the colour of its level (`header2` at the top, the Strong colour for a
   section in a section, since the default theme has no `header3` colour), content indented by one
   level (4 spaces) per nesting — a section in a section is indented by two.
@@ -166,7 +166,7 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
 - Windows: `<section class="aom-window" id="…">`, linked from the message.
 - `<slider>`: native renderer with `<meter>`.
 - Commands: `<a class="aom-cmd" data-cmd="…">`, so the web UI can send them.
-- `<footer>`: `<footer class="aom-footer">`.
+- `<footer>`: `<footer class="aom-footer">`; italics are up to the CSS (`font-style: italic`).
 - `<choice>`: native renderer, `<select class="aom-choice" data-cmd="…">` with one `<option>` per
   option; the web UI sends `data-cmd` + space + value.
 - The message is `<div class="aom-message">`, followed by every window. Containers whose content
