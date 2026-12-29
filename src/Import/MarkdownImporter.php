@@ -404,7 +404,7 @@ final class MarkdownImporter implements Importer {
 		foreach ($markdown->children() as $child) {
 			if ($child instanceof CmBlock\Heading && $child->getLevel() <= 2) {
 				if ($title !== null) {
-					$result []= new Section($title, ...$content);
+					$result []= new Section($title, true, ...$content);
 				}
 				$title = null;
 				$content = [];
@@ -420,7 +420,7 @@ final class MarkdownImporter implements Importer {
 			}
 		}
 		if ($title !== null) {
-			$result []= new Section($title, ...$content);
+			$result []= new Section($title, true, ...$content);
 		}
 		return $result;
 	}

@@ -442,11 +442,11 @@ final class Build {
 	}
 
 	/**
-	 * An inline number padded to $width character widths, so numbers in running text align
+	 * An inline number padded to $width digits, so numbers in running text align
 	 *
-	 * Numeric content pads with black zeros (padding on the left for Align::Right, the
-	 * default), anything else with spaces; content that already fills the width is kept
-	 * as it is. Without $width, the content is kept as it is, too.
+	 * The number pads with black zeros (on the left for Align::Right, the default); content
+	 * that already fills the width is kept as it is. Without $width, the content is kept as
+	 * it is, too; content that is not a number as well, with a warning.
 	 */
 	public static function number(
 		null|string|int|float|Stringable|InlineContent $content=null,

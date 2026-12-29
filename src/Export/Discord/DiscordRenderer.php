@@ -490,7 +490,7 @@ final class DiscordRenderer {
 					. (isset($value->unit) ? ' ' . Markdown::escape($value->unit) : '');
 				$notes []= $value->note === [] ? '' : ' ' . $this->inline([new Style(StyleName::Italic, ...$value->note)]);
 			}
-			if ($list->isDdFirst()) {
+			if ($list->ddFirst) {
 				// The note follows the term, which follows the first value
 				$lines []= ltrim((array_shift($values) ?? '') . ' ' . $this->inline($field->name) . (array_shift($notes) ?? ''));
 				foreach ($values as $i => $value) {

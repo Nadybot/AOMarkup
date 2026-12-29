@@ -76,21 +76,7 @@ final class Tree {
 	 * @param Closure(Node, list<Node>):Node $map
 	 */
 	public static function walkDocument(Document $document, Closure $map): Document {
-		$stack = [];
-		$visit = static fn (Node $node): Node => self::walk($map, $node, $stack);
-		$changed = false;
-		$windows = [];
-		foreach ($document->windows as $id => $window) {
-			$children = self::map($visit, $window->children);
-			$windows[$id] = $children === $window->children ? $window : new Window($window->id, $window->title, $window->literal, ...$children);
-			$changed = $changed || $windows[$id] !== $window;
-		}
-		$children = self::map($visit, $document->body->children);
-		if (!$changed && $children === $document->body->children) {
-			return $document;
-		}
-		$body = $children === $document->body->children ? $document->body : new Fragment(...$children);
-		return new Document($body, $windows);
+		return self::mapDocument($document, static fn (Node $node): Node => self::walk($map, $node, []));
 	}
 
 	/**
@@ -172,7 +158,7 @@ final class Tree {
 			$node instanceof Repeat => new Repeat(...$c),
 			$node instanceof Heading => new Heading($node->level, ...$c),
 			$node instanceof Window => new Window($node->id, $node->title, $node->literal, ...$c),
-			$node instanceof Style => new Style($node->style, $node->color, ...$c),
+			$node instanceof Style => (new Style($node->style, ...$c))->withColor($node->color()),
 			$node instanceof Color => new Color($node->hex, ...$c),
 			$node instanceof CharLink => new CharLink($node->name, ...$c),
 			$node instanceof ClientCommandLink => new ClientCommandLink($node->command, ...$c),
@@ -291,7 +277,7 @@ final class Tree {
 			return $section;
 		}
 		$heading = $title === $section->title->children ? $section->title : new Heading($section->title->level, ...$title);
-		return (new Section($heading, ...$content))->withIndent($section->isIndented());
+		return new Section($heading, $section->indented, ...$content);
 	}
 
 	/**

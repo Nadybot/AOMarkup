@@ -22,11 +22,11 @@ final class Sections {
 				return $node;
 			}
 			$depth = count(array_filter($stack, static fn (Node $n): bool => $n instanceof Section));
-			$level = min(3, 2 + $depth);
+			$level = min(Heading::MAX_LEVEL, 2 + $depth);
 			if ($level === $node->title->level) {
 				return $node;
 			}
-			return (new Section(new Heading($level, ...$node->title->children), ...$node->children))->withIndent($node->isIndented());
+			return new Section(new Heading($level, ...$node->title->children), $node->indented, ...$node->children);
 		});
 	}
 }

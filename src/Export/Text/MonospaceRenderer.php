@@ -15,7 +15,6 @@ use AO\Markup\Node\{
 	CommandLink,
 	Container,
 	Emoji,
-	Field,
 	FieldList,
 	FieldValue,
 	Footer,
@@ -58,9 +57,6 @@ use Closure;
 final class MonospaceRenderer {
 	private const INDENT = '    ';
 	private const RULE_LENGTH = 40;
-
-	/** Space between the pairs of a horizontal field list (<dl flow="horizontal">) */
-	private const FLOW_GAP = '    ';
 
 	public function __construct(
 		private RenderContext $context,
@@ -126,7 +122,7 @@ final class MonospaceRenderer {
 	private function window(Window $window): array {
 		$theme = $this->context->theme;
 		$lines = $window->literal ? $this->blocks($window->children) : [
-			$this->color($theme->colorOf(StyleName::Header), static fn (): string => $window->title),
+			$this->color(StyleName::Header->colorOf($theme), static fn (): string => $window->title),
 			'',
 			...$this->blocks($window->children),
 		];
@@ -166,7 +162,7 @@ final class MonospaceRenderer {
 			$node instanceof Section => [
 				...$this->title($node->title),
 				// indent="false": the content stays at the section's own level
-				...(!$node->isIndented() ? $this->blocks($node->children) : self::indent($this->blocks($node->children))),
+				...(!$node->indented ? $this->blocks($node->children) : self::indent($this->blocks($node->children))),
 			],
 			$node instanceof Heading => $this->paragraph([
 				new Style(StyleName::headerOf($node->level), ...$node->children),
@@ -252,10 +248,16 @@ final class MonospaceRenderer {
 
 	/** @return list<string> */
 	private function fieldList(FieldList $list): array {
-		if ($list->isHorizontal()) {
-			return $this->flowingList($list);
+		if ($list->horizontal) {
+			return Blocks::flowingFields(
+				$list,
+				$this->inline(...),
+				fn (FieldValue $value): string => $this->inline($value->emphasised ? [new Style(StyleName::Strong, ...$value->children)] : $value->children)
+					. (isset($value->unit) ? " {$value->unit}" : '')
+					. $this->note($value),
+			);
 		}
-		if ($list->isDdFirst()) {
+		if ($list->ddFirst) {
 			return $this->ddFirstList($list);
 		}
 		$labels = [];
@@ -333,66 +335,6 @@ final class MonospaceRenderer {
 			}
 		}
 		return $lines;
-	}
-
-	/**
-	 * The pairs of a horizontal list, next to each other, four spaces apart
-	 *
-	 * One pair per unit: key, colon, value, unit, note, without any padding. Further values of
-	 * a key are stacked on their own lines, and the line ends there; the next pair starts on a
-	 * new line. Nothing wraps: a too-wide flow runs over, like any too-long line.
-	 *
-	 * @return list<string>
-	 */
-	private function flowingList(FieldList $list): array {
-		$lines = [];
-		$flow = '';
-		foreach ($list->fields as $field) {
-			$pairLines = $list->isDdFirst() ? $this->flowingDdFirst($field) : $this->flowingPairs($field);
-			$flow = ($flow === '' ? $flow : $flow . self::FLOW_GAP) . $pairLines[0];
-			if (count($pairLines) > 1) {
-				$lines []= rtrim($flow);
-				array_push($lines, ...array_slice($pairLines, 1));
-				$flow = '';
-			}
-		}
-		return $flow === '' ? $lines : [...$lines, rtrim($flow)];
-	}
-
-	/** The pairs "key: value" of one field, the first value next to the key, others on their own lines
-	 *
-	 * @return list<string>
-	 */
-	private function flowingPairs(Field $field): array {
-		$name = $this->inline($field->name);
-		$lines = [];
-		foreach ($field->values as $j => $value) {
-			$text = $this->inline($value->emphasised ? [new Style(StyleName::Strong, ...$value->children)] : $value->children);
-			if (isset($value->unit)) {
-				$text .= " {$value->unit}";
-			}
-			$text .= $this->note($value);
-			foreach (explode("\n", $text) as $k => $fragment) {
-				$lines []= $j === 0 && $k === 0 ? $name . ': ' . $fragment : $fragment;
-			}
-		}
-		return count($lines) === 0 ? [$name . ':'] : $lines;
-	}
-
-	/** The pairs "value key" of one dd-first field, the key after the first value
-	 *
-	 * @return list<string>
-	 */
-	private function flowingDdFirst(Field $field): array {
-		$term = $this->inline($field->name);
-		$lines = [];
-		foreach ($field->values as $j => $value) {
-			$line = $this->inline($value->emphasised ? [new Style(StyleName::Strong, ...$value->children)] : $value->children)
-				. (isset($value->unit) ? " {$value->unit}" : '')
-				. $this->note($value);
-			$lines []= rtrim($j === 0 ? $line . ' ' . $term : $line);
-		}
-		return count($lines) === 0 ? [$term] : $lines;
 	}
 
 	/** The note of a value, after a space, in italics; never emphasised like the value */
@@ -569,7 +511,7 @@ final class MonospaceRenderer {
 	private function style(Style $node): string {
 		$theme = $this->context->theme;
 		$inner = fn (): string => $this->inline($node->children);
-		$color = static fn (): ?string => $node->color ?? $node->style->colorOf($theme);
+		$color = static fn (): ?string => $node->color() ?? $node->style->colorOf($theme);
 		return match ($node->style) {
 			StyleName::Underline => $this->styler->underline($inner),
 			// Black text is invisible; what it occupies stays as spaces

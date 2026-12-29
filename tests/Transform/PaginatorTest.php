@@ -32,6 +32,11 @@ final class PaginatorTest extends TestCase {
 			'<section title="A">a1<br>a2<br>a3<br>a4<br>a5<br>a6<br>a7</section></window>',
 			["T 1/2\n\nA\n    a1\n    a2\n    a3\n    a4\n", "T 2/2\n\n    a5\n    a6\n    a7\n"],
 		];
+		yield 'a split section without its own indent level continues without one' => [
+			24,
+			'<section title="A" indent="false">a1<br>a2<br>a3<br>a4<br>a5<br>a6<br>a7</section></window>',
+			["T 1/2\n\nA\na1\na2\na3\na4\na5\n", "T 2/2\n\na6\na7\n"],
+		];
 		yield 'a split section with a rich title continues without it' => [
 			44,
 			'<section><h2>Bans <cmd label="R">refresh</cmd></h2>a1<br>a2<br>a3<br>a4<br>a5<br>a6<br>a7</section></window>',

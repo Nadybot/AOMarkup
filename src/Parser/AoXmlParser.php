@@ -70,9 +70,6 @@ final class AoXmlParser implements Importer {
 	/** Elements that never have content; they may be written without the slash */
 	private const VOID = ['br', 'hr', 'pagebreak', 'myname', 'myguild', 'symbol', 'var', 'img', 'icon'];
 
-	/** The deepest heading: a `<section>` nests at most 2 levels deep */
-	private const MAX_HEADER_LEVEL = 3;
-
 	/** Elements that start on their own line */
 	private const BLOCK = [
 		'section', 'dl', 'dt', 'dd', 'table', 'tr', 'th', 'td', 'ul', 'ol', 'li', 'indent', 'quote',
@@ -315,11 +312,11 @@ final class AoXmlParser implements Importer {
 	 */
 	private function sectionElement(RawElement $element): array {
 		// indent="false" opts the section out of its own indent level; an absent indent is true
-		$indent = $this->boolDefaultTrue($element, 'indent');
+		$indent = $this->bool($element, 'indent', default: true);
 		$level = 2 + $this->sectionDepth;
-		if ($level > self::MAX_HEADER_LEVEL) {
+		if ($level > Heading::MAX_LEVEL) {
 			$this->warn($element->line, '<section>s nest at most 2 levels deep, this title shown as <h3>');
-			$level = self::MAX_HEADER_LEVEL;
+			$level = Heading::MAX_LEVEL;
 		}
 		$title = null;
 		if ($element->has('title')) {
@@ -341,8 +338,7 @@ final class AoXmlParser implements Importer {
 			$this->warn($element->line, "<section> needs a title: the attribute \"title\" or an <h{$level}> as its first child");
 			$title = new Heading($level);
 		}
-		$section = new Section($title, ...$children);
-		return $indent ? [$section] : [$section->withIndent(false)];
+		return [new Section($title, $indent, ...$children)];
 	}
 
 	/**
@@ -491,8 +487,7 @@ final class AoXmlParser implements Importer {
 			}
 			$fields []= new Field($name, ...$values[$i]);
 		}
-		$list = $ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
-		return $horizontal ? $list->withFlow() : $list;
+		return new FieldList($ddFirst, $horizontal, ...$fields);
 	}
 
 	/**
@@ -504,7 +499,7 @@ final class AoXmlParser implements Importer {
 	private function fieldValue(RawElement $element): FieldValue {
 		$unit = $this->optionalString($element, 'unit');
 		$attribute = $this->optionalString($element, 'note');
-		$emphasised = $this->boolDefaultTrue($element, 'emphasised');
+		$emphasised = $this->bool($element, 'emphasised', default: true);
 		$value = [];
 		$notes = [];
 		$late = false;
@@ -1250,24 +1245,20 @@ final class AoXmlParser implements Importer {
 		return (int)$value;
 	}
 
-	private function bool(RawElement $element, string $attribute): bool {
+	/** A boolean attribute; $default where it is left out, true where it is given without a value */
+	private function bool(RawElement $element, string $attribute, bool $default=false): bool {
 		$value = $element->get($attribute);
-		if (is_bool($value) || $value === null) {
-			return $value === true;
+		if ($value === null) {
+			return $default;
+		}
+		if (is_bool($value)) {
+			return $value;
 		}
 		return match ($value) {
 			'false' => false,
 			'true' => true,
 			default => $this->invalidBool($element, $attribute, $value),
 		};
-	}
-
-	/** Like bool(), for an attribute that means true where it is left out */
-	private function boolDefaultTrue(RawElement $element, string $attribute): bool {
-		if (!$element->has($attribute)) {
-			return true;
-		}
-		return $this->bool($element, $attribute);
 	}
 
 	private function invalidBool(RawElement $element, string $attribute, string $value): bool {

@@ -101,8 +101,9 @@ Raw escape codes are unreadable in diffs, so `expected.ansi` uses a notation tha
   the `RenderContext`'s `TimeFormatter`, e.g. `2026-11-26 17:02`, `2026-11-26`, `17:02`,
   `6 days 3 hrs`) in AOML, BBML, ANSI and plain text, and wherever a target has no native form
   for them (see HTML and Discord).
-- `<number>`: an inline number padded to at least its `width` character widths (numbers with
-  black zeros like cells, the rest with spaces), wherever its target has the metric for it. In
+- `<number>`: an inline number padded to at least its `width` digits (with black zeros like
+  cells; content that is not a number is not padded, with a warning), wherever its target has
+  the metric for it. In
   HTML it is a native renderer (`min-width` box in ch); a proportional font cannot pad, so
   Discord keeps just the content.
 

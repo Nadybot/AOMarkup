@@ -78,7 +78,7 @@ final class KbdTest extends TestCase {
 	/** A kbd whose colour a transformer set per instance, not through the theme */
 	private static function lightRed(): Document {
 		return B::document(
-			B::p(B::text('Unknown command '), new Style(StyleName::Kbd, '#FF8080', new Text('test')))
+			B::p(B::text('Unknown command '), (new Style(StyleName::Kbd, new Text('test')))->withColor('#FF8080'))
 		);
 	}
 

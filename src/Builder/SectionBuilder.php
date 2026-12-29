@@ -28,7 +28,6 @@ final class SectionBuilder extends BlockBuilder {
 	}
 
 	public function node(BuildContext $context): Node {
-		return (new Section(new Heading(2, ...ContentConverter::inline([$this->title], $context)), ...$this->blocks($context)))
-			->withIndent($this->indent);
+		return new Section(new Heading(2, ...ContentConverter::inline([$this->title], $context)), $this->indent, ...$this->blocks($context));
 	}
 }

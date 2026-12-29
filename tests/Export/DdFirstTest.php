@@ -81,8 +81,8 @@ final class DdFirstTest extends TestCase {
 
 	public function testBuilder(): void {
 		$list = B::dl()->ddFirst()->addField(B::skill(101, '1h Blunt'), '1.63')->addField('1h Edged', '12.50')->build();
-		$this->assertTrue($list->isDdFirst());
-		$this->assertFalse(B::dl()->addField('a', '1')->build()->isDdFirst());
+		$this->assertTrue($list->ddFirst);
+		$this->assertFalse(B::dl()->addField('a', '1')->build()->ddFirst);
 		$this->assertSame(
 			" 1.63 1h Blunt\n12.50 1h Edged\n",
 			(new PlainExporter())->export(B::document($list), self::context())
@@ -97,7 +97,7 @@ final class DdFirstTest extends TestCase {
 		foreach ($pages as $page) {
 			$list = $page->windows['w']->children[0] ?? null;
 			$this->assertInstanceOf(FieldList::class, $list);
-			$this->assertTrue($list->isDdFirst());
+			$this->assertTrue($list->ddFirst);
 		}
 		$aoml = (new AomlExporter())->export($pages[0], self::context());
 		$this->assertStringContainsString('<font color=#000000>0</font><font color=#FFFFFF>1.5</font> Skill 1', $aoml, 'aligned on the whole list');

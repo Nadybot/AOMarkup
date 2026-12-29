@@ -157,6 +157,7 @@ final class AoXmlSerializerTest extends TestCase {
 		);
 		$h = new Document(new Fragment(new Section(
 			new Heading(2, new Text('S'), new LineBreak(), new Text('B')),
+			true,
 			new Paragraph(new Text('x')),
 		)));
 		$this->assertSame("<section>\n\t<h2>\n\t\tS\n\t\tB\n\t</h2>\n\n\tx\n</section>\n", self::serialize($h));

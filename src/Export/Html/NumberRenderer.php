@@ -26,11 +26,11 @@ final class NumberRenderer implements NativeRenderer {
 			return '';
 		}
 		$inner = $content->inline(...$node->children);
-		if ($number->width === null || $number->width < 1) {
+		if (!$number->pads($context->logger, ...$node->children)) {
 			return $inner;
 		}
 		$align = $number->align->value;
-		return "<span class=\"aom-number\" style=\"min-width:" . Html::number($number->width)
+		return '<span class="aom-number" style="min-width:' . Html::number($number->width)
 			. "ch;text-align:{$align}\">{$inner}</span>";
 	}
 }

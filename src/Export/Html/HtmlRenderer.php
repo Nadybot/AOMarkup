@@ -125,9 +125,8 @@ final class HtmlRenderer {
 				...$this->blocks($node->children),
 				'</section>',
 			]),
-			$node instanceof Heading => ($node->level === 1 ? '<h3>' : '<h' . ($node->level + 2) . '>')
-				. $this->inline($node->children)
-				. ($node->level === 1 ? '</h3>' : '</h' . ($node->level + 2) . '>'),
+			// Below the window title (<h1>) and the section titles (<h2>, <h3>)
+			$node instanceof Heading => '<h' . ($node->level + 2) . '>' . $this->inline($node->children) . '</h' . ($node->level + 2) . '>',
 			$node instanceof Indent => '<div class="aom-indent">' . $this->content($node->children) . '</div>',
 			$node instanceof Quote => '<blockquote class="aom-quote">' . $this->content($node->children) . '</blockquote>',
 			$node instanceof Center => '<div class="aom-center">' . $this->content($node->children) . '</div>',
@@ -183,13 +182,13 @@ final class HtmlRenderer {
 
 	private function fieldList(FieldList $list): string {
 		// A horizontal list has no column layout, so its values are never numeric-aligned
-		$numeric = count($list->fields) > 0 && !$list->isHorizontal();
+		$numeric = count($list->fields) > 0 && !$list->horizontal;
 		foreach ($list->fields as $field) {
 			foreach ($field->values as $value) {
 				$numeric = $numeric && TextContent::isNumeric(...$value->children);
 			}
 		}
-		$lines = ['<dl class="aom-fields' . ($numeric ? ' aom-numeric' : '') . ($list->isDdFirst() ? ' aom-dd-first' : '') . ($list->isHorizontal() ? ' aom-flow' : '') . '">'];
+		$lines = ['<dl class="aom-fields' . ($numeric ? ' aom-numeric' : '') . ($list->ddFirst ? ' aom-dd-first' : '') . ($list->horizontal ? ' aom-flow' : '') . '">'];
 		foreach ($list->fields as $field) {
 			$line = '<dt>' . $this->inline($field->name) . '</dt>';
 			foreach ($field->values as $value) {

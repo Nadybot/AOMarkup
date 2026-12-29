@@ -105,13 +105,13 @@ final class FlowFieldsTest extends TestCase {
 
 	public function testBuilderCarriesTheFlagAndThePaginatorKeepsIt(): void {
 		$list = B::dl()->horizontal()->addField('a', '1')->build();
-		$this->assertTrue($list->isHorizontal());
-		$this->assertFalse(B::dl()->addField('a', '1')->build()->isHorizontal());
-		$this->assertTrue($list->withFields(B::dt('b')->add(B::dd('2'))->field(new \AO\Markup\Builder\BuildContext()))->isHorizontal());
+		$this->assertTrue($list->horizontal);
+		$this->assertFalse(B::dl()->addField('a', '1')->build()->horizontal);
+		$this->assertTrue($list->withFields(B::dt('b')->add(B::dd('2'))->field(new \AO\Markup\Builder\BuildContext()))->horizontal);
 
 		$ddFirst = B::dl()->ddFirst()->horizontal()->addField(B::skill(101, '1h Blunt'), '1.63')->build();
-		$this->assertTrue($ddFirst->isDdFirst());
-		$this->assertTrue($ddFirst->isHorizontal());
+		$this->assertTrue($ddFirst->ddFirst);
+		$this->assertTrue($ddFirst->horizontal);
 
 		$fields = implode('', array_map(static fn (int $i): string => "<dt>Skill {$i}</dt><dd>{$i}</dd>", range(1, 60)));
 		$document = self::parse("<popup window=\"w\">T</popup><window id=\"w\" title=\"T\"><dl flow=\"horizontal\">{$fields}</dl></window>");
@@ -120,7 +120,7 @@ final class FlowFieldsTest extends TestCase {
 		foreach ($pages as $page) {
 			$list = $page->windows['w']->children[0] ?? null;
 			$this->assertInstanceOf(FieldList::class, $list);
-			$this->assertTrue($list->isHorizontal(), 'a split keeps flow="horizontal"');
+			$this->assertTrue($list->horizontal, 'a split keeps flow="horizontal"');
 		}
 	}
 

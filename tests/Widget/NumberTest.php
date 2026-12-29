@@ -59,12 +59,23 @@ final class NumberTest extends TestCase {
 		$this->assertSame('190', self::shape($number->fallback(self::ctx(new AoFontMetric()), new Text('190'))));
 	}
 
-	public function testOtherContentPadsWithSpaces(): void {
+	public function testOtherContentIsKeptWithAWarning(): void {
 		$number = new Number(width: 12);
-		// 12 space widths are 60 px, "98-103" is 46 px: 14 px are 2.8 spaces, rounded up to 3
-		$this->assertSame('   98-103', self::shape($number->fallback(self::ctx(new AoFontMetric()), new Text('98-103'))));
-		// In terminal cells the padding is exact
-		$this->assertSame('      98-103', self::shape($number->fallback(self::ctx(new MonospaceMetric()), new Text('98-103'))));
+		foreach ([new AoFontMetric(), new MonospaceMetric()] as $metric) {
+			$logger = TestLogger::create();
+			$ctx = new ExpansionContext(new RenderContext(new ArrayPlaceholderProvider([]), logger: $logger), $metric);
+			$this->assertSame('98-103', self::shape($number->fallback($ctx, new Text('98-103'))));
+			$this->assertSame(
+				['<number>: "98-103" is not a number, shown without padding'],
+				array_map(static fn ($r): string => (string)$r->message, $logger->records->all())
+			);
+		}
+		$logger = TestLogger::create();
+		$this->assertSame(
+			'<div class="aom-message">98-103</div>',
+			(new HtmlExporter())->export(self::document('<number width="12">98-103</number>'), new RenderContext(new ArrayPlaceholderProvider([]), logger: $logger))
+		);
+		$this->assertCount(1, $logger->records->all());
 	}
 
 	public function testLeftPadsOnTheRight(): void {
@@ -79,6 +90,13 @@ final class NumberTest extends TestCase {
 		// 8 px of gap, 4 px per side: one space each, none of them wide enough for a whole digit
 		$this->assertSame(' 98 ', self::shape($center->fallback(self::ctx(new AoFontMetric()), new Text('98'))));
 		$this->assertSame('98 ', self::shape($center->fallback(self::ctx(new MonospaceMetric()), new Text('98'))));
+	}
+
+	public function testSpacesAreRoundedToTheNearestOne(): void {
+		$center = new Number(width: 6, align: Align::Center);
+		// 32 px of gap, 16 px per side: two black zeros on the left; on the right, 16 px are
+		// 3.2 spaces, so 3 (15 px) instead of 4 (20 px), like the padding of table cells
+		$this->assertSame('[black: 00]98   ', self::shape($center->fallback(self::ctx(new AoFontMetric()), new Text('98'))));
 	}
 
 	public function testWithoutWidthTheContentIsKept(): void {

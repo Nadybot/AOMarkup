@@ -54,7 +54,7 @@ use AO\Markup\Build as B;
 | `B::choice($command, via: Tell, inline: false)` | `<choice>` | `->add(B::option())`, short: `->addOption($value, $label, selected: false)` |
 | `B::option($value, …, selected: false)` | `<option>` | |
 | `B::slider(pos: …, left: …, …)` | `<slider/>` | any widget: `B::widget(new MyWidget(…), …children)` |
-| `B::number($content, width: null, align: Align::Right)` | `<number>` | An inline number padded to `width` character widths so numbers in running text align: `B::number($ql, width: 3)`; the content may be any inline content (the range text `400-1200` pads with spaces) |
+| `B::number($content, width: null, align: Align::Right)` | `<number>` | An inline number padded to `width` digits so numbers in running text align: `B::number($ql, width: 3)`; the content must be a number (only digits, `.` and `,`), anything else (`400-1200`) is not padded and gives a warning |
 
 ## Inline
 | Builder | Creates |

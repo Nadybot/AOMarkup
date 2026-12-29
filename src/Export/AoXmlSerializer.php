@@ -147,7 +147,7 @@ final class AoXmlSerializer extends BaseExporter {
 	private function section(Section $node, int $depth): string {
 		$title = $node->title->children;
 		// indent=false is the only value that differs from the default, so it is the only one serialized
-		$attributes = ['indent' => $node->isIndented() ? null : 'false'];
+		$attributes = ['indent' => $node->indented ? null : 'false'];
 		if (count($title) === 1 && $title[0] instanceof Text) {
 			return $this->container('section', ['title' => $title[0]->text, ...$attributes], $node->children, $depth);
 		}
@@ -208,8 +208,8 @@ final class AoXmlSerializer extends BaseExporter {
 			$lines []= $indent . "\t" . $this->field($field, $depth + 1);
 		}
 		$open = $this->openTag('dl', [
-			'dd-first' => $list->isDdFirst() ? 'true' : null,
-			'flow' => $list->isHorizontal() ? 'horizontal' : null,
+			'dd-first' => $list->ddFirst ? 'true' : null,
+			'flow' => $list->horizontal ? 'horizontal' : null,
 		]);
 		return "{$indent}{$open}\n" . implode("\n", $lines) . "\n{$indent}</dl>";
 	}

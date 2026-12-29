@@ -2,12 +2,57 @@
 
 namespace AO\Markup\Export;
 
-use AO\Markup\Node\{BlockNode, Color, Container, Fragment, Icon, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, StyleName, Text};
+use AO\Markup\Node\{BlockNode, Color, Container, FieldList, FieldValue, Fragment, Icon, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, StyleName, Text};
 use AO\Markup\Transform\Tree;
 use AO\Markup\Widget\WidgetNode;
+use Closure;
 
 /** Block layout rules shared by the line based exporters */
 final class Blocks {
+	/** Space between the pairs of a horizontal field list (<dl flow="horizontal">) */
+	private const FLOW_GAP = '    ';
+
+	/**
+	 * The lines of a horizontal field list: the pairs next to each other, four spaces apart
+	 *
+	 * One pair per unit: "key: value" (or "value key" for a dd-first list), the value with
+	 * its unit and note, without any padding. Further values of a key are stacked on their
+	 * own lines, and the line ends there; the next pair starts on a new line. Nothing wraps:
+	 * a too-wide flow runs over, like any too-long line.
+	 *
+	 * @param Closure(list<Node>):string $inline Renders a field's name
+	 * @param Closure(FieldValue):string $value  Renders a value with its unit and note
+	 *
+	 * @return list<string>
+	 */
+	public static function flowingFields(FieldList $list, Closure $inline, Closure $value): array {
+		$lines = [];
+		$flow = '';
+		foreach ($list->fields as $field) {
+			$name = $inline($field->name);
+			$pair = [];
+			foreach ($field->values as $j => $fieldValue) {
+				foreach (explode("\n", $value($fieldValue)) as $k => $fragment) {
+					$pair []= rtrim(match (true) {
+						$j > 0 || $k > 0 => $fragment,
+						$list->ddFirst => "{$fragment} {$name}",
+						default => "{$name}: {$fragment}",
+					});
+				}
+			}
+			if ($pair === []) {
+				$pair = [$list->ddFirst ? $name : "{$name}:"];
+			}
+			$flow = ($flow === '' ? '' : $flow . self::FLOW_GAP) . $pair[0];
+			if (count($pair) > 1) {
+				$lines []= rtrim($flow);
+				array_push($lines, ...array_slice($pair, 1));
+				$flow = '';
+			}
+		}
+		return $flow === '' ? $lines : [...$lines, rtrim($flow)];
+	}
+
 	/**
 	 * $nodes with every run of inline content in italics, also inside blocks (a footer)
 	 *

@@ -65,9 +65,6 @@ final class TreeDump {
 		if ($node instanceof Section) {
 			$lines []= str_repeat('  ', $depth + 1) . '.title';
 			self::node($node->title, $depth + 1, $lines);
-			if (!$node->isIndented()) {
-				$lines []= str_repeat('  ', $depth + 1) . '.indent false';
-			}
 		}
 		foreach (self::namedNodeLists($node) as $property => $children) {
 			$lines []= str_repeat('  ', $depth + 1) . ".{$property}";

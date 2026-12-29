@@ -57,8 +57,7 @@ final class DlBuilder extends BlockBuilder {
 			static fn (DtBuilder|Field $field): Field => $field instanceof DtBuilder ? $field->field($context) : $field,
 			$this->fields
 		);
-		$list = $this->ddFirst ? FieldList::ddFirst(...$fields) : new FieldList(...$fields);
-		return $this->horizontal ? $list->withFlow() : $list;
+		return new FieldList($this->ddFirst, $this->horizontal, ...$fields);
 	}
 
 	public function build(): FieldList {

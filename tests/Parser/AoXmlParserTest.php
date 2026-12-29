@@ -316,11 +316,10 @@ final class AoXmlParserTest extends TestCase {
 	public function testSectionWithoutItsOwnIndent(): void {
 		$this->assertTree(
 			<<<'TREE'
-				Section
+				Section indented=false
 				  .title
 				  Heading level=2
 				    Text "A"
-				  .indent false
 				  Section
 				    .title
 				    Heading level=3

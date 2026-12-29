@@ -17,7 +17,6 @@ use AO\Markup\Node\{
 	CommandLink,
 	Container,
 	Emoji,
-	Field,
 	FieldList,
 	FieldValue,
 	Footer,
@@ -63,9 +62,6 @@ use WeakMap;
 final class GameRenderer {
 	/** Image used for <hr/>, AOML has no rule */
 	private const RULE = '<img src=tdb://id:GFX_GUI_FRIENDLIST_SPLITTER>';
-
-	/** Space between the pairs of a horizontal field list (<dl flow="horizontal">) */
-	private const FLOW_GAP = '    ';
 
 	/** Are we inside a popup? Popups cannot be nested. */
 	private bool $inWindow = false;
@@ -137,7 +133,7 @@ final class GameRenderer {
 			$node instanceof Section => [
 				...$this->paragraph([new Style(StyleName::headerOf($node->title->level), ...$node->title->children)]),
 				// indent="false": the content stays at the section's own level
-				...(!$node->isIndented() ? $this->blocks($node->children) : $this->indent($this->blocks($node->children))),
+				...(!$node->indented ? $this->blocks($node->children) : $this->indent($this->blocks($node->children))),
 			],
 			$node instanceof Heading => $this->paragraph([
 				new Style(StyleName::headerOf($node->level), ...$node->children),
@@ -232,10 +228,14 @@ final class GameRenderer {
 
 	/** @return list<string> */
 	private function fieldList(FieldList $list): array {
-		if ($list->isHorizontal()) {
-			return $this->flowingList($list);
+		if ($list->horizontal) {
+			return Blocks::flowingFields(
+				$list,
+				$this->inline(...),
+				fn (FieldValue $value): string => $this->value($value) . (isset($value->unit) ? ' ' . self::escape($value->unit) : '') . $this->note($value),
+			);
 		}
-		if ($list->isDdFirst()) {
+		if ($list->ddFirst) {
 			return $this->ddFirstList($list);
 		}
 		$labels = [];
@@ -290,17 +290,17 @@ final class GameRenderer {
 	 * only its children's own styles show.
 	 */
 	private function value(FieldValue $value): string {
+		if (!$value->emphasised) {
+			return $this->inline($value->children);
+		}
 		$content = array_values(array_filter(
 			$value->children,
 			static fn (Node $node): bool => !$node instanceof Text || trim($node->text) !== ''
 		));
-		if (!$value->emphasised) {
-			return $this->inline($value->children);
-		}
 		$only = count($content) === 1 ? $content[0] : null;
 		$coloured = $only instanceof Color
 			|| ($only instanceof Style && $only->style !== StyleName::Match
-				&& (isset($only->color) || $this->context->theme->colorOf($only->style) !== null));
+				&& ($only->color() !== null || $only->style->colorOf($this->context->theme) !== null));
 		return $this->inline($coloured ? $value->children : [new Style(StyleName::Strong, ...$value->children)]);
 	}
 
@@ -351,64 +351,6 @@ final class GameRenderer {
 			}
 		}
 		return $lines;
-	}
-
-	/**
-	 * The pairs of a horizontal list, next to each other, four spaces apart
-	 *
-	 * One pair per unit: key, colon, value, unit, note, without any padding. Further values of
-	 * a key are stacked on their own lines, and the line ends there; the next pair starts on a
-	 * new line. Nothing wraps: a too-wide flow runs over, like any too-long line.
-	 *
-	 * @return list<string>
-	 */
-	private function flowingList(FieldList $list): array {
-		$lines = [];
-		$flow = '';
-		foreach ($list->fields as $field) {
-			$pairLines = $list->isDdFirst() ? $this->flowingDdFirst($field) : $this->flowingPairs($field);
-			$flow = ($flow === '' ? $flow : $flow . self::FLOW_GAP) . $pairLines[0];
-			if (count($pairLines) > 1) {
-				$lines []= rtrim($flow);
-				array_push($lines, ...array_slice($pairLines, 1));
-				$flow = '';
-			}
-		}
-		return $flow === '' ? $lines : [...$lines, rtrim($flow)];
-	}
-
-	/** The pairs "key: value" of one field, the first value next to the key, others on their own lines
-	 *
-	 * @return list<string>
-	 */
-	private function flowingPairs(Field $field): array {
-		$name = $this->inline($field->name);
-		$lines = [];
-		foreach ($field->values as $j => $value) {
-			$text = $this->value($value);
-			if (isset($value->unit)) {
-				$text .= ' ' . self::escape($value->unit);
-			}
-			$text .= $this->note($value);
-			foreach (explode("\n", $text) as $k => $fragment) {
-				$lines []= $j === 0 && $k === 0 ? $name . ': ' . $fragment : $fragment;
-			}
-		}
-		return count($lines) === 0 ? [$name . ':'] : $lines;
-	}
-
-	/** The pairs "value key" of one dd-first field, the key after the first value
-	 *
-	 * @return list<string>
-	 */
-	private function flowingDdFirst(Field $field): array {
-		$term = $this->inline($field->name);
-		$lines = [];
-		foreach ($field->values as $j => $value) {
-			$line = rtrim($this->value($value) . (isset($value->unit) ? ' ' . self::escape($value->unit) : '') . $this->note($value));
-			$lines []= $j === 0 ? $line . ' ' . $term : $line;
-		}
-		return count($lines) === 0 ? [$term] : $lines;
 	}
 
 	/** The note of a value, after a space, in italics; never emphasised like the value */
@@ -645,7 +587,7 @@ final class GameRenderer {
 
 	private function style(Style $node): string {
 		$inner = $this->inline($node->children);
-		$color = $node->color;
+		$color = $node->color();
 		return match ($node->style) {
 			StyleName::Underline => "<u>{$inner}</u>",
 			StyleName::Italic => "<i>{$inner}</i>",

@@ -10,32 +10,39 @@ final class Style extends Container implements InlineNode {
 	 * of the theme colour. Dropped by the AoXML serializer: it never enters a document
 	 * through parsing.
 	 */
-	public readonly ?string $color;
+	private ?string $color = null;
 
-	/**
-	 * @param null|string|Node $color A colour (#RRGGBB) sets the style's own colour;
-	 *                                anything else is a child, so that
-	 *                                `new Style($style, ...$children)` needs no hole for
-	 *                                the colour. The copying way to one is withColor().
-	 */
 	public function __construct(
 		public readonly StyleName $style,
-		null|string|Node $color=null,
 		Node ...$children,
 	) {
-		if ($color instanceof Node) {
-			$children = [$color, ...$children];
-			$color = null;
-		}
 		parent::__construct(...$children);
-		$this->color = $color;
 	}
 
-	/** A copy of this style with $color (or without, if $color is null), keeping the children and their identity */
+	/**
+	 * A copy of this style with its own colour (#RRGGBB), or without one if $color is null;
+	 * the children and their identity are kept
+	 *
+	 * Anything but #RRGGBB is ignored and gives this style back unchanged: the colour is
+	 * written into the markup of the colour-resolving exporters as it is.
+	 */
 	public function withColor(?string $color): self {
+		if ($color !== null) {
+			if (\Safe\preg_match('/^#[0-9A-F]{6}$/i', $color) !== 1) {
+				return $this;
+			}
+			$color = strtoupper($color);
+		}
 		if ($color === $this->color) {
 			return $this;
 		}
-		return new self($this->style, $color, ...$this->children);
+		$copy = clone $this;
+		$copy->color = $color;
+		return $copy;
+	}
+
+	/** The style's own colour (#RRGGBB) instead of the theme's, if a transformer set one */
+	public function color(): ?string {
+		return $this->color;
 	}
 }
