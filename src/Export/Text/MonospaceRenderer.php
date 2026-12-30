@@ -264,17 +264,19 @@ final class MonospaceRenderer {
 		$labelWidth = 0;
 		$numeric = true;
 		$valueWidth = 0;
+		$colon = $list->colon ? ':' : '';
 		foreach ($list->fields as $i => $field) {
-			$labels[$i] = $this->inline($field->name) . ':';
+			$labels[$i] = $this->inline($field->name) . $colon;
 		}
 		foreach ($list->layout()->fields as $field) {
-			$labelWidth = max($labelWidth, $this->width($this->inline($field->name) . ':'));
+			$labelWidth = max($labelWidth, $this->width($this->inline($field->name) . $colon));
 			foreach ($field->values as $value) {
 				$numeric = $numeric && TextContent::isNumeric(...$value->children);
 				$valueWidth = max($valueWidth, $this->width(TextContent::of(...$value->children)));
 			}
 		}
-		$labelWidth++;
+		// Without the colon, the gap is two spaces, like between the columns of a table
+		$labelWidth += $list->colon ? 1 : 2;
 
 		$lines = [];
 		foreach ($list->fields as $i => $field) {

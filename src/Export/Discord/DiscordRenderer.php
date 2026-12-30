@@ -501,7 +501,7 @@ final class DiscordRenderer {
 			foreach ($values as $i => $value) {
 				$values[$i] = $value . $notes[$i];
 			}
-			$name = $this->inline($field->name) . ':';
+			$name = $this->inline($field->name) . ($list->colon ? ':' : '');
 			$lines []= rtrim($name . ' ' . (array_shift($values) ?? ''));
 			array_push($lines, ...$values);
 		}

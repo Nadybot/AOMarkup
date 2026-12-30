@@ -210,6 +210,7 @@ final class AoXmlSerializer extends BaseExporter {
 		$open = $this->openTag('dl', [
 			'dd-first' => $list->ddFirst ? 'true' : null,
 			'flow' => $list->horizontal ? 'horizontal' : null,
+			'colon' => $list->colon ? null : 'false',
 		]);
 		return "{$indent}{$open}\n" . implode("\n", $lines) . "\n{$indent}</dl>";
 	}

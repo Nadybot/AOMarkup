@@ -448,6 +448,7 @@ final class AoXmlParser implements Importer {
 	private function fieldList(RawElement $element): FieldList {
 		$ddFirst = $this->bool($element, 'dd-first');
 		$horizontal = $this->dlFlow($element);
+		$colon = $this->bool($element, 'colon', true);
 
 		/** @var list<list<Node>> */
 		$names = [];
@@ -487,7 +488,7 @@ final class AoXmlParser implements Importer {
 			}
 			$fields []= new Field($name, ...$values[$i]);
 		}
-		return new FieldList($ddFirst, $horizontal, ...$fields);
+		return new FieldList($ddFirst, $horizontal, $colon, ...$fields);
 	}
 
 	/**

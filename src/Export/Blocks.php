@@ -15,10 +15,10 @@ final class Blocks {
 	/**
 	 * The lines of a horizontal field list: the pairs next to each other, four spaces apart
 	 *
-	 * One pair per unit: "key: value" (or "value key" for a dd-first list), the value with
-	 * its unit and note, without any padding. Further values of a key are stacked on their
-	 * own lines, and the line ends there; the next pair starts on a new line. Nothing wraps:
-	 * a too-wide flow runs over, like any too-long line.
+	 * One pair per unit: "key: value" ("key value" without the colon, "value key" for a
+	 * dd-first list), the value with its unit and note, without any padding. Further values
+	 * of a key are stacked on their own lines, and the line ends there; the next pair starts
+	 * on a new line. Nothing wraps: a too-wide flow runs over, like any too-long line.
 	 *
 	 * @param Closure(list<Node>):string $inline Renders a field's name
 	 * @param Closure(FieldValue):string $value  Renders a value with its unit and note
@@ -30,18 +30,19 @@ final class Blocks {
 		$flow = '';
 		foreach ($list->fields as $field) {
 			$name = $inline($field->name);
+			$key = $list->colon ? "{$name}:" : $name;
 			$pair = [];
 			foreach ($field->values as $j => $fieldValue) {
 				foreach (explode("\n", $value($fieldValue)) as $k => $fragment) {
 					$pair []= rtrim(match (true) {
 						$j > 0 || $k > 0 => $fragment,
 						$list->ddFirst => "{$fragment} {$name}",
-						default => "{$name}: {$fragment}",
+						default => "{$key} {$fragment}",
 					});
 				}
 			}
 			if ($pair === []) {
-				$pair = [$list->ddFirst ? $name : "{$name}:"];
+				$pair = [$list->ddFirst ? $name : $key];
 			}
 			$flow = ($flow === '' ? '' : $flow . self::FLOW_GAP) . $pair[0];
 			if (count($pair) > 1) {

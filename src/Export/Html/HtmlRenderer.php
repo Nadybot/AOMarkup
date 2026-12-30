@@ -188,7 +188,8 @@ final class HtmlRenderer {
 				$numeric = $numeric && TextContent::isNumeric(...$value->children);
 			}
 		}
-		$lines = ['<dl class="aom-fields' . ($numeric ? ' aom-numeric' : '') . ($list->ddFirst ? ' aom-dd-first' : '') . ($list->horizontal ? ' aom-flow' : '') . '">'];
+		$lines = ['<dl class="aom-fields' . ($numeric ? ' aom-numeric' : '') . ($list->ddFirst ? ' aom-dd-first' : '') . ($list->horizontal ? ' aom-flow' : '')
+			. ($list->colon || $list->ddFirst ? '' : ' aom-no-colon') . '">'];
 		foreach ($list->fields as $field) {
 			$line = '<dt>' . $this->inline($field->name) . '</dt>';
 			foreach ($field->values as $value) {

@@ -42,7 +42,7 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | Element | Attributes | Meaning |
 |---|---|---|
 | `<section>` | `title`?, `indent`? | A titled block. The title is a heading of the section's nesting level: an `<h2>` at the top level, an `<h3>` in a section in a section (see below); `title="T"` is the short form if the title is only text. `indent="false"` leaves out the section's own indent level (see below). Replaces `<header2>` + `<tab>`-indented lines. Preferred page-break position if the window has no `<pagebreak/>`; kept together when possible. |
-| `<dl>` | `dd-first`?, `flow`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). `flow="horizontal"` shows the key/value pairs next to each other (see below). |
+| `<dl>` | `dd-first`?, `flow`?, `colon`? | A list of key/value fields, aligned together. Contains `<dt>` and `<dd>` only. If all values of a list are numeric, they are right-aligned. `dd-first="true"` shows each value first, then its key (see below). `flow="horizontal"` shows the key/value pairs next to each other (see below). `colon="false"` leaves out the colon after the keys (see below). |
 | `<dt>` | | A key. Starts a new field; every field has one key. |
 | `<dd>` | `unit`?, `note`?, `emphasised`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`) or `emphasised="false"` makes it plain; `unit` follows it unemphasised, then the note (see below). A key may have several values: the first is next to the key, the others below it in the same column. |
 | `<note>` | | Inside `<dd>`, at its end: the note of the value, see below. |
@@ -216,6 +216,28 @@ margin-right: 4ch }`. Any other value of `flow` is reported as a warning and ren
 ```
 ```
 Shiny: Thigh [add]    Bright: Waist [add]    Faded: Feet [add]
+```
+
+`<dl colon="false">` leaves out the colon after each key (the boolean attribute defaults to
+`true`); nothing else changes: keys and values stay aligned, numbers keep their black `0`s in
+AOML/BBML, units, notes and emphasis stay. Where the colon and its space stood, there are two
+spaces between the widest key and its value, like between the columns of a table. It is for
+keys that read as a name rather than a label, e.g. the skills of a recipe. Discord shows
+`Electrical Engineering **425**` lines; HTML keeps `<dt><dd>` and adds the class `aom-no-colon`
+(for CSS that adds the colon itself, e.g. `.aom-fields:not(.aom-no-colon) dt::after { content: ":" }`).
+With `flow="horizontal"` the pairs are `Shiny Thigh    Bright Waist`. A `dd-first` list has no
+colon anyway, so the attribute has no effect there (and HTML adds no class). The serializer
+writes it only as `colon="false"`.
+
+```xml
+<dl colon="false">
+	<dt>Electrical Engineering</dt><dd>425</dd>
+	<dt>Mechanical Engineering</dt><dd note="(5 × the QL of the target)">1000</dd>
+</dl>
+```
+```
+Electrical Engineering   425
+Mechanical Engineering  1000 (5 × the QL of the target)
 ```
 
 ### 2.2 Pagination
