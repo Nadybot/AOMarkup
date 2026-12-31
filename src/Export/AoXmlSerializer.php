@@ -271,7 +271,7 @@ final class AoXmlSerializer extends BaseExporter {
 	}
 
 	private function listItem(ListItem $item, int $depth): string {
-		$icon = $item->icon === null ? null : self::imageSource($item->icon);
+		$icon = $item->icon === null ? null : $item->icon->src();
 		return $this->element('li', ['icon' => $icon], $this->flowContent($item->children, $depth));
 	}
 
@@ -376,7 +376,7 @@ final class AoXmlSerializer extends BaseExporter {
 			$node instanceof UrlLink => $this->element('url', ['href' => $node->href], $content($node)),
 			$node instanceof PopupLink => $this->element('popup', ['window' => $node->window], $content($node)),
 			$node instanceof Icon => '<icon' . self::attributes(['id' => (string)$node->id]) . '/>',
-			$node instanceof Image => '<img' . self::attributes(['src' => self::imageSource($node)]) . '/>',
+			$node instanceof Image => '<img' . self::attributes(['src' => $node->src(), 'alt' => $node->alt]) . '/>',
 			$node instanceof Emoji => $this->openTag('emoji', ['alt' => $node->alt]) . self::escape($node->emoji) . '</emoji>',
 			$node instanceof Placeholder => in_array($node->name, self::PLACEHOLDERS, true)
 				? "<{$node->name}/>"
@@ -487,10 +487,6 @@ final class AoXmlSerializer extends BaseExporter {
 			}
 		}
 		return $result;
-	}
-
-	private static function imageSource(Image $image): string {
-		return "{$image->source->value}:{$image->id}";
 	}
 
 	private static function escape(string $text, bool $attribute=false): string {

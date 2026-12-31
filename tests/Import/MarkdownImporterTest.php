@@ -49,7 +49,9 @@ final class MarkdownImporterTest extends TestCase {
 		yield 'a soft break is a space, a hard break a line break' => ["a\nb  \nc\\\nd", "a b\nc\nd\n"];
 		yield 'headings below ## are <h2>' => ["# A\n## B\n### C\n###### D", "<h1>A</h1>\n\n<h2>B</h2>\n\n<h2>C</h2>\n\n<h2>D</h2>\n"];
 		yield 'an ordered list keeps its start' => ["3. a\n4. b", "<ol start=\"3\">\n\t<li>a</li>\n\t<li>b</li>\n</ol>\n"];
-		yield 'an image is its alt text' => ['see ![the map](https://x.org/m.png)', "see the map\n"];
+		yield 'an https image is a web image' => ['see ![the map](https://x.org/m.png)', "see <img src=\"https://x.org/m.png\" alt=\"the map\"/>\n"];
+		yield 'any other image is its alt text' => ['see ![the map](http://x.org/m.png)', "see the map\n"];
+		yield 'an image in a link stays in it' => ['[![i](https://x.org/c.png)](https://x.org/)', "<url href=\"https://x.org/\"><img src=\"https://x.org/c.png\" alt=\"i\"/></url>\n"];
 		yield 'markdown inside a game link: code and emojis are restored, a label is plain text' => [
 			"<a href='chatcmd:///tell Bot !help `x`'>**help** `x`</a> <a href='itemref://1/2/3'>`I` 🔥</a> 👍",
 			"<cmd label=\"help x\">help `x`</cmd> <item id=\"1/2\" ql=\"3\"><code>I</code> <emoji alt=\"\">🔥</emoji></item> <emoji alt=\"\">👍</emoji>\n",

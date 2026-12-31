@@ -8,7 +8,7 @@ use AO\Markup\Context\RenderContext;
 use AO\Markup\Document;
 use AO\Markup\Export\Discord\{ChoiceRenderer, DiscordRenderer, Limits, SliderRenderer, TimestampRenderer};
 use AO\Markup\Metric\{MonospaceMetric, TextMetric};
-use AO\Markup\Transform\{Paginator, PlaceholderResolver, WidgetExpander};
+use AO\Markup\Transform\{Paginator, PlaceholderResolver, WebImageResolver, WidgetExpander};
 use AO\Markup\Widget\Builtin\{Date, Datetime, Time};
 use AO\Markup\Widget\Widget;
 
@@ -69,6 +69,7 @@ final class DiscordExporter extends BaseExporter {
 	private function message(Document $document, RenderContext $context): array {
 		$document = (new PlaceholderResolver())->transform($document, $context);
 		$document = (new WidgetExpander($this->getMetric(), $this->getNativeWidgets()))->transform($document, $context);
+		$document = (new WebImageResolver())->transform($document, $context);
 		return (new DiscordRenderer($context, fn (Widget $widget): ?NativeRenderer => $this->getNativeRenderer($widget), $this->headings))
 			->render($document);
 	}

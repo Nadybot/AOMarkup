@@ -50,7 +50,7 @@ use AO\Markup\Build as B;
 | `B::dt(…)` | `<dt>` | the name; `->add(B::dd())` |
 | `B::dd(…, unit: null, note: null, emphasised: true)` | `<dd>` | `note` is inline content: `B::dd(719, note: '(4.25 × the QL of the target)')`; `emphasised: false` shows the value plain (only its own `<strong>`s show), for a mixed value: `B::dd(B::strong(B::number(10, width: 4)), '-', B::strong(B::number(20, width: 4)), ' ', 'NP', emphasised: false)` |
 | `B::ul()`, `B::ol(start: 1)` | `<ul>`, `<ol>` | `->add(B::li())`, short: `->addItem(…)` (one item; its inline pieces form one paragraph) |
-| `B::li(…, icon: null)` | `<li>` | block container |
+| `B::li(…, icon: null)` | `<li>` | block container; `icon` is a game image (`rdb:…`, `tdb:…`), a web image is left out |
 | `B::choice($command, via: Tell, inline: false)` | `<choice>` | `->add(B::option())`, short: `->addOption($value, $label, selected: false)` |
 | `B::option($value, …, selected: false)` | `<option>` | |
 | `B::slider(pos: …, left: …, …)` | `<slider/>` | any widget: `B::widget(new MyWidget(…), …children)` |
@@ -75,7 +75,7 @@ use AO\Markup\Build as B;
 | `B::char($name, …)`, `B::waypoint(x: …, y: …, pf: …, …)` | |
 | `B::cmd($command, $label=null, via: Tell, unavailable: false)` | a bot command; `$command` is a string or content with items (`B::cmd(B::text('wish from ', $name, ' ', B::item(…), ' from Bag'), 'ask')`), other content keeps only its text. `$label` is the link text as plain text, or `CommandDisplay::Tell` for `/tell Bot !…`; without it the link text is `!command` |
 | `B::client($command, …)`, `B::url($href, …)` | links; without content the link text is generated |
-| `B::img('rdb:123')` | `<img/>` (`null`, i.e. nothing, for an invalid reference) |
+| `B::img('rdb:123')`, `B::img('https://example.com/a.png', alt: 'Map')` | `<img/>` (`null`, i.e. nothing, for an invalid reference; web images only https) |
 | `B::icon(41157)` | `<icon/>`, an item icon (`null` for an id that is not positive) |
 | `B::myname()`, `B::myguild()`, `B::symbol()`, `B::var($name)` | placeholders |
 | `B::unavailable()`, `B::param(…)`, `B::optional(…)` | the widgets; `B::syntax('alts ', B::optional(B::param('name')))` |

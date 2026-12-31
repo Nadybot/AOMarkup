@@ -522,6 +522,8 @@ final class MonospaceRenderer {
 			),
 			$node instanceof Placeholder => $this->placeholder($node->name),
 			$node instanceof Emoji => $node->emoji,
+			// A web image is normally replaced by WebImageResolver before
+			$node instanceof Image && $node->isWeb() => $this->inline([$node->link()]),
 			$node instanceof Image, $node instanceof Icon => '',
 			default => $this->unsupportedInline($node),
 		};

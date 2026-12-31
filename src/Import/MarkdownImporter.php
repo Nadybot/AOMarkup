@@ -5,6 +5,7 @@ namespace AO\Markup\Import;
 use function Safe\{preg_match, preg_split};
 
 use AO\Markup\Document;
+use AO\Markup\Export\TextContent;
 use AO\Markup\Node\{
 	Align,
 	Emoji,
@@ -12,6 +13,7 @@ use AO\Markup\Node\{
 	CommandLink,
 	Heading,
 	HorizontalRule,
+	Image,
 	InlineNode,
 	ItemLink,
 	LineBreak,
@@ -246,10 +248,18 @@ final class MarkdownImporter implements Importer {
 			$node instanceof CmInline\Link => preg_match('/^https?:/i', $node->getUrl()) === 1
 				? [new UrlLink($node->getUrl(), ...$this->inlines($node))]
 				: $this->bbmlInlines($this->bbml($node)),
-			// The game cannot show images from elsewhere: their alt text
-			$node instanceof CmInline\Image, $node instanceof Strikethrough => $this->inlines($node),
+			// An https image is a web image (shown by HTML, a link elsewhere); any other one its alt text
+			$node instanceof CmInline\Image => $this->image($node),
+			$node instanceof Strikethrough => $this->inlines($node),
 			default => $this->unsupportedInline($node),
 		};
+	}
+
+	/** @return list<Node> */
+	private function image(CmInline\Image $node): array {
+		$alt = $this->inlines($node);
+		$image = Image::fromSource($node->getUrl(), TextContent::of(...$alt));
+		return $image?->isWeb() === true ? [$image] : $alt;
 	}
 
 	/** @return list<Node> */

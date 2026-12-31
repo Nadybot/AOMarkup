@@ -7,7 +7,7 @@ use AO\Markup\Document;
 use AO\Markup\Export\Game\{AomlStyler, GameRenderer};
 use AO\Markup\Metric\{AoFontMetric, TextMetric};
 use AO\Markup\Node\Table;
-use AO\Markup\Transform\{EmojiResolver, PlaceholderResolver, WidgetExpander};
+use AO\Markup\Transform\{EmojiResolver, PlaceholderResolver, WebImageResolver, WidgetExpander};
 use WeakMap;
 
 /** AOML for the official Anarchy Online client; tables and fields are aligned with spaces */
@@ -32,6 +32,7 @@ final class AomlExporter extends BaseExporter {
 	public function export(Document $document, RenderContext $context): string {
 		$document = (new PlaceholderResolver())->transform($document, $context);
 		$document = (new WidgetExpander($this->metric))->transform($document, $context);
+		$document = (new WebImageResolver())->transform($document, $context);
 		$document = (new EmojiResolver($this->emoji))->transform($document, $context);
 		return (new GameRenderer($context, $this->metric, new AomlStyler($context->theme), $this->bullet, $this->columns))->render($document);
 	}

@@ -564,6 +564,8 @@ final class DiscordRenderer {
 			$node instanceof UrlLink => count($node->children) === 0 || TextContent::of(...$node->children) === $node->href
 				? $node->href
 				: self::link($this->inline($node->children), $node->href),
+			// A web image is normally replaced by WebImageResolver before
+			$node instanceof Image && $node->isWeb() => $this->inline([$node->link()]),
 			$node instanceof Image, $node instanceof Icon => '',
 			$node instanceof Placeholder => Markdown::escape($this->placeholder($node->name)),
 			$node instanceof Emoji => $node->emoji,

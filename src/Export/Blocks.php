@@ -239,7 +239,9 @@ final class Blocks {
 	}
 
 	/**
-	 * Is the line images and whitespace only, also inside styles, with at least one image?
+	 * Is the line game images and whitespace only, also inside styles, with at least one image?
+	 *
+	 * A web image is no image here: those targets show its link.
 	 *
 	 * @param list<Node> $line
 	 */
@@ -247,7 +249,7 @@ final class Blocks {
 		$images = 0;
 		$check = static function (array $nodes) use (&$check, &$images): bool {
 			foreach ($nodes as $node) {
-				if ($node instanceof Image || $node instanceof Icon) {
+				if (($node instanceof Image && !$node->isWeb()) || $node instanceof Icon) {
 					$images++;
 				} elseif ($node instanceof Style || $node instanceof Color) {
 					if (!$check($node->children)) {

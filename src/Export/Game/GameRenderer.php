@@ -582,9 +582,12 @@ final class GameRenderer {
 			$node instanceof UrlLink => self::link("chatcmd:///start {$node->href}", $children($node, $node->href)),
 			$node instanceof PopupLink => $this->popup($node),
 			$node instanceof Icon => "<img src=rdb://{$node->id}>",
-			$node instanceof Image => $node->source === ImageSource::Rdb
-				? "<img src=rdb://{$node->id}>"
-				: "<img src=tdb://id:{$node->id}>",
+			$node instanceof Image => match ($node->source) {
+				ImageSource::Rdb => "<img src=rdb://{$node->id}>",
+				ImageSource::Tdb => "<img src=tdb://id:{$node->id}>",
+				// Normally replaced by WebImageResolver before
+				ImageSource::Web => $this->inline([$node->link()]),
+			},
 			$node instanceof Placeholder => self::escape($this->placeholder($node->name)),
 			// The exporters resolve emojis first (EmojiResolver), this is for direct use
 			$node instanceof Emoji => self::escape($node->alt),

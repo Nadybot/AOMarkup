@@ -45,7 +45,6 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Icon,
 	Image,
-	ImageSource,
 	Indent,
 	ItemLink,
 	ItemShow,
@@ -359,13 +358,15 @@ final class Build {
 	/**
 	 * A list item; add() takes any blocks
 	 *
-	 * @param null|string|Image $icon An image reference (rdb:12345, tdb:GFX_…) or image
+	 * @param null|string|Image $icon An image reference (rdb:12345, tdb:GFX_…) or image; a web
+	 *                                image is no bullet and left out
 	 */
 	public static function li(
 		null|string|int|float|Stringable|Content $content=null,
 		null|string|Image $icon=null,
 	): LiBuilder {
-		return (new LiBuilder(is_string($icon) ? self::img($icon) : $icon))->add($content);
+		$icon = is_string($icon) ? self::img($icon) : $icon;
+		return (new LiBuilder($icon?->isWeb() === true ? null : $icon))->add($content);
 	}
 
 	// ------------------------------------------------------------------
@@ -767,13 +768,13 @@ final class Build {
 		return $id > 0 ? new Icon($id) : null;
 	}
 
-	/** An image, rdb:12345 or tdb:GFX_…; null (nothing) if the reference is invalid */
-	public static function img(string $src): ?Image {
-		if (\Safe\preg_match('/^(rdb|tdb):(.+)$/', $src, $m) !== 1 || !isset($m[1], $m[2])) {
-			return null;
-		}
-		$source = ImageSource::from($m[1]);
-		return ($source === ImageSource::Rdb && !ctype_digit($m[2])) ? null : new Image($source, $m[2]);
+	/**
+	 * An image, rdb:12345, tdb:GFX_… or an https URL; null (nothing) if the reference is invalid
+	 *
+	 * @param ?string $alt The text instead of the image; for a web image also the label of its link
+	 */
+	public static function img(string $src, ?string $alt=null): ?Image {
+		return Image::fromSource($src, $alt);
 	}
 
 	/** The bot's name */

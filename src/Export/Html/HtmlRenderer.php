@@ -286,7 +286,7 @@ final class HtmlRenderer {
 			$node instanceof PopupLink => '<a class="aom-popup" href="#aom-' . Html::escape($node->window) . '">'
 				. $this->inline($node->children) . '</a>',
 			$node instanceof Icon => $this->itemIcon($node->id, ''),
-			$node instanceof Image => '<span class="aom-image" data-src="' . $node->source->value . ':' . Html::escape($node->id) . '"></span>',
+			$node instanceof Image => $this->image($node),
 			$node instanceof Placeholder => Html::escape($this->placeholder($node->name)),
 			// An empty alt is decoration, like <img alt="">: screen readers skip it
 			$node instanceof Emoji => '<span class="aom-emoji" ' . ($node->alt === '' ? 'aria-hidden="true"' : 'role="img" aria-label="' . Html::escape($node->alt) . '"') . '>'
@@ -356,6 +356,19 @@ final class HtmlRenderer {
 	/** The link text of a command */
 	private function commandText(CommandLink $node): string {
 		return CommandText::label($node, $this->placeholder(...));
+	}
+
+	/**
+	 * A web image as <img>, loaded only when seen and without telling its host the page;
+	 * a game image as a placeholder for the page's script, its alt text like an emoji's
+	 */
+	private function image(Image $image): string {
+		if ($image->isWeb()) {
+			return '<img class="aom-web-image" src="' . Html::escape($image->id) . '" alt="' . Html::escape($image->label())
+				. '" loading="lazy" referrerpolicy="no-referrer">';
+		}
+		$alt = ($image->alt ?? '') === '' ? '' : ' role="img" aria-label="' . Html::escape($image->alt ?? '') . '"';
+		return '<span class="aom-image" data-src="' . Html::escape($image->src()) . '"' . $alt . '></span>';
 	}
 
 	private static function link(string $class, ?string $url, string $text): string {

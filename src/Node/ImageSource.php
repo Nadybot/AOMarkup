@@ -8,4 +8,7 @@ enum ImageSource: string {
 
 	/** Texture database, symbolic name like GFX_GUI_ICON_PROFESSION_1 */
 	case Tdb = 'tdb';
+
+	/** An image from the web: the id is its whole https URL */
+	case Web = 'https';
 }

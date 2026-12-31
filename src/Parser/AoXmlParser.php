@@ -25,7 +25,6 @@ use AO\Markup\Node\{
 	HorizontalRule,
 	Icon,
 	Image,
-	ImageSource,
 	Indent,
 	ItemLink,
 	ItemShow,
@@ -630,7 +629,7 @@ final class AoXmlParser implements Importer {
 				$icon = null;
 				$src = $this->optionalString($child, 'icon');
 				if ($src !== null) {
-					$icon = $this->image($src, $child->line);
+					$icon = $this->image($src, $child->line, false);
 				}
 				$items []= new ListItem($icon, ...$this->blocks($child->children));
 				$this->checkAttributes($child);
@@ -1103,17 +1102,20 @@ final class AoXmlParser implements Importer {
 
 	/** @return list<Node> */
 	private function img(RawElement $element): array {
-		$image = $this->image($this->string($element, 'src', ''), $element->line);
+		$image = $this->image($this->string($element, 'src', ''), $element->line, $this->optionalString($element, 'alt'));
 		return $image === null ? [] : [$image];
 	}
 
-	private function image(string $src, int $line): ?Image {
-		$m = self::match('/^(rdb|tdb):(.+)$/', $src);
-		if ($m === null || ($m[1] === 'rdb' && !ctype_digit($m[2]))) {
-			$this->warn($line, "Invalid image \"{$src}\", use rdb:<number> or tdb:<name>");
+	/** An image by its reference; a web image only if $alt is not false (not for <li icon>) */
+	private function image(string $src, int $line, null|false|string $alt=null): ?Image {
+		$image = Image::fromSource($src, $alt === false ? null : $alt);
+		if ($image === null || ($alt === false && $image->isWeb())) {
+			$this->warn($line, $alt === false
+				? "Invalid icon \"{$src}\", use rdb:<number> or tdb:<name>"
+				: "Invalid image \"{$src}\", use rdb:<number>, tdb:<name> or an https URL");
 			return null;
 		}
-		return new Image(ImageSource::from($m[1]), $m[2]);
+		return $image;
 	}
 
 	/** @return list<Node> */

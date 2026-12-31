@@ -6,7 +6,7 @@ use AO\Markup\Context\RenderContext;
 use AO\Markup\Document;
 use AO\Markup\Export\Text\{AnsiStyler, MonospaceRenderer, WindowLayout};
 use AO\Markup\Metric\{MonospaceMetric, TextMetric};
-use AO\Markup\Transform\{PlaceholderResolver, WidgetExpander};
+use AO\Markup\Transform\{PlaceholderResolver, WebImageResolver, WidgetExpander};
 
 /** Terminal output with optional 24-bit colours, OSC 8 hyperlinks and monospace tables */
 final class AnsiExporter extends BaseExporter {
@@ -32,6 +32,7 @@ final class AnsiExporter extends BaseExporter {
 	public function export(Document $document, RenderContext $context): string {
 		$document = (new PlaceholderResolver())->transform($document, $context);
 		$document = (new WidgetExpander($this->getMetric()))->transform($document, $context);
+		$document = (new WebImageResolver())->transform($document, $context);
 		$styler = new AnsiStyler($this->colors, $this->blackBackground);
 		$layout = new WindowLayout($this->windowSeparator, $this->windowIndent, $this->windowDivider);
 		$result = (new MonospaceRenderer($context, $this->getMetric(), $styler, $this->bullet, $layout))->render($document);
