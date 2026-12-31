@@ -201,7 +201,7 @@ final class TableDetector {
 			}
 			$tableRows []= new TableRow(...$tableCells);
 		}
-		return new Table(true, ...$tableRows);
+		return new Table(true, 0, ...$tableRows);
 	}
 
 	/** @param list<Node> $content */

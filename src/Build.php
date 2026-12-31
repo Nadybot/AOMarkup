@@ -287,9 +287,13 @@ final class Build {
 		return new PageBreak();
 	}
 
-	/** A table; add() takes only rows, see also addRow() and addHeaderRow() */
-	public static function table(bool $border=false): TableBuilder {
-		return new TableBuilder($border);
+	/**
+	 * A table; add() takes only rows, see also addRow() and addHeaderRow()
+	 *
+	 * @param int $spacing Space between rows and columns, a level from 0 (compact) to 2
+	 */
+	public static function table(bool $border=false, int $spacing=0): TableBuilder {
+		return new TableBuilder($border, $spacing);
 	}
 
 	/** A table row; add() takes only cells */

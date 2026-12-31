@@ -46,9 +46,9 @@ Status: **draft**. Everything in here is up for discussion until the first relea
 | `<dt>` | | A key. Starts a new field; every field has one key. |
 | `<dd>` | `unit`?, `note`?, `emphasised`? | A value of the key before it. The value is emphasised, unless one colour already spans all of it (`<dd><off>Offline</off></dd>`) or `emphasised="false"` makes it plain; `unit` follows it unemphasised, then the note (see below). A key may have several values: the first is next to the key, the others below it in the same column. |
 | `<note>` | | Inside `<dd>`, at its end: the note of the value, see below. |
-| `<table>` | `border`? | A table. Without `border` it is a pure layout table. |
+| `<table>` | `border`?, `spacing`?=0 | A table. Without `border` it is a pure layout table. `spacing` is the space between rows and columns, a level from 0 to 2, see [2.1](#21-table-alignment-and-spacing). |
 | `<tr>` | | A row. |
-| `<th>`, `<td>` | `align`?, `colspan`? | Header and data cells. `align` is `left`, `right` or `center`, see [2.1](#21-table-alignment). Rows made only of `<th>` are repeated on every page. |
+| `<th>`, `<td>` | `align`?, `colspan`? | Header and data cells. `align` is `left`, `right` or `center`, see [2.1](#21-table-alignment-and-spacing). Rows made only of `<th>` are repeated on every page. |
 | `<ul>`, `<ol>` | `start`? (ol) | Unordered and ordered lists. Lists can be nested. |
 | `<li>` | `icon`? | A list item. `icon` is an image reference (`rdb:12345`, `tdb:GFX_…`). |
 | `<indent>` | | Indent its content by one level. |
@@ -108,7 +108,7 @@ everywhere else, links included:
   the Strong colour (§3.1). BBML has no tag for it, so relays get `<highlight>`. Nested content
   is indented as usual, additively: a section in a section is indented by two levels.
 
-### 2.1 Table alignment
+### 2.1 Table alignment and spacing
 The `align` of a `<th>` is the default alignment of the cells below it in the same
 column; a `<td align>` overrides it for that cell.
 
@@ -125,6 +125,43 @@ column; a `<td align>` overrides it for that cell.
   that has one.
 - A cell with `colspan` does not inherit; it is `left` unless it has its own `align`.
 - Everything else is `left`, in particular every cell of a table without `<th>`.
+
+`spacing` gives a table with cells of several lines (an icon, a name below it, a note) room
+between its rows and columns. It is a level, not a size: every target translates it. One value
+for both directions; separate attributes for rows and columns could be added later without
+changing `spacing`.
+
+| Level | Between rows | Between columns | With `border` |
+|---|---|---|---|
+| `0` (default) | nothing | 2 spaces | `' \| '` |
+| `1` | 1 empty line | 6 spaces | `'   \|   '` |
+| `2` | 2 empty lines | 10 spaces | `'     \|     '` |
+
+That is for AOML, BBML (spaces of the AO font, measured like every gap), plain text, ANSI and
+Discord's code block. HTML adds the class `aom-spacing-1` or `aom-spacing-2` to the
+`<table>`; the padding is up to the CSS.
+
+- Space is only *between* rows: none before the first row, none after the last one, and none
+  after a header row, so it stays with its data (also a header row repeated on a later page).
+  A page never starts or ends with it; the `Paginator` measures the space like any other line.
+- With `border`, the vertical lines go on through the empty lines, and the space between the
+  columns is split evenly around the line.
+- Any other value is a warning and the nearest level: `5` becomes `2`, `-1` becomes `0`; a value
+  that is not a whole number becomes `0`. The serializer writes the attribute only if it is not `0`.
+
+```xml
+<table spacing="1">
+	<tr><th>Boss</th><th>Loot</th></tr>
+	<tr><td>A</td><td>B</td></tr>
+	<tr><td>C</td><td>D</td></tr>
+</table>
+```
+```
+Boss      Loot
+A         B
+
+C         D
+```
 
 ```xml
 <dl>

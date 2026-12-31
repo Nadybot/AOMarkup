@@ -2,7 +2,28 @@
 
 namespace AO\Markup\Export;
 
-use AO\Markup\Node\{BlockNode, Color, Container, FieldList, FieldValue, Fragment, Icon, Image, Indent, Keep, LineBreak, Node, PageBreak, Paragraph, Preformatted, Repeat, Style, StyleName, Text};
+use AO\Markup\Node\{
+	BlockNode,
+	Color,
+	Container,
+	FieldList,
+	FieldValue,
+	Fragment,
+	Icon,
+	Image,
+	Indent,
+	Keep,
+	LineBreak,
+	Node,
+	PageBreak,
+	Paragraph,
+	Preformatted,
+	Repeat,
+	Style,
+	StyleName,
+	Table,
+	Text,
+};
 use AO\Markup\Transform\Tree;
 use AO\Markup\Widget\WidgetNode;
 use Closure;
@@ -52,6 +73,32 @@ final class Blocks {
 			}
 		}
 		return $flow === '' ? $lines : [...$lines, rtrim($flow)];
+	}
+
+	/**
+	 * The space between two columns of a table, as text: 2 spaces, 4 more per spacing level
+	 *
+	 * With a border, $bar stands in the middle of it, with 1 + 2 × spacing spaces on each
+	 * side: " | ", "   |   ", "     |     ".
+	 */
+	public static function columnGap(Table $table, string $bar): string {
+		if (!$table->border) {
+			return str_repeat(' ', 2 + 4 * $table->spacing);
+		}
+		$side = str_repeat(' ', 1 + 2 * $table->spacing);
+		return $side . $bar . $side;
+	}
+
+	/**
+	 * The number of empty lines after row $r of a table
+	 *
+	 * Space is only between rows: none after the last row, and none after a header row, so
+	 * it stays with its data. A page break makes the last row of a page the last row of its
+	 * part, so no page starts or ends with space.
+	 */
+	public static function spaceAfterRow(Table $table, int $r): int {
+		$row = $table->rows[$r] ?? null;
+		return $row === null || $row->isHeader() || !isset($table->rows[$r + 1]) ? 0 : $table->spacing;
 	}
 
 	/**

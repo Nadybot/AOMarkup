@@ -192,7 +192,7 @@ final class MarkdownImporter implements Importer {
 				$rows []= new TableRow(...$cells);
 			}
 		}
-		return new Table(true, ...$rows);
+		return new Table(true, 0, ...$rows);
 	}
 
 	/** @return list<Node> */

@@ -11,8 +11,10 @@ final class TableBuilder extends BlockBuilder {
 	/** @var list<TrBuilder|TableRow> */
 	private array $rows = [];
 
+	/** @param int $spacing Space between rows and columns, a level from 0 to Table::MAX_SPACING */
 	public function __construct(
 		public readonly bool $border=false,
+		public readonly int $spacing=0,
 	) {
 	}
 
@@ -38,7 +40,7 @@ final class TableBuilder extends BlockBuilder {
 	}
 
 	public function node(BuildContext $context): Table {
-		return new Table($this->border, ...array_map(
+		return new Table($this->border, $this->spacing, ...array_map(
 			static fn (TrBuilder|TableRow $row): TableRow => $row instanceof TrBuilder ? $row->row($context) : $row,
 			$this->rows
 		));

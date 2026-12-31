@@ -2,8 +2,20 @@
 
 namespace AO\Markup\Node;
 
-/** A layout table (no border) or a data table (border) */
+/**
+ * A layout table (no border) or a data table (border)
+ *
+ * $spacing is a level of space between the rows and columns, not a size: every target
+ * translates it. 0 is the compact layout; the line based exporters put $spacing empty lines
+ * between rows (never after a header row) and 4 × $spacing more spaces between columns.
+ */
 final class Table implements BlockNode {
+	/** The widest spacing level; a higher one is this one */
+	public const MAX_SPACING = 2;
+
+	/** Space between rows and columns, a level from 0 to MAX_SPACING */
+	public readonly int $spacing;
+
 	/** @var list<TableRow> */
 	public readonly array $rows;
 
@@ -15,9 +27,16 @@ final class Table implements BlockNode {
 
 	public function __construct(
 		public readonly bool $border=false,
+		int $spacing=0,
 		TableRow ...$rows,
 	) {
+		$this->spacing = max(0, min(self::MAX_SPACING, $spacing));
 		$this->rows = array_values($rows);
+	}
+
+	/** A table with other rows, shown like this one (not a part of it) */
+	public function withRows(TableRow ...$rows): self {
+		return new self($this->border, $this->spacing, ...$rows);
 	}
 
 	/**
@@ -27,7 +46,7 @@ final class Table implements BlockNode {
 	 * widths on every page.
 	 */
 	public function part(TableRow ...$rows): self {
-		$part = new self($this->border, ...$rows);
+		$part = $this->withRows(...$rows);
 		$part->whole = $this->layout();
 		return $part;
 	}

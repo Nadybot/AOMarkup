@@ -540,6 +540,7 @@ final class AoXmlParser implements Importer {
 
 	private function table(RawElement $element): Table {
 		$border = $this->bool($element, 'border');
+		$spacing = $this->tableSpacing($element);
 		$rows = [];
 		$stray = [];
 		foreach ($this->elementOnly($element) as $child) {
@@ -558,7 +559,7 @@ final class AoXmlParser implements Importer {
 			$this->warn($element->line, 'Content of <table> outside of <tr>, wrapping it in a row');
 			$rows []= $this->row($stray, $element->line);
 		}
-		return new Table($border, ...$rows);
+		return new Table($border, $spacing, ...$rows);
 	}
 
 	/** @param list<RawElement|string> $items */
@@ -1224,6 +1225,25 @@ final class AoXmlParser implements Importer {
 			$this->warn($element->line, "Attribute \"flow\" of <{$element->name}> must be \"horizontal\" or \"vertical\", not \"{$value}\", using the default \"vertical\"");
 		}
 		return false;
+	}
+
+	/** The spacing level of a <table>: 0 to Table::MAX_SPACING, anything else the nearest level */
+	private function tableSpacing(RawElement $element): int {
+		$value = $element->get('spacing');
+		if ($value === null) {
+			return 0;
+		}
+		if ($value === true || \Safe\preg_match('/^[+-]?\d+$/', $value) !== 1) {
+			$shown = $value === true ? 'no value' : "\"{$value}\"";
+			$this->warn($element->line, "Attribute \"spacing\" of <{$element->name}> must be a level from 0 to " . Table::MAX_SPACING . ", not {$shown}, using 0");
+			return 0;
+		}
+		$level = (int)$value;
+		$nearest = max(0, min(Table::MAX_SPACING, $level));
+		if ($nearest !== $level) {
+			$this->warn($element->line, "Attribute \"spacing\" of <{$element->name}> must be a level from 0 to " . Table::MAX_SPACING . ", not \"{$value}\", using {$nearest}");
+		}
+		return $nearest;
 	}
 
 	private function string(RawElement $element, string $attribute, string $default): string {

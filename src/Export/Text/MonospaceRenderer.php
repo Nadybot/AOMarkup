@@ -346,7 +346,7 @@ final class MonospaceRenderer {
 
 	/** @return list<string> */
 	private function table(Table $table): array {
-		$separator = $table->border ? ' │ ' : '  ';
+		$separator = Blocks::columnGap($table, '│');
 		$separatorWidth = $this->width($separator);
 
 		// Render all cells, measure the columns on the whole table
@@ -377,20 +377,37 @@ final class MonospaceRenderer {
 			for ($l = 0; $l < $height; $l++) {
 				$parts = [];
 				foreach ($cells[$r] ?? [] as $c => [$column, $span, $cellLines, $align]) {
-					$width = $separatorWidth * ($span - 1);
-					for ($i = $column; $i < $column + $span; $i++) {
-						$width += $widths[$i];
-					}
+					$width = $this->spanWidth($column, $span, $widths, $separatorWidth);
 					$last = $c === count($row->cells) - 1;
 					$parts []= $this->pad($cellLines[$l] ?? '', $width, $align, $last);
 				}
 				$lines []= rtrim(implode($separator, $parts), ' ');
 			}
 			if ($table->border && $row->isHeader() && isset($table->rows[$r + 1]) && !$table->rows[$r + 1]->isHeader()) {
-				$lines []= implode('─┼─', array_map(static fn (int $w): string => str_repeat('─', $w), $widths));
+				$lines []= implode(strtr($separator, [' ' => '─', '│' => '┼']), array_map(static fn (int $w): string => str_repeat('─', $w), $widths));
+			}
+			// Empty lines between rows; a border's lines go on through them
+			for ($i = Blocks::spaceAfterRow($table, $r); $i > 0; $i--) {
+				$lines []= $table->border ? rtrim(implode($separator, array_map(
+					fn (array $cell): string => $this->pad('', $this->spanWidth($cell[0], $cell[1], $widths, $separatorWidth), Align::Left, false),
+					$cells[$r] ?? []
+				)), ' ') : '';
 			}
 		}
 		return $lines;
+	}
+
+	/**
+	 * The width of a cell spanning $span columns from $column, with the gaps between them
+	 *
+	 * @param array<int,int> $widths
+	 */
+	private function spanWidth(int $column, int $span, array $widths, int $separatorWidth): int {
+		$width = $separatorWidth * ($span - 1);
+		for ($i = $column; $i < $column + $span; $i++) {
+			$width += $widths[$i];
+		}
+		return $width;
 	}
 
 	/**

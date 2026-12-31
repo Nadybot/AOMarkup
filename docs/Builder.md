@@ -43,7 +43,7 @@ use AO\Markup\Build as B;
 | `B::hr()`, `B::pagebreak()` | `<hr/>`, `<pagebreak/>` | |
 | `B::p(…)` | a paragraph | for inline content that should not be split; a string in `add()` is the same |
 | `B::pre(…)` | `<pre>` | inline content whose whitespace is kept exactly (spaces, tabs, every `\n` a line break), for text that is already laid out: `B::window('Your config')->add(B::pre($json))`; styles and links work in it |
-| `B::table(border: false)` | `<table>` | `->add(B::tr())`, short: `->addRow(…)`, `->addHeaderRow(…)` |
+| `B::table(border: false, spacing: 0)` | `<table>` | `->add(B::tr())`, short: `->addRow(…)`, `->addHeaderRow(…)`; `spacing: 1` for `<table spacing="1">` (levels 0–2) |
 | `B::tr()` | `<tr>` | `->add(B::td(), B::th())` |
 | `B::td(…, align: null, colspan: 1)`, `B::th(…)` | `<td>`, `<th>` | content: inline or blocks |
 | `B::dl()` | `<dl>` | `->add(B::dt())`, short: `->addField($name, ...$values)`; `->ddFirst()` for `<dl dd-first="true">`, `->horizontal()` for `<dl flow="horizontal">`, `->withoutColon()` for `<dl colon="false">` |

@@ -219,7 +219,8 @@ final class HtmlRenderer {
 				$body []= "<tr>{$cells}</tr>";
 			}
 		}
-		$lines = ['<table class="aom-table' . ($table->border ? ' aom-border' : '') . '">'];
+		$lines = ['<table class="aom-table' . ($table->border ? ' aom-border' : '')
+			. ($table->spacing === 0 ? '' : " aom-spacing-{$table->spacing}") . '">'];
 		if (count($head) > 0) {
 			array_push($lines, '<thead>', ...$head);
 			$lines []= '</thead>';

@@ -245,7 +245,10 @@ final class AoXmlSerializer extends BaseExporter {
 			}
 			$lines []= "{$indent}\t<tr>\n{$indent}\t\t" . implode("\n{$indent}\t\t", $cells) . "\n{$indent}\t</tr>";
 		}
-		$open = $this->openTag('table', ['border' => $table->border ? 'true' : null]);
+		$open = $this->openTag('table', [
+			'border' => $table->border ? 'true' : null,
+			'spacing' => $table->spacing === 0 ? null : (string)$table->spacing,
+		]);
 		return "{$indent}{$open}\n" . implode("\n", $lines) . "\n{$indent}</table>";
 	}
 

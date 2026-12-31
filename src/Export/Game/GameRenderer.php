@@ -362,7 +362,7 @@ final class GameRenderer {
 
 	/** @return list<string> */
 	private function table(Table $table): array {
-		$separator = $table->border ? ' | ' : '  ';
+		$separator = Blocks::columnGap($table, '|');
 		$separatorWidth = $this->metric->width($separator);
 
 		// Render all cells; measure the columns and find the numeric ones on the whole table
@@ -417,6 +417,20 @@ final class GameRenderer {
 				}
 				$line = rtrim($line, ' ');
 				$lines []= $table->border && $row->isHeader() ? "<u>{$line}</u>" : $line;
+			}
+			// Empty lines between rows; a border's lines go on through them, placed like in the row
+			for ($i = Blocks::spaceAfterRow($table, $r); $i > 0; $i--) {
+				$line = '';
+				$x = 0;
+				foreach (array_slice($cells[$r] ?? [], 0, -1) as [$column, $span]) {
+					$end = $starts[$column] + $separatorWidth * ($span - 1);
+					for ($s = $column; $s < $column + $span; $s++) {
+						$end += $widths[$s];
+					}
+					$line .= $this->advance($x, $end) . $separator;
+					$x += $separatorWidth;
+				}
+				$lines []= $table->border ? rtrim($line, ' ') : '';
 			}
 		}
 		return $lines;

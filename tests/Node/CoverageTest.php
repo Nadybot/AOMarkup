@@ -113,9 +113,9 @@ final class CoverageTest extends TestCase {
 			FieldValue::class => new FieldList(false, false, true, new Field([$text()], new FieldValue(null, [], false, $text()))),
 			ListBlock::class => new ListBlock(false, 1, new ListItem(null, new Paragraph($text()))),
 			ListItem::class => new ListBlock(true, 1, new ListItem(new Image(ImageSource::Tdb, 'GFX'), new Paragraph($text()))),
-			Table::class => new Table(true, new TableRow(new TableCell(true, Align::Right, 1, new Paragraph($text())))),
-			TableRow::class => new Table(false, new TableRow(new TableCell(false, null, 2, new Paragraph($text())))),
-			TableCell::class => new Table(false, new TableRow(new TableCell(false, Align::Center, 1, new Paragraph($text())))),
+			Table::class => new Table(true, 0, new TableRow(new TableCell(true, Align::Right, 1, new Paragraph($text())))),
+			TableRow::class => new Table(false, 0, new TableRow(new TableCell(false, null, 2, new Paragraph($text())))),
+			TableCell::class => new Table(false, 0, new TableRow(new TableCell(false, Align::Center, 1, new Paragraph($text())))),
 		];
 	}
 

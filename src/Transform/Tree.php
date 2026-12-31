@@ -236,7 +236,7 @@ final class Tree {
 		$rows = self::changed($table->rows, static fn (TableRow $r): TableRow => self::row($r, $lists));
 		$whole = $table->layout();
 		if ($whole === $table) {
-			return $rows === null ? $table : new Table($table->border, ...$rows);
+			return $rows === null ? $table : $table->withRows(...$rows);
 		}
 		$mappedWhole = self::table($whole, $lists);
 		if ($rows === null && $mappedWhole === $whole) {

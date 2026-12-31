@@ -9,6 +9,7 @@ final class TableTest extends TestCase {
 	public function testHeaderAlignIsColumnDefault(): void {
 		$table = new Table(
 			true,
+			0,
 			new TableRow(self::th(), self::th(Align::Right)),
 			new TableRow(self::td(), self::td()),
 		);
@@ -20,6 +21,7 @@ final class TableTest extends TestCase {
 	public function testCellAlignOverridesHeader(): void {
 		$table = new Table(
 			true,
+			0,
 			new TableRow(self::th(Align::Right)),
 			new TableRow(self::td(Align::Center)),
 		);
@@ -29,6 +31,7 @@ final class TableTest extends TestCase {
 	public function testColspanCellDoesNotInherit(): void {
 		$table = new Table(
 			true,
+			0,
 			new TableRow(self::th(), self::th(Align::Right), self::th(Align::Right)),
 			new TableRow(self::td(), self::td(colspan: 2)),
 		);
@@ -38,6 +41,7 @@ final class TableTest extends TestCase {
 	public function testColspanHeaderSetsNoDefault(): void {
 		$table = new Table(
 			true,
+			0,
 			new TableRow(self::th(Align::Right, colspan: 2)),
 			new TableRow(self::td(), self::td()),
 		);
@@ -49,6 +53,7 @@ final class TableTest extends TestCase {
 	public function testColumnsAreCountedWithColspan(): void {
 		$table = new Table(
 			true,
+			0,
 			new TableRow(self::th(), self::th(), self::th(Align::Right)),
 			new TableRow(self::td(colspan: 2), self::td()),
 		);
@@ -59,6 +64,7 @@ final class TableTest extends TestCase {
 	public function testLastAlignedHeaderAboveWins(): void {
 		$table = new Table(
 			true,
+			0,
 			new TableRow(self::th(Align::Right)),
 			new TableRow(self::th(Align::Center)),
 			new TableRow(self::th()),
@@ -68,7 +74,7 @@ final class TableTest extends TestCase {
 	}
 
 	public function testTableWithoutHeaderIsLeft(): void {
-		$table = new Table(false, new TableRow(self::td(), self::td()));
+		$table = new Table(false, 0, new TableRow(self::td(), self::td()));
 		$this->assertSame(Align::Left, $table->alignmentOf(0, 1));
 	}
 
